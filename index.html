@@ -384,7 +384,7 @@ const $=i=>document.getElementById(i);
 const cover=$('fs-cover');if(!cover)return;
 const PAL=[["#F5CB42","#EDB90D","#352C0D","#4F4217","#F4C42A","#8F7C3D","61,50,15"],["#B4C8F0","#81A3E6","#0D1B35","#172A4F","#9FB8EC","#3D588F","15,31,61"],["#C9DABF","#A8C498","#1F2A18","#2F4125","#BBD1AF","#5F814B","36,48,28"],["#F6C79B","#F1A863","#35200D","#4F3217","#F4BA84","#8F653D","61,37,15"],["#EFB9B2","#E48B7F","#35120D","#4F1D17","#EBA69D","#8F473D","61,21,15"],["#D3C5EC","#B097DD","#1C1032","#2C194D","#C4B2E6","#5A3D8F","33,19,58"],["#B7E0D2","#8CCEB7","#142E25","#1F4739","#A5D8C7","#3D8F73","23,53,43"],["#A9D6EA","#78BFDE","#0D2935","#173E4F","#95CCE5","#3D768F","15,47,61"],["#EBC0DA","#DC92BF","#321025","#4D1939","#E5ADCF","#8F3D6F","58,18,42"],["#D0DC72","#C0D041","#31350D","#494F17","#C9D75E","#868F3D","55,59,17"],["#9ED3CF","#74C0BA","#152E2C","#204643","#8CCBC6","#408C87","24,53,50"],["#E3B48F","#D7935E","#351F0D","#4F3017","#DEA67B","#8F613D","61,36,15"]];
 
-const okArt=u=>typeof u==='string'&&/^https:\/\/lastfm-img2?\.|^https:\/\/lastfm\.freetls\./.test(u);
+const okArt=u=>typeof u==='string'&&/^https:\/\/lastfm-img2?\.|^https:\/\/lastfm\.freetls\.|^https:\/\/(i\.scdn\.co|image-cdn-[a-z]+\.spotifycdn\.com)\//.test(u);
 const color=x=>{const el=$('fs'),s=(x.artist||'')+'|'+x.title;let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;
   const p=PAL[h%PAL.length];['--fs-bg','--fs-line','--fs-ink','--fs-ink2','--fs-ph','--fs-phi','--fs-sh'].forEach((v,i)=>el.style.setProperty(v,p[i]))};   /* each song keeps its own color, so it changes only with a new song */
 function show(x){

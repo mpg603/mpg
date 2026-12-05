@@ -1,56 +1,68 @@
 // First Spin: keeps the three song lists up to date.
 //
-// Every 5 minutes it asks Last.fm for scrobbles newer than the last one it saw, counts them against a private
-// memory of every song heard before, and adds a song to a list the moment it reaches its milestone:
+// Every 5 minutes it asks ListenBrainz for listens newer than the last one it saw, counts them against a private
+// memory of every song heard before (built once from a Last.fm export), and adds a song to a list the moment it
+// reaches its milestone:
 //   discovered  = first ever play
 //   returned    = second play, on a later day than the first
 //   ten         = tenth play
 // The memory lives in the Worker's private KV store as hashed fingerprints, never in the repo or on the website.
 // The website only ever receives the 3 x 12 songs in "out".
 //
-// Secrets and bindings it needs: SONGS (KV namespace), LASTFM_KEY, LASTFM_USER, SEED_TOKEN.
+// Secrets and bindings it needs: SONGS (KV namespace), LB_USER, SEED_TOKEN.
 const N = 12;
 const TZ = "America/New_York";
-const PLACEHOLDER = "2a96cbd8b46e442fc41c2b86b821562f"; // Last.fm's grey "no cover" star
-const MAX_PAGES = 4;                                       // 800 new scrobbles per run is far more than 5 minutes needs
-
+const SOURCE = "listenbrainz";                             // marks a starting file made for this version
+const MAX_PAGES = 4;                                       // 800 new listens per run is far more than 5 minutes needs
+const MAX_COVERS = 8;                                      // cover lookups per run, to stay within Worker limits
 const dayFmt = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" });
 const dayOf = (u) => dayFmt.format(new Date(u * 1000));
-const norm = (s) => String(s || "").toLowerCase().replace(/\s+/g, " ").trim();
+const norm = (s) => String(s || "").normalize("NFKC").replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').toLowerCase().replace(/\s+/g, " ").trim();
+// Spotify and Last.fm label some songs differently: ignore "(feat. X)" and "remaster" notes when comparing.
+const normTitle = (s) => norm(norm(s)
+  .replace(/\s*[([](?:feat\.?|ft\.|featuring) [^)\]]*[)\]]/g, "")
+  .replace(/\s*[([][^)\]]*remaster[^)\]]*[)\]]/g, "")
+  .replace(/ - [^-]*remaster.*$/, "")) || norm(s);
 
 export async function fingerprint(salt, artist, title) {
-  const bytes = new TextEncoder().encode(salt + "|" + norm(artist) + "|" + norm(title));
+  const bytes = new TextEncoder().encode(salt + "|" + norm(artist) + "|" + normTitle(title));
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)).slice(0, 6);
   return [...digest].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-function cover(track) {
-  const img = (track.image || []).find((i) => i.size === "large" && i["#text"] && !i["#text"].includes(PLACEHOLDER));
-  return img ? img["#text"] : undefined;
-}
-
 async function recentSince(env, cursor) {
   const out = [];
+  let since = cursor;
   for (let page = 1; page <= MAX_PAGES; page++) {
-    const url =
-      "https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&format=json&limit=200" +
-      `&user=${encodeURIComponent(env.LASTFM_USER)}&api_key=${encodeURIComponent(env.LASTFM_KEY)}&from=${cursor}&page=${page}`;
-    const res = await fetch(url, { headers: { "User-Agent": "first-spin/1.0" }, signal: AbortSignal.timeout(8000) });
-    if (!res.ok) throw new Error("lastfm " + res.status);
-    const j = await res.json();
-    if (j.error) throw new Error("lastfm error " + j.error);
-    const rt = j.recenttracks || {};
-    const tracks = Array.isArray(rt.track) ? rt.track : rt.track ? [rt.track] : [];
-    for (const t of tracks) {
-      if (t["@attr"] && t["@attr"].nowplaying) continue; // still playing: no timestamp yet, picked up next time
-      if (!t.date || !t.date.uts) continue;
-      const uts = Number(t.date.uts);
-      if (uts > cursor) out.push({ uts, title: t.name, artist: (t.artist && t.artist["#text"]) || "", album: (t.album && t.album["#text"]) || "", art: cover(t) });
+    // with min_ts, ListenBrainz returns the oldest listens after that moment, so we walk forward in time
+    const url = `https://api.listenbrainz.org/1/user/${encodeURIComponent(env.LB_USER)}/listens?min_ts=${since}&count=200`;
+    const res = await fetch(url, { headers: { "User-Agent": "first-spin/2.0 (+https://miguelpg.org)" }, signal: AbortSignal.timeout(8000) });
+    if (!res.ok) throw new Error("listenbrainz " + res.status);
+    const listens = ((await res.json()).payload || {}).listens || [];
+    let newest = since;
+    for (const l of listens) {
+      const m = l.track_metadata || {}, info = m.additional_info || {};
+      const uts = Number(l.listened_at);
+      if (!(uts > since) || !m.track_name || !m.artist_name) continue;
+      newest = Math.max(newest, uts);
+      // Last.fm usually kept only the first artist; ListenBrainz joins them all with commas
+      const first = Array.isArray(info.artist_names) && info.artist_names[0];
+      out.push({ uts, title: m.track_name, artist: first || m.artist_name, allArtists: m.artist_name, album: m.release_name || "", albumUrl: info.spotify_album_id });
     }
-    const total = Number((rt["@attr"] && rt["@attr"].totalPages) || 1);
-    if (page >= total) break;
+    if (newest === since) break;
+    since = newest;
   }
   return out.sort((a, b) => a.uts - b.uts);
+}
+
+async function addCovers(items) {
+  await Promise.all(items.slice(0, MAX_COVERS).map(async ({ item, albumUrl }) => {
+    try {
+      const res = await fetch("https://open.spotify.com/oembed?url=" + encodeURIComponent(albumUrl), { signal: AbortSignal.timeout(5000) });
+      const art = res.ok && (await res.json()).thumbnail_url;
+      if (art) item.art = art;
+    } catch (e) { /* the song simply shows without a cover */ }
+  }));
 }
 
 async function setStatus(env, obj) {
@@ -67,8 +79,8 @@ export async function updateSongs(env) {
 }
 
 async function runUpdate(env) {
-  const missing = ["LASTFM_KEY", "LASTFM_USER"].filter((k) => !env[k]);
-  if (missing.length) return { skipped: "missing setting: " + missing.join(", ") };
+  if (!env.LB_USER) return { skipped: "missing setting: LB_USER" };
+  if ((await env.SONGS.get("source")) !== SOURCE) return { skipped: "not seeded for ListenBrainz yet" };
   const [cursorRaw, salt, outRaw] = await Promise.all([env.SONGS.get("cursor"), env.SONGS.get("salt"), env.SONGS.get("out")]);
   if (!cursorRaw || !salt || !outRaw) return { skipped: "not seeded yet" };
   const cursor = Number(cursorRaw);
@@ -83,9 +95,15 @@ async function runUpdate(env) {
     return shards.get(name);
   };
   let newSongs = 0;
+  const wantCovers = [];
   for (const t of fresh) {
-    const h = await fingerprint(salt, t.artist, t.title);
-    const shard = await load(h.slice(0, 2));
+    let h = await fingerprint(salt, t.artist, t.title);
+    let shard = await load(h.slice(0, 2));
+    if (!shard[h.slice(2)] && t.allArtists !== t.artist) { // an older play may be filed under all the artists
+      const h2 = await fingerprint(salt, t.allArtists, t.title);
+      const shard2 = await load(h2.slice(0, 2));
+      if (shard2[h2.slice(2)]) { h = h2; shard = shard2; }
+    }
     const id = h.slice(2);
     const e = shard[id] || [0, 0, 0, 0]; // [plays, first, second, tenth]
     e[0] += 1;
@@ -97,10 +115,12 @@ async function runUpdate(env) {
     dirty.add(h.slice(0, 2));
     if (list) {
       const item = { title: t.title, artist: t.artist, album: t.album, when: t.uts, plays: e[0] };
-      if (t.art) item.art = t.art;
+      if (t.albumUrl) wantCovers.push({ item, albumUrl: t.albumUrl });
       out[list] = [item, ...(out[list] || [])].slice(0, N);
     }
   }
+  // newest first, and only for songs that are still on a list
+  await addCovers(wantCovers.reverse().filter((w) => Object.values(out).some((v) => Array.isArray(v) && v.includes(w.item))));
   const last = fresh[fresh.length - 1].uts;
   out.totals = { ...(out.totals || {}), scrobbles: ((out.totals && out.totals.scrobbles) || 0) + fresh.length, songs: ((out.totals && out.totals.songs) || 0) + newSongs, to: last };
 
@@ -118,7 +138,7 @@ export async function statusResponse(env) {
   const body = raw ? JSON.parse(raw) : { note: "The updater has not run yet (it runs every 5 minutes)." };
   if (body.at) body.ranAt = new Date(body.at * 1000).toISOString();
   if (cursor) body.lastScrobbleSeen = new Date(Number(cursor) * 1000).toISOString();
-  body.hasStorage = !!env.SONGS; body.hasKey = !!env.LASTFM_KEY; body.hasUser = !!env.LASTFM_USER; body.hasSeedToken = !!env.SEED_TOKEN;
+  body.hasStorage = !!env.SONGS; body.source = env.SONGS ? await env.SONGS.get("source") : null; body.hasUser = !!env.LB_USER; body.hasSeedToken = !!env.SEED_TOKEN;
   return new Response(JSON.stringify(body, null, 2), { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
 }
 
@@ -152,7 +172,7 @@ document.getElementById('go').onclick=async()=>{
       const part={};names.slice(i,i+30).forEach(n=>part[n]=seed.shards[n]);
       await post(token,{shards:part});log('Uploaded '+Math.min(i+30,names.length)+' of '+names.length+'…');
     }
-    await post(token,{salt:seed.salt,out:seed.out,cursor:seed.cursor});
+    await post(token,{salt:seed.salt,out:seed.out,cursor:seed.cursor,source:seed.source});
     log('Done. The song lists will update on their own from now on. You can close this page.');
   }catch(e){log('Something went wrong: '+e.message)}
 };
@@ -174,6 +194,7 @@ export async function seedHandler(request, env, json) {
   await Promise.all(names.map((n) => env.SONGS.put("s:" + n, JSON.stringify(body.shards[n]))));
   if (body.salt) await env.SONGS.put("salt", String(body.salt));
   if (body.out) await env.SONGS.put("out", JSON.stringify(body.out));
-  if (body.cursor) await env.SONGS.put("cursor", String(body.cursor)); // last, so updates only start once everything is in
+  if (body.cursor) await env.SONGS.put("cursor", String(body.cursor));
+  if (body.source) await env.SONGS.put("source", String(body.source)); // last, so updates only start once everything is in
   return new Response("ok", { status: 200 });
 }

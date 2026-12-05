@@ -118,7 +118,7 @@ S.forEach(([k,h,sub,mode,tag])=>{
   const ol=s.querySelector('ol');
   (D[k]||[]).forEach(x=>{
     const li=document.createElement('li'),a=document.createElement('div');a.className='art';
-    if(x.art&&/^https:\/\/lastfm-img2?\.|^https:\/\/lastfm\.freetls\./.test(x.art))a.style.backgroundImage='url("'+x.art+'")';
+    if(x.art&&/^https:\/\/lastfm-img2?\.|^https:\/\/lastfm\.freetls\.|^https:\/\/(i\.scdn\.co|image-cdn-[a-z]+\.spotifycdn\.com)\//.test(x.art))a.style.backgroundImage='url("'+x.art+'")';
     const t=document.createElement('div');t.className='t';
     const l=document.createElement('span');l.className='ti';
     l.textContent=x.title;const by=document.createElement('span');by.textContent=x.artist;
