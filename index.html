@@ -209,19 +209,29 @@ a{color:inherit}
 .wx-ring{position:absolute;top:16px;right:16px;width:18px;height:18px;transform:rotate(-90deg)}
 .wx-ring circle{fill:none;stroke:#ffffff55;stroke-width:3}
 .wx-ring .wx-fill{stroke:#fff;stroke-dasharray:100;stroke-dashoffset:100}
-.wx-cell{display:block;min-width:0;padding:16px 8px;border-radius:16px;background:#ffffff24;color:inherit;text-decoration:none;text-align:center;overflow-wrap:anywhere}
+.wx-cell{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:14px 8px 8px;border-radius:16px;background:#ffffff24;color:inherit;text-decoration:none;text-align:center;overflow-wrap:anywhere}
 a.wx-cell:hover,a.wx-cell:focus-visible{background:#ffffff3d}
-.wx-label{font-size:.8rem;font-weight:600;opacity:.85}
-.wx-value{font-size:1.04rem;font-weight:600;margin:10px 0}
+.wx-label{font-size:.7rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:#d6e8ff}
+.wx-value{font-size:1.3rem;font-weight:700;line-height:1.3;margin:8px 0 4px}
 .wx-value span{display:inline-block;white-space:nowrap}
-.wx-place{font-size:.82rem;margin-top:4px}
-.wx-time{font-size:.75rem;opacity:.8;margin-top:2px}
-.wx-foot{font-size:.7rem;margin:16px 4px 0;text-align:center;opacity:.85}
+.wx-note{font-size:.76rem;color:#d6e8ff}
+.wx-where{padding-top:12px}
+.wx-spot{padding:9px 6px;border-radius:10px;background:#0a2c5740}
+.wx-place{font-size:.8rem;font-weight:500;line-height:1.35}
+.wx-time{font-size:.72rem;color:#d6e8ff;margin-top:5px}
+.wx-switch{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px auto 0;padding:4px 10px;border:0;background:none;color:#fff;font:600 .76rem/1 "Inter Tight",Helvetica,Arial,sans-serif;cursor:pointer}
+.wx-switch span{opacity:.6}
+.wx-switch[aria-checked="false"] .wx-on-land,.wx-switch[aria-checked="true"] .wx-on-all{opacity:1}
+.wx-switch i{position:relative;width:38px;height:22px;border-radius:11px;background:#ffffff40}
+.wx-switch i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
+.wx-switch[aria-checked="true"] i::after{transform:translateX(16px)}
+.wx-foot{font-size:.7rem;margin:12px 4px 0;text-align:center;opacity:.85}
 .wx-foot a{color:inherit}
 </style>
 <h2>World Extremes Right Now</h2>
 <div class="wx-grid">Loading…</div>
 <div class="wx-nav" hidden><svg class="wx-ring" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><circle class="wx-fill" cx="10" cy="10" r="8" pathLength="100"/></svg></div>
+<button type="button" class="wx-switch" role="switch" aria-checked="false" aria-label="Include all locations, oceans too" hidden><span class="wx-on-land">Land only</span><i aria-hidden="true"></i><span class="wx-on-all">All locations</span></button>
 <p class="wx-foot"></p>
 <script>
 (() => {
@@ -240,7 +250,8 @@ a.wx-cell:hover,a.wx-cell:focus-visible{background:#ffffff3d}
   async function load() {
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(KEY)); } catch {}
-    if (saved && saved.hours[new Date().toISOString().slice(0, 13) + ':00Z']) return pick(saved);
+    // reuse the saved copy only while it is recent; newer forecasts are published every few hours
+    if (saved && Date.now() - Date.parse(saved.made) < 3600000 && Object.values(saved.hours)[0].land && saved.hours[new Date().toISOString().slice(0, 13) + ':00Z']) return pick(saved);
     try {
       const res = await fetch(URL_, { signal: AbortSignal.timeout(15000) });
       if (!res.ok) throw new Error(res.status);
@@ -259,7 +270,7 @@ a.wx-cell:hover,a.wx-cell:focus-visible{background:#ffffff3d}
     const c = document.createElement(r ? 'a' : 'div');
     c.className = 'wx-cell';
     if (r) {
-      c.href = 'https://www.google.com/maps/place/' + r.lat + ',' + r.lon + '/@' + r.lat + ',' + r.lon + ',5z';
+      c.href = 'https://www.google.com/maps/place/' + r.lat + ',' + r.lon + '/@' + r.lat + ',' + r.lon + ',4z';
       c.target = '_blank'; c.rel = 'noopener'; c.title = 'Open ' + r.name + ' in Google Maps';
     }
     const v = el('wx-value', '');
@@ -269,8 +280,13 @@ a.wx-cell:hover,a.wx-cell:focus-visible{background:#ffffff3d}
       v.append(part, ' ');
     });
     c.append(el('wx-label', label), v);
-    if (note) c.append(el('wx-place', note));
-    if (r) c.append(el('wx-place', r.name), el('wx-time', time(r.off)));
+    if (note) c.append(el('wx-note', note));
+    if (r) { // where and when sit in their own darker panel at the bottom of the box
+      const where = el('wx-where', ''), spot = el('wx-spot', '');
+      spot.append(el('wx-place', r.name), el('wx-time', time(r.off) + ' local'));
+      where.append(spot);
+      c.append(where);
+    }
     return c;
   }
   const temp = (label, r) => cell(label, [C(r.t) + '°C', F(r.t) + '°F'], '', r);
@@ -329,9 +345,9 @@ a.wx-cell:hover,a.wx-cell:focus-visible{background:#ffffff3d}
     });
   }
 
-  load().then(({ at, d }) => {
+  function boxes(d) {
     const { hot, cold, wind, gap, rain, snow, humid, dry } = d;
-    const cells = [
+    return [
       temp('Hottest', hot), temp('Coldest', cold),
       cell('Fastest wind', [Math.round(wind.wind) + ' km/h', Math.round(wind.wind * 0.621371) + ' mph'], '', wind),
       cell('Most deceiving', ['Feels ' + C(gap.feel) + '°C', F(gap.feel) + '°F'],
@@ -343,14 +359,29 @@ a.wx-cell:hover,a.wx-cell:focus-visible{background:#ffffff3d}
       cell('Most humid', [Math.round(humid.hum) + '%'], '', humid),
       cell('Driest', [Math.round(dry.hum) + '%'], '', dry)
     ];
+  }
+
+  load().then(({ at, d }) => {
+    const cells = boxes(d.land || d); // starts on land every time the page loads
     grid.textContent = '';
     const track = el('wx-track', '');
     for (let i = 0; i < cells.length; i += 2) { const row = el('wx-row', ''); row.append(cells[i], cells[i + 1]); track.append(row); }
     grid.append(track);
     carousel(track);
+    const toggle = root.querySelector('.wx-switch');
+    if (d.land) { // swap the contents of the pages in place, so the current page stays put
+      toggle.hidden = false;
+      toggle.onclick = () => {
+        const all = toggle.getAttribute('aria-checked') !== 'true';
+        toggle.setAttribute('aria-checked', all);
+        const next = boxes(all ? d.all : d.land);
+        [...track.children].forEach((row, i) => row.replaceChildren(next[i * 2], next[i * 2 + 1]));
+        dispatchEvent(new Event('mpg:layout'));
+      };
+    }
     const hhmm = new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
     const old = Date.now() - at > 2 * 3600e3 ? new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' ' : '';
-    foot.innerHTML = 'Whole-world model estimate for ' + old + hhmm +
+    foot.innerHTML = 'Model estimate for ' + old + hhmm +
       ' your time · <a href="https://registry.opendata.aws/noaa-gfs-bdp-pds/" target="_blank" rel="noopener">NOAA GFS</a>' +
       ' · place names <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>';
   }).catch(() => { grid.textContent = 'World weather isn’t available yet.'; });

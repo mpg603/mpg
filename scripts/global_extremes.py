@@ -10,7 +10,8 @@ BASE = "https://noaa-gfs-bdp-pds.s3.amazonaws.com"
 HOURS_AHEAD = 36
 WANT = {"temp": ("TMP", "2 m above ground"), "feels": ("APTMP", "2 m above ground"),
         "hum": ("RH", "2 m above ground"), "u": ("UGRD", "10 m above ground"),
-        "v": ("VGRD", "10 m above ground"), "snowflag": ("CSNOW", "surface")}
+        "v": ("VGRD", "10 m above ground"), "snowflag": ("CSNOW", "surface"),
+        "land": ("LAND", "surface")}
 
 def get(url, byte_range=None):
     req = urllib.request.Request(url, headers={"Range": "bytes=" + byte_range} if byte_range else {})
@@ -65,6 +66,38 @@ def newest_run(now):
             run -= timedelta(hours=6)
     sys.exit("No complete model run found")
 
+# Antarctica has no towns, so points there are described from the nearest research station.
+STATIONS = [
+    ("the South Pole", -90.0, 0.0), ("Vostok Station", -78.46, 106.84), ("Concordia Station", -75.10, 123.33),
+    ("Dome Fuji Station", -77.32, 39.70), ("Kunlun Station", -80.42, 77.12), ("McMurdo Station", -77.85, 166.67),
+    ("Mawson Station", -67.60, 62.87), ("Davis Station", -68.58, 77.97), ("Mirny Station", -66.55, 93.01),
+    ("Casey Station", -66.28, 110.53), ("Dumont d'Urville Station", -66.66, 140.00), ("Neumayer Station", -70.67, -8.27),
+    ("Halley Station", -75.57, -25.50), ("Rothera Station", -67.57, -68.13), ("Syowa Station", -69.00, 39.58),
+    ("Novolazarevskaya Station", -70.78, 11.83), ("Palmer Station", -64.77, -64.05), ("WAIS Divide Camp", -79.47, -112.09),
+]
+WAYS = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"]
+
+def km_between(lat1, lon1, lat2, lon2):
+    a, b, o = math.radians(lat1), math.radians(lat2), math.radians(lon2 - lon1)
+    h = math.sin((b - a) / 2) ** 2 + math.cos(a) * math.cos(b) * math.sin(o / 2) ** 2
+    return 12742 * math.asin(math.sqrt(h))
+
+def heading(lat1, lon1, lat2, lon2):
+    """Compass word for the direction from point 1 to point 2."""
+    a, b, o = math.radians(lat1), math.radians(lat2), math.radians(lon2 - lon1)
+    deg = math.degrees(math.atan2(math.sin(o) * math.cos(b),
+          math.cos(a) * math.sin(b) - math.sin(a) * math.cos(b) * math.cos(o))) % 360
+    return WAYS[round(deg / 45) % 8]
+
+def antarctic_name(lat, lon):
+    name, slat, slon = min(STATIONS, key=lambda s: km_between(lat, lon, s[1], s[2]))
+    km = km_between(lat, lon, slat, slon)
+    if km <= 30:
+        return f"{name[0].upper()}{name[1:]}, Antarctica"
+    # every direction from the pole is north
+    way = "north" if slat == -90 else heading(slat, slon, lat, lon)
+    return f"{round(km, -1):,.0f} km {way} of {name}, Antarctica"
+
 class Namer:
     """Describe a point by the nearest town of 15,000 people or more."""
     def __init__(self):
@@ -85,16 +118,14 @@ class Namer:
         solar = round(lon / 15) * 3600
         local = int(ZoneInfo(town["timezone"]).utcoffset(when.replace(tzinfo=None)).total_seconds())
         if lat <= -60:
-            return "Antarctica", solar
+            return antarctic_name(lat, lon), solar
         if km <= 30:
             return place, local
-        t1, t2, d = self.lat[i], a, o - self.lon[i]
-        bearing = math.degrees(math.atan2(math.sin(d) * math.cos(t2),
-                  math.cos(t1) * math.sin(t2) - math.sin(t1) * math.cos(t2) * math.cos(d))) % 360
-        way = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"][round(bearing / 45) % 8]
+        way = heading(town["latitude"], town["longitude"], lat, lon)
         return f"{round(km, -1):,.0f} km {way} of {place}", local if km <= 500 else solar
 
 def extremes(f, lats, lons, namer, when):
+    """Two sets of records: "land" (points on land only) and "all" (anywhere on Earth)."""
     temp, feels = f["temp"] - 273.15, f["feels"] - 273.15
     hum, wind = np.round(f["hum"]), np.hypot(f["u"], f["v"]) * 3.6
     snowing = f["snowflag"] > 0.5
@@ -108,19 +139,25 @@ def extremes(f, lats, lons, namer, when):
         return dict(lat=round(lat, 2), lon=round(lon, 2), name=name, off=off,
                     **{k: round(float(v[i]), 1) for k, v in values.items()})
 
-    def warmest(level):                                     # ties on humidity go to the warmest point
-        return np.argmax(np.where(hum == level, temp, -np.inf))
+    def records(allowed):                                   # only the allowed points can win
+        def top(values):
+            return np.argmax(np.where(allowed, values, -np.inf))
 
-    return {
-        "hot": spot(np.argmax(temp), t=temp),
-        "cold": spot(np.argmin(temp), t=temp),
-        "wind": spot(np.argmax(wind), wind=wind),
-        "gap": spot(np.argmax(np.abs(feels - temp)), t=temp, feel=feels),
-        "rain": spot(np.argmax(rain), rain=rain) if rain.max() >= 0.1 else None,
-        "snow": spot(np.argmax(snow), snow=snow) if snow.max() >= 0.1 else None,
-        "humid": spot(warmest(hum.max()), hum=hum),
-        "dry": spot(warmest(hum.min()), hum=hum),
-    }
+        def warmest(level):                                 # ties on humidity go to the warmest point
+            return top(np.where(hum == level, temp, -np.inf))
+
+        return {
+            "hot": spot(top(temp), t=temp),
+            "cold": spot(top(-temp), t=temp),
+            "wind": spot(top(wind), wind=wind),
+            "gap": spot(top(np.abs(feels - temp)), t=temp, feel=feels),
+            "rain": spot(top(rain), rain=rain) if rain[allowed].max() >= 0.1 else None,
+            "snow": spot(top(snow), snow=snow) if snow[allowed].max() >= 0.1 else None,
+            "humid": spot(warmest(hum[allowed].max()), hum=hum),
+            "dry": spot(warmest(hum[allowed].min()), hum=hum),
+        }
+
+    return {"land": records(f["land"] > 0.5), "all": records(np.ones(temp.shape, dtype=bool))}
 
 def main(out):
     now = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
