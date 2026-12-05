@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Miguel PG</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Miguel PG</title><meta property="og:type" content="website"><meta property="og:title" content="Miguel PG"><meta property="og:url" content="https://miguelpg.org/"><meta property="og:image" content="https://miguelpg.org/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <style>
 @font-face{font-family:Lato;font-weight:400;font-style:normal;font-display:swap;src:url(fonts/lato-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Lato;font-weight:700;font-style:normal;font-display:swap;src:url(fonts/lato-latin-700-normal.woff2) format("woff2")}
@@ -227,47 +227,39 @@ a.wx-cell:hover,a.wx-cell:focus-visible{background:#ffffff3d}
 (() => {
   const root = document.currentScript.parentNode;
   const grid = root.querySelector('.wx-grid'), foot = root.querySelector('.wx-foot');
-  const PLACES = [["Death Valley, USA", 36.46, -116.87], ["Kuwait City, Kuwait", 29.38, 47.99], ["Basra, Iraq", 30.51, 47.78], ["Ahvaz, Iran", 31.32, 48.67], ["Jacobabad, Pakistan", 28.28, 68.44], ["Phalodi, India", 27.13, 72.36], ["Dallol, Ethiopia", 14.24, 40.3], ["Timbuktu, Mali", 16.77, -3.01], ["Khartoum, Sudan", 15.5, 32.56], ["Marble Bar, Australia", -21.18, 119.75], ["Oodnadatta, Australia", -27.55, 135.45], ["Mexicali, Mexico", 32.62, -115.45], ["Rivadavia, Argentina", -24.19, -62.89], ["Upington, South Africa", -28.45, 21.26], ["Vostok Station, Antarctica", -78.46, 106.84], ["South Pole", -90.0, 0.0], ["Dome Fuji, Antarctica", -77.32, 39.7], ["Concordia Station, Antarctica", -75.1, 123.33], ["McMurdo Station, Antarctica", -77.85, 166.67], ["Casey Station, Antarctica", -66.28, 110.53], ["Mawson Station, Antarctica", -67.6, 62.87], ["Cape Denison, Antarctica", -67.01, 142.66], ["Rothera Station, Antarctica", -67.57, -68.13], ["Summit Camp, Greenland", 72.58, -38.46], ["Nuuk, Greenland", 64.18, -51.72], ["Tasiilaq, Greenland", 65.61, -37.64], ["Oymyakon, Russia", 63.46, 142.79], ["Verkhoyansk, Russia", 67.55, 133.39], ["Yakutsk, Russia", 62.03, 129.73], ["Norilsk, Russia", 69.35, 88.2], ["Murmansk, Russia", 68.97, 33.07], ["Petropavlovsk-Kamchatsky, Russia", 53.02, 158.65], ["Vladivostok, Russia", 43.12, 131.89], ["Ulaanbaatar, Mongolia", 47.89, 106.91], ["Astana, Kazakhstan", 51.17, 71.43], ["Longyearbyen, Svalbard", 78.22, 15.63], ["Alert, Canada", 82.5, -62.35], ["Eureka, Canada", 79.99, -85.93], ["Yellowknife, Canada", 62.45, -114.37], ["Snag, Canada", 62.37, -140.4], ["Iqaluit, Canada", 63.75, -68.52], ["Winnipeg, Canada", 49.9, -97.14], ["St. John's, Canada", 47.56, -52.71], ["Utqiagvik, Alaska", 71.29, -156.79], ["Fairbanks, Alaska", 64.84, -147.72], ["Adak, Alaska", 51.88, -176.66], ["Thompson Pass, Alaska", 61.13, -145.73], ["Mount Washington, USA", 44.27, -71.3], ["New York, USA", 40.71, -74.01], ["Chicago, USA", 41.88, -87.63], ["Buffalo, USA", 42.89, -78.88], ["Miami, USA", 25.76, -80.19], ["Denver, USA", 39.74, -104.99], ["Phoenix, USA", 33.45, -112.07], ["Seattle, USA", 47.61, -122.33], ["Paradise, Mount Rainier", 46.79, -121.74], ["Honolulu, USA", 21.31, -157.86], ["Mexico City, Mexico", 19.43, -99.13], ["Havana, Cuba", 23.11, -82.37], ["San Juan, Puerto Rico", 18.47, -66.11], ["Guatemala City", 14.63, -90.51], ["Bogotá, Colombia", 4.71, -74.07], ["Quibdó, Colombia", 5.69, -76.66], ["Caracas, Venezuela", 10.48, -66.9], ["Quito, Ecuador", -0.18, -78.47], ["Iquitos, Peru", -3.74, -73.25], ["Cusco, Peru", -13.53, -71.97], ["Calama, Chile", -22.45, -68.93], ["La Paz, Bolivia", -16.49, -68.12], ["Manaus, Brazil", -3.12, -60.02], ["Rio de Janeiro, Brazil", -22.91, -43.17], ["Asunción, Paraguay", -25.26, -57.58], ["Buenos Aires, Argentina", -34.6, -58.38], ["Punta Arenas, Chile", -53.16, -70.91], ["Ushuaia, Argentina", -54.8, -68.3], ["Stanley, Falkland Islands", -51.7, -57.85], ["Grytviken, South Georgia", -54.28, -36.51], ["Reykjavík, Iceland", 64.15, -21.94], ["Tórshavn, Faroe Islands", 62.01, -6.77], ["Tromsø, Norway", 69.65, 18.96], ["Bergen, Norway", 60.39, 5.32], ["Cairn Gorm, Scotland", 57.12, -3.64], ["London, England", 51.51, -0.13], ["Madrid, Spain", 40.42, -3.7], ["Seville, Spain", 37.39, -5.98], ["Ponta Delgada, Azores", 37.74, -25.67], ["Zugspitze, Germany", 47.42, 10.99], ["Moscow, Russia", 55.76, 37.62], ["Athens, Greece", 37.98, 23.73], ["Istanbul, Türkiye", 41.01, 28.98], ["Cairo, Egypt", 30.04, 31.24], ["Dakar, Senegal", 14.72, -17.47], ["Lagos, Nigeria", 6.52, 3.38], ["Debundscha, Cameroon", 4.1, 8.98], ["Kinshasa, DR Congo", -4.44, 15.27], ["Nairobi, Kenya", -1.29, 36.82], ["Kilimanjaro summit", -3.07, 37.35], ["Antananarivo, Madagascar", -18.88, 47.51], ["Cape Town, South Africa", -33.92, 18.42], ["Port-aux-Français, Kerguelen", -49.35, 70.22], ["Riyadh, Saudi Arabia", 24.71, 46.68], ["Dubai, UAE", 25.2, 55.27], ["Tehran, Iran", 35.69, 51.39], ["Kabul, Afghanistan", 34.56, 69.21], ["Everest summit", 27.99, 86.93], ["Lhasa, Tibet", 29.65, 91.14], ["Mawsynram, India", 25.3, 91.58], ["Mumbai, India", 19.08, 72.88], ["Dhaka, Bangladesh", 23.81, 90.41], ["Yangon, Myanmar", 16.87, 96.2], ["Bangkok, Thailand", 13.76, 100.5], ["Singapore", 1.35, 103.82], ["Jakarta, Indonesia", -6.21, 106.85], ["Manila, Philippines", 14.6, 120.98], ["Hong Kong", 22.32, 114.17], ["Beijing, China", 39.9, 116.41], ["Harbin, China", 45.8, 126.53], ["Seoul, South Korea", 37.57, 126.98], ["Sapporo, Japan", 43.06, 141.35], ["Tokyo, Japan", 35.68, 139.69], ["Port Moresby, Papua New Guinea", -9.44, 147.18], ["Darwin, Australia", -12.46, 130.84], ["Sydney, Australia", -33.87, 151.21], ["Hobart, Australia", -42.88, 147.33], ["Macquarie Island", -54.5, 158.94], ["Wellington, New Zealand", -41.29, 174.78], ["Milford Sound, New Zealand", -44.67, 167.93], ["Suva, Fiji", -18.14, 178.44], ["Apia, Samoa", -13.83, -171.77], ["Papeete, Tahiti", -17.54, -149.57], ["Turpan, China", 42.95, 89.19], ["Tartagal, Argentina", -22.52, -63.8], ["Santiago del Estero, Argentina", -27.8, -64.26], ["La Rioja, Argentina", -29.41, -66.86], ["Catamarca, Argentina", -28.47, -65.78], ["San Juan, Argentina", -31.54, -68.52], ["Mendoza, Argentina", -32.89, -68.84], ["Formosa, Argentina", -26.18, -58.17], ["Mariscal Estigarribia, Paraguay", -22.03, -60.61], ["Filadelfia, Paraguay", -22.35, -60.03], ["Villamontes, Bolivia", -21.26, -63.47], ["Santa Cruz, Bolivia", -17.78, -63.18], ["Cuiabá, Brazil", -15.6, -56.1], ["Corumbá, Brazil", -19.01, -57.65], ["Teresina, Brazil", -5.09, -42.8], ["Palmas, Brazil", -10.18, -48.33], ["Picos, Brazil", -7.08, -41.47], ["Bom Jesus da Lapa, Brazil", -13.26, -43.42], ["Maracaibo, Venezuela", 10.65, -71.64], ["Ciudad Bolívar, Venezuela", 8.12, -63.55], ["Piura, Peru", -5.19, -80.63], ["Hermosillo, Mexico", 29.07, -110.96], ["Culiacán, Mexico", 24.81, -107.39], ["Acapulco, Mexico", 16.85, -99.88], ["Mérida, Mexico", 20.97, -89.62], ["Choluteca, Honduras", 13.3, -87.19], ["Matam, Senegal", 15.66, -13.26], ["Kayes, Mali", 14.45, -11.44], ["Gao, Mali", 16.27, -0.04], ["Niamey, Niger", 13.51, 2.11], ["N'Djamena, Chad", 12.13, 15.05], ["Maroua, Cameroon", 10.59, 14.32], ["Ouagadougou, Burkina Faso", 12.37, -1.52], ["Juba, South Sudan", 4.86, 31.57], ["Malakal, South Sudan", 9.53, 31.66], ["Lodwar, Kenya", 3.12, 35.6], ["Djibouti", 11.59, 43.15], ["Berbera, Somalia", 10.44, 45.01], ["Tete, Mozambique", -16.16, 33.59], ["Beitbridge, Zimbabwe", -22.22, 30.0], ["Maun, Botswana", -19.98, 23.42], ["Keetmanshoop, Namibia", -26.58, 18.13], ["Noordoewer, Namibia", -28.74, 17.61], ["Vioolsdrif, South Africa", -28.77, 17.63], ["Kimberley, South Africa", -28.74, 24.77], ["Toliara, Madagascar", -23.35, 43.67], ["Birdsville, Australia", -25.9, 139.35], ["Alice Springs, Australia", -23.7, 133.88], ["Port Hedland, Australia", -20.31, 118.58], ["Wyndham, Australia", -15.49, 128.12], ["Mount Isa, Australia", -20.73, 139.49], ["Kalgoorlie, Australia", -30.75, 121.47], ["Carnarvon, Australia", -24.88, 113.66], ["Moomba, Australia", -28.1, 140.2], ["Nawabshah, Pakistan", 26.24, 68.41], ["Chennai, India", 13.08, 80.27], ["Mandalay, Myanmar", 21.96, 96.09], ["Phnom Penh, Cambodia", 11.56, 104.92], ["Salalah, Oman", 17.02, 54.09], ["Jizan, Saudi Arabia", 16.89, 42.56], ["Neiva, Colombia", 2.93, -75.28]];
-  const KEY = 'wx-extremes-v5', FRESH = 15 * 60 * 1000;
+  const URL_ = 'https://raw.githubusercontent.com/mpg603/mpg/weather-data/weather.json';
+  const KEY = 'wx-world-v1';
   const F = c => Math.round(c * 9 / 5 + 32), C = c => Math.round(c);
 
+  // The file holds results for each hour; use the latest hour that has started.
+  function pick(data) {
+    const keys = Object.keys(data.hours).sort(), now = Date.now();
+    const key = keys.filter(k => Date.parse(k) <= now).pop() || keys[0];
+    return { at: Date.parse(key), d: data.hours[key] };
+  }
   async function load() {
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(KEY)); } catch {}
-    if (saved && Date.now() - saved.at < FRESH) return saved;
+    if (saved && saved.hours[new Date().toISOString().slice(0, 13) + ':00Z']) return pick(saved);
     try {
-      const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + PLACES.map(p => p[1]) +
-        '&longitude=' + PLACES.map(p => p[2]) +
-        '&current=temperature_2m,apparent_temperature,wind_speed_10m,relative_humidity_2m&hourly=rain,showers,snowfall&past_hours=1&forecast_hours=1&timezone=auto';
-      const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
+      const res = await fetch(URL_, { signal: AbortSignal.timeout(15000) });
       if (!res.ok) throw new Error(res.status);
-      // hourly values are totals for the hour ending at their time; use the latest finished one
-      const pastHour = d => {
-        let j = -1;
-        d.hourly.time.forEach((t, k) => { if (t <= d.current.time) j = k; });
-        return j < 0 ? { rain: 0, snow: 0 } : { rain: d.hourly.rain[j] + d.hourly.showers[j], snow: d.hourly.snowfall[j] };
-      };
-      const rows = (await res.json()).map((d, i) => ({
-        name: PLACES[i][0], lat: PLACES[i][1], lon: PLACES[i][2], off: d.utc_offset_seconds,         t: d.current.temperature_2m, feel: d.current.apparent_temperature, wind: d.current.wind_speed_10m,
-        hum: d.current.relative_humidity_2m, ...pastHour(d)
-      }));
-      const data = { at: Date.now(), rows };
+      const data = await res.json();
       try { localStorage.setItem(KEY, JSON.stringify(data)); } catch {}
-      return data;
+      return pick(data);
     } catch (e) {
-      if (saved) return saved;
+      if (saved) return pick(saved);
       throw e;
     }
   }
 
-  const top = (rows, score) => rows.filter(r => Number.isFinite(score(r))).reduce((a, b) => score(b) > score(a) ? b : a);
   const time = off => new Date(Date.now() + off * 1000).toLocaleTimeString('en-GB', { timeZone: 'UTC', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   const el = (cls, text) => { const d = document.createElement('div'); d.className = cls; d.textContent = text; return d; };
   function cell(label, values, note, r) {
     const c = document.createElement(r ? 'a' : 'div');
     c.className = 'wx-cell';
     if (r) {
-      c.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(r.name);
+      c.href = 'https://www.google.com/maps/place/' + r.lat + ',' + r.lon + '/@' + r.lat + ',' + r.lon + ',5z';
       c.target = '_blank'; c.rel = 'noopener'; c.title = 'Open ' + r.name + ' in Google Maps';
     }
     const v = el('wx-value', '');
@@ -282,13 +274,6 @@ a.wx-cell:hover,a.wx-cell:focus-visible{background:#ffffff3d}
     return c;
   }
   const temp = (label, r) => cell(label, [C(r.t) + '°C', F(r.t) + '°F'], '', r);
-
-  // Ties on humidity go to the warmest place, which has the most moisture in its air at that percentage.
-  function extreme(label, rows, score) {
-    const r = rows.filter(x => Number.isFinite(score(x)))
-      .reduce((a, x) => score(x) > score(a) || (score(x) === score(a) && x.t > a.t) ? x : a);
-    return cell(label, [Math.round(r.hum) + '%'], '', r);
-  }
 
   function carousel(track) {
     const nav = root.querySelector('.wx-nav'), ring = nav.querySelector('.wx-ring'), fill = nav.querySelector('.wx-fill');
@@ -344,31 +329,31 @@ a.wx-cell:hover,a.wx-cell:focus-visible{background:#ffffff3d}
     });
   }
 
-  load().then(({ at, rows }) => {
-    const hot = top(rows, r => r.t), cold = top(rows, r => -r.t), wind = top(rows, r => r.wind);
-    const gap = top(rows, r => Math.abs(r.feel - r.t));
-    const rain = top(rows, r => r.rain), snow = top(rows, r => r.snow);
+  load().then(({ at, d }) => {
+    const { hot, cold, wind, gap, rain, snow, humid, dry } = d;
     const cells = [
       temp('Hottest', hot), temp('Coldest', cold),
       cell('Fastest wind', [Math.round(wind.wind) + ' km/h', Math.round(wind.wind * 0.621371) + ' mph'], '', wind),
       cell('Most deceiving', ['Feels ' + C(gap.feel) + '°C', F(gap.feel) + '°F'],
         'Actually ' + C(gap.t) + '°C / ' + F(gap.t) + '°F', gap),
-      rain.rain > 0 ? cell('Rainiest', [rain.rain.toFixed(1) + ' mm', (rain.rain / 25.4).toFixed(2) + ' in'], 'in the past hour', rain)
+      rain ? cell('Rainiest', [rain.rain.toFixed(1) + ' mm', (rain.rain / 25.4).toFixed(2) + ' in'], 'in the past hour', rain)
         : cell('Rainiest', ['None'], 'No rain in the past hour', null),
-      snow.snow > 0 ? cell('Snowiest', [snow.snow.toFixed(1) + ' cm', (snow.snow / 2.54).toFixed(2) + ' in'], 'in the past hour', snow)
+      snow ? cell('Snowiest', [snow.snow.toFixed(1) + ' cm', (snow.snow / 2.54).toFixed(2) + ' in'], 'in the past hour', snow)
         : cell('Snowiest', ['None'], 'No snow in the past hour', null),
-      extreme('Most humid', rows, r => r.hum),
-      extreme('Driest', rows, r => -r.hum)
+      cell('Most humid', [Math.round(humid.hum) + '%'], '', humid),
+      cell('Driest', [Math.round(dry.hum) + '%'], '', dry)
     ];
     grid.textContent = '';
     const track = el('wx-track', '');
     for (let i = 0; i < cells.length; i += 2) { const row = el('wx-row', ''); row.append(cells[i], cells[i + 1]); track.append(row); }
     grid.append(track);
     carousel(track);
-    const mins = Math.round((Date.now() - at) / 60000);
-    foot.innerHTML = 'Among ' + rows.length + ' places · model estimates · fetched ' + (mins < 1 ? 'just now' : mins + ' min ago') +
-      ' · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a>';
-  }).catch(() => { grid.textContent = 'Weather is unavailable right now.'; });
+    const hhmm = new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+    const old = Date.now() - at > 2 * 3600e3 ? new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' ' : '';
+    foot.innerHTML = 'Whole-world model estimate for ' + old + hhmm +
+      ' your time · <a href="https://registry.opendata.aws/noaa-gfs-bdp-pds/" target="_blank" rel="noopener">NOAA GFS</a>' +
+      ' · place names <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>';
+  }).catch(() => { grid.textContent = 'World weather isn’t available yet.'; });
 })();
 </script>
 </section>

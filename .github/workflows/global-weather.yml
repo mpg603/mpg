@@ -1,0 +1,34 @@
+name: Update world weather
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 */3 * * *"
+  push:
+    branches: [main]
+    paths: ["scripts/global_extremes.py", ".github/workflows/global-weather.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: global-weather
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy pygrib==2.1.8 geonamescache
+      - run: python scripts/global_extremes.py "$RUNNER_TEMP/weather.json"
+      - name: Publish to the weather-data branch
+        run: |
+          mkdir "$RUNNER_TEMP/out" && cp "$RUNNER_TEMP/weather.json" "$RUNNER_TEMP/out/"
+          cd "$RUNNER_TEMP/out"
+          git init -q -b weather-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add weather.json && git commit -qm "world weather"
+          git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" weather-data
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
