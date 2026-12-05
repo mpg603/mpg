@@ -12,7 +12,7 @@ const fit=h=>{const k=Math.min(1,(BOX-12)/h);f.style.height=h+'px';f.style.top=M
 // one clock per local day, going through a fixed shuffled order
 const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5),n=POOL.length;
 let cur=POOL[((day*7)%n+n)%n];
-const show=id=>{cur=id;f.title=id+' clock';fit(BOX);f.src='clocks/'+id+'.html?v=2'};
+const show=id=>{cur=id;f.title=id+' clock';fit(BOX);f.src='clocks/'+id+'.html?v=3'};
 addEventListener('message',e=>{if(e.source===f.contentWindow&&e.data&&e.data.type==='clock:height')fit(e.data.height)});
 card.insertAdjacentHTML('beforeend','<a class="more" href="clocks.html">See all clocks →</a>');
 const btn=card.appendChild(document.createElement('button'));btn.type='button';btn.className='shuf';btn.setAttribute('aria-label','Show a different clock');

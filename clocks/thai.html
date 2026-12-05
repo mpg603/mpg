@@ -8,7 +8,7 @@ body{display:flow-root!important;padding:0 0 8px!important}main{min-height:0!imp
 svg#clock,svg#pic{width:min(92%,260px)!important;height:auto!important;margin:0 auto 16px!important;display:block!important}
 .card{width:min(94%,300px)!important;margin:0 auto 12px!important;background:transparent!important}.card svg#pic{width:100%!important}.card #say{font-size:19px!important}
 figure{width:min(90vw,300px)!important;margin:0 auto 14px!important}button#ring{display:none!important}button#mode{display:block;margin:10px auto 0}</style>
-<h1>Thai Six-Hour Time</h1><svg viewBox="-101 -122 202 246" role="img" id="dial"><g id="ring"></g><circle r="78" fill="#fff" stroke="#111" stroke-width="4"/><g id="marks"></g>
+<h1>Thai Six-Hour Time</h1><svg viewBox="-118 -118 236 236" role="img" id="dial"><defs id="curves"></defs><g id="ring"></g><circle r="78" fill="#fff" stroke="#111" stroke-width="4"/><g id="marks"></g>
 <path id="h" d="M0 0V-40" stroke="#111" stroke-width="8" stroke-linecap="round"/></svg>
 <p id="say" lang="th"></p><p id="rom"></p><p class="sub" id="sub"></p><p class="sub" id="clk"></p><button id="mode"></button>
 <script>
@@ -30,8 +30,11 @@ const B=[['Morning','#e6c465'],['Afternoon','#d1834b'],['Night','#924b84'],['Lat
 const pt=(r,a)=>`${r*Math.sin(a)} ${-r*Math.cos(a)}`,make=(p,m)=>$(p).insertAdjacentHTML('beforeend',m);
 const arc=(a,b)=>b-a<.001?'':`M${pt(100,a)}A100 100 0 ${b-a>Math.PI?1:0} 1 ${pt(100,b)}L${pt(84,b)}A84 84 0 ${b-a>Math.PI?1:0} 0 ${pt(84,a)}Z`;
 [[-1,-1],[1,-1],[1,1],[-1,1]];
-[['Morning',100,-110,'end'],['Afternoon',100,118,'end'],['Night',-100,118,'start'],['Late night',-100,-110,'start']]
-  .forEach(([t,x,y,an])=>make('ring',`<text x="${x}" y="${y}" text-anchor="${an}" fill="#57554D" style="font:700 11px Lato">${t}</text>`));
+// each name curves around its own quarter; the lower two run the other way so they stay upright
+['Morning','Afternoon','Night','Late night'].forEach((name,i)=>{
+  const low=i===1||i===2,r=low?114:105,from=i*Math.PI/2,to=from+Math.PI/2;
+  make('curves',`<path id="curve${i}" fill="none" d="M${pt(r,low?to:from)}A${r} ${r} 0 0 ${low?0:1} ${pt(r,low?from:to)}"/>`);
+  make('ring',`<text fill="#57554D" style="font:700 11px Lato;letter-spacing:.6px"><textPath href="#curve${i}" startOffset="50%" text-anchor="middle">${name}</textPath></text>`)});
 B.forEach((c,i)=>{const a=i*Math.PI/2;make('ring',`<path d="${arc(a,a+Math.PI/2)}" fill="${c[1]}" opacity=".1"/><path id="f${i}" fill="${c[1]}"/>`)});
 for(let i=0;i<4;i++){const a=i*Math.PI/2;make('ring',`<path d="M${pt(101,a)}L${pt(83,a)}" stroke="#FAF7ED" stroke-width="2.5"/>`)}
 for(let i=0;i<36;i++){const big=i%6===0;make('marks',`<path d="M0 -73V${big?-65:-70}" stroke="#111" stroke-width="${big?1.8:.9}" transform="rotate(${i*10})"/>`)}
