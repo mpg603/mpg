@@ -9,9 +9,9 @@
 <table><thead><tr><th>#</th><th>ID</th><th>Title on file</th><th>Title on YouTube</th><th>Status</th><th>Shape</th><th>Flags</th></tr></thead><tbody id="rows"></tbody></table>
 <script>
 (async()=>{
-const BLACKLIST=['BkI6tKFMETE','3z_gcxG2Z0o','szGxq3pvJPQ','dQw4w9WgXcQ'];
+const BLACKLIST=['BkI6tKFMETE','3z_gcxG2Z0o','szGxq3pvJPQ','sdUUx5FdySs','dL-VrVlv3Xo','l6p6bCyoDYI','biGJ_5t30Lk','t8ZGAzsGi2s','dQw4w9WgXcQ','B8lhc96XgoU','YL0ymDtGN4c'];
 /* titles that match the removal list; the yak is exempt on purpose */
-const WATCH=/blacknose|valais|\bsheep\b|\blamb\b|sloth sanctuary|iberian lynx|len[cç][oó]is|maranhenses|badger song|stop frame|doris eaton/i;
+const WATCH=/blacknose|valais|\bsheep\b|\blamb\b|sloth sanctuary|iberian lynx|len[cç][oó]is|maranhenses|badger song|stop frame|doris eaton|lake ice going out/i;
 const list=await (await fetch('youtube-videos.json',{cache:'no-cache'})).json(),rows=document.getElementById('rows'),seen={},out=[];
 let bad=0,unk=0,watch=0,gen=0;
 const generic=t=>!t||/user-selected/i.test(t);
@@ -31,7 +31,7 @@ for(let i=0;i<list.length;i++){
         if(generic(rec.title)){rec.title=j.title;gen++}
         rec.author=j.author_name;
         shape=(j.width/j.height).toFixed(2)+(Math.abs(j.width/j.height-4/3)<.05?' (4:3)':Math.abs(j.width/j.height-16/9)<.05?' (16:9)':'');
-        if(WATCH.test(j.title)){flags.push('Title matches the removal list: review');watch++;tr.className='watch'}
+        if(WATCH.test(j.title)&&v.id!=='Iucp8npdYdc'){flags.push('Title matches the removal list: review');watch++;tr.className='watch'}
         if(rec.flag&&/title not yet retrieved/i.test(rec.flag))delete rec.flag}
       else if(r.status===401||r.status===403){status='Embedding disabled or private ('+r.status+')';cls='bad';bad++;rec.status='not-embeddable'}
       else if(r.status===404){status='Not found / deleted ('+r.status+')';cls='bad';bad++;rec.status='not-found'}

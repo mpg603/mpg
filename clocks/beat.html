@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>.beat clock</title>
+<style>
+html,body{margin:0;background:transparent}
+body{display:flex;justify-content:center;align-items:center;min-height:100vh}
+svg{width:min(94vw,440px);height:auto;display:block}
+text{font-family:"Courier New",ui-monospace,monospace;font-weight:700;fill:#1b2418;letter-spacing:1px}
+.on{fill:#1b2418}.off{fill:#1b2418;opacity:.07}
+</style></head><body><style>*{box-sizing:border-box}html,body{margin:0!important;height:auto!important;min-height:0!important;background:transparent!important}
+body{display:flow-root!important;padding:0 0 8px!important}main{min-height:0!important;margin:0 auto!important;padding:12px 8px 18px!important}
+@font-face{font-family:CKT;src:url(../fonts/inter-tight-latin-wght-normal.woff2);font-weight:100 900}.ck-title{font:650 clamp(24px,7.4vw,28px)/1.2 CKT,system-ui,sans-serif;text-align:center;margin:12px 8px 10px;color:#171717}
+svg#clock,svg#pic{width:min(92%,260px)!important;height:auto!important;margin:0 auto 16px!important;display:block!important}
+.card{width:min(94%,300px)!important;margin:0 auto 12px!important;background:transparent!important}.card svg#pic{width:100%!important}.card #say{font-size:19px!important}
+figure{width:min(90vw,300px)!important;margin:0 auto 14px!important}button#ring{display:none!important}button#mode{display:block;margin:10px auto 0}</style><h1 class="ck-title">.beat Time</h1>
+<svg id="clock" viewBox="0 0 320 192" role="img" aria-label=".beat clock">
+<rect x="2" y="2" width="316" height="188" rx="34" fill="#1c1d1f"/>
+<rect x="18" y="18" width="284" height="156" rx="18" fill="#6f7378"/>
+<rect x="26" y="26" width="268" height="140" rx="10" fill="#a9b89a" stroke="#4a5244" stroke-width="2"/>
+<g id="labels"></g>
+<path d="M38 62H282" stroke="#1b2418" stroke-width="1.5"/>
+<g id="at" transform="translate(40 81)"></g>
+<g id="big"></g>
+<g id="small"></g>
+</svg>
+<script>
+const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id);
+const add=(p,n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return p.appendChild(e)};
+// pixel-style @ sign
+['.#####.','#.....#','#..##.#','#.#.#.#','#..####','#......','.#####.'].forEach((row,y)=>[...row].forEach((c,x)=>add($('at'),'rect',{x:x*8,y:y*8,width:7,height:7,class:c==='#'?'on':'off'})));
+// blocky 5x7 lettering to match the @
+const F={'.':['0','0','0','0','0','0','1'],
+b:['10000','10000','11110','10001','10001','10001','11110'],
+e:['00000','00000','01110','10001','11111','10000','01110'],
+a:['00000','00000','01110','00001','01111','10001','01111'],
+t:['01000','01000','11100','01000','01000','01001','00110'],
+B:['11110','10001','10001','11110','10001','10001','11110'],
+M:['10001','11011','10101','10101','10001','10001','10001'],
+T:['11111','00100','00100','00100','00100','00100','00100']};
+function word(str,x,y,px){
+  for(const ch of str){
+    F[ch].forEach((row,j)=>[...row].forEach((c,i)=>{if(c==='1')add($('labels'),'rect',{x:x+i*px,y:y+j*px,width:px-.35,height:px-.35,class:'on'})}));
+    x+=(F[ch][0].length+1)*px;
+  }
+}
+word('.beat',40,37,2.5);
+word('BMT',280-17*2,40,2);
+// seven-segment digits, with unlit segments faintly visible
+const MAP=['abcdef','bc','abged','abgcd','fgbc','afgcd','afgedc','abc','abcdefg','abcdfg'];
+function digit(parent,x,y,w,h,t){
+  const H=(X,Y,L)=>`${X},${Y} ${X+t/2},${Y-t/2} ${X+L-t/2},${Y-t/2} ${X+L},${Y} ${X+L-t/2},${Y+t/2} ${X+t/2},${Y+t/2}`;
+  const V=(X,Y,L)=>`${X},${Y} ${X+t/2},${Y+t/2} ${X+t/2},${Y+L-t/2} ${X},${Y+L} ${X-t/2},${Y+L-t/2} ${X-t/2},${Y+t/2}`;
+  const l=x+t/2,r=x+w-t/2,top=y+t/2,mid=y+h/2,bot=y+h-t/2,W=r-l-2,Q=mid-top-2;
+  const P={a:H(l+1,top,W),g:H(l+1,mid,W),d:H(l+1,bot,W),f:V(l,top+1,Q),b:V(r,top+1,Q),e:V(l,mid+1,Q),c:V(r,mid+1,Q)};
+  const g=add(parent,'g',{transform:`translate(${(y+h)*.07} 0) skewX(-4)`}),seg={};
+  for(const k in P)seg[k]=add(g,'polygon',{points:P[k],class:'off'});
+  return n=>{for(const k in seg)seg[k].setAttribute('class',MAP[n].includes(k)?'on':'off')};
+}
+const big=[0,1,2].map(i=>digit($('big'),102+i*49,76,40,66,9));
+const small=[0,1].map(i=>digit($('small'),251+i*17,112,14,30,3.5));
+add($('small'),'rect',{x:249,y:138,width:4,height:4,class:'on',transform:'translate(-3 0)'});
+const pad=n=>String(n).padStart(2,'0');
+let last='';
+function tick(){
+  const d=new Date();
+  // Biel Mean Time is UTC+1 all year; one .beat is 86.4 seconds
+  const cb=Math.floor(((d.getTime()+36e5)%864e5)/864);
+  const beat=String(Math.floor(cb/100)).padStart(3,'0');
+  big.forEach((f,i)=>f(+beat[i]));
+  small.forEach((f,i)=>f(+pad(cb%100)[i]));
+  if(beat!==last){last=beat;$('clock').setAttribute('aria-label',`Swatch Internet Time @${beat} .beats`)}
+  setTimeout(tick,200);
+}
+tick();
+</script>
+<script>(()=>{const send=()=>parent.postMessage({type:'clock:height',height:Math.ceil(document.body.getBoundingClientRect().height)},'*');
+new ResizeObserver(send).observe(document.body);addEventListener('load',send)})()</script><script>(()=>{const fit=()=>{
+const target=Math.min(300,innerWidth*.86),thai=document.querySelectorAll('#ring path');
+const box=document.querySelector('.dial,.term')||document.querySelector('svg');if(!box)return;
+box.style.setProperty('zoom','1');
+const shapes=box.matches('.dial,.term')?[box]:thai.length?[...thai]:[...box.querySelectorAll('circle,rect,path')];
+let face;
+if(thai.length){const r=shapes.map(e=>e.getBoundingClientRect());face=Math.max(...r.map(x=>x.right))-Math.min(...r.map(x=>x.left))}
+else face=Math.max(...shapes.map(e=>e.getBoundingClientRect().width));
+const w=box.getBoundingClientRect().width;if(!face||!w)return;
+if(box.matches('.dial,.term')){box.style.setProperty('zoom',target/face);return}
+for(let p=box.parentElement;p&&p!==document.body;p=p.parentElement){p.style.setProperty('width','100%','important');p.style.setProperty('max-width','none','important')}
+const nw=Math.min(innerWidth-4,target*w/face);
+box.style.setProperty('width',nw+'px','important');box.style.setProperty('max-width','none','important');
+// centre it even when it is wider than its holder
+for(const side of ['margin-left','margin-right'])box.style.setProperty(side,'calc((100% - '+nw+'px) / 2)','important')};
+fit();addEventListener('load',fit);addEventListener('resize',fit);document.fonts&&document.fonts.ready.then(fit)})()</script></body></html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Binary (Norbert Möslang, St. Gallen station)</title>
+<style>
+html,body{margin:0;background:#fff;color:#111;font-family:Helvetica,Arial,sans-serif;text-align:center}
+main{min-height:100vh;display:flex;align-content:center;flex-wrap:wrap;justify-content:center;align-items:center;gap:22px}
+figure{margin:0;width:min(94vw,420px)}figcaption{margin-top:10px;line-height:1.4}figcaption strong{display:block;font-size:18px}figcaption span{display:block;font-size:14px}
+svg{display:block;width:100%;height:auto}svg text{text-anchor:middle;dominant-baseline:central;font-size:13px;font-weight:700}
+</style></head><body><style>*{box-sizing:border-box}html,body{margin:0!important;height:auto!important;min-height:0!important;background:transparent!important}
+body{display:flow-root!important;padding:0 0 8px!important}main{min-height:0!important;margin:0 auto!important;padding:12px 8px 18px!important}
+@font-face{font-family:CKT;src:url(../fonts/inter-tight-latin-wght-normal.woff2);font-weight:100 900}.ck-title{font:650 clamp(24px,7.4vw,28px)/1.2 CKT,system-ui,sans-serif;text-align:center;margin:12px 8px 10px;color:#171717}
+svg#clock,svg#pic{width:min(92%,260px)!important;height:auto!important;margin:0 auto 16px!important;display:block!important}
+.card{width:min(94%,300px)!important;margin:0 auto 12px!important;background:transparent!important}.card svg#pic{width:100%!important}.card #say{font-size:19px!important}
+figure{width:min(90vw,300px)!important;margin:0 auto 14px!important}button#ring{display:none!important}button#mode{display:block;margin:10px auto 0}</style><h1 class="ck-title">Binary</h1><main></main>
+<script>
+const NS='http://www.w3.org/2000/svg',BLUE='#35a7ff',lights=[];
+function face(name,w,h){
+  const fig=document.querySelector('main').appendChild(document.createElement('figure'));
+  const svg=fig.appendChild(document.createElementNS(NS,'svg'));svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.setAttribute('role','img');svg.setAttribute('aria-label',"Norbert Möslang's binary clock");
+    const add=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return svg.appendChild(e)};
+  const cap=fig.appendChild(document.createElement('figcaption'));
+  cap.appendChild(document.createElement('strong')).textContent="Binary (Norbert Möslang, St. Gallen station)";
+  return {add,text:(x,y,s,fill)=>{add('text',{x,y,fill}).textContent=s}};
+}
+// each light remembers which number it reads and which bit of it
+const light=(el,get,bit,on,off,attr)=>lights.push({el,get,bit,on,off,attr});
+
+// 3. Shapes: one shape per row, hours (24-hour), minutes, seconds
+{const f=face('Shapes',320,230);
+ f.add('rect',{x:2,y:2,width:316,height:226,rx:14,fill:'#14181f'});
+ [32,16,8,4,2,1].forEach((v,i)=>f.text(52+i*46,24,v,'#aab3c0'));
+ [['h',5,'circle'],['m',6,'tri'],['s',6,'square']].forEach(([key,bits,shape],r)=>{
+   const y=66+r*58;
+   for(let b=0;b<bits;b++){const x=282-b*46,common={fill:'none','stroke-width':6,'stroke-linejoin':'round'};
+     const e=shape==='circle'?f.add('circle',{cx:x,cy:y,r:14,...common}):shape==='tri'?f.add('path',{d:`M${x} ${y-15}L${x+16} ${y+13}H${x-16}Z`,...common}):f.add('rect',{x:x-14,y:y-14,width:28,height:28,...common});
+     light(e,t=>t[key],b,BLUE,'#2c3646','stroke');}
+ });}
+
+function tick(){
+  const d=new Date(),t={h:d.getHours(),m:d.getMinutes(),s:d.getSeconds()};
+  for(const l of lights){const on=(l.get(t)>>l.bit)&1;l.el.setAttribute(l.attr,on?l.on:l.off);l.el.dataset.on=on}
+  setTimeout(tick,1000-d.getMilliseconds());
+}
+tick();
+</script>
+<script>(()=>{const send=()=>parent.postMessage({type:'clock:height',height:Math.ceil(document.body.getBoundingClientRect().height)},'*');
+new ResizeObserver(send).observe(document.body);addEventListener('load',send)})()</script><script>(()=>{const fit=()=>{
+const target=Math.min(300,innerWidth*.86),thai=document.querySelectorAll('#ring path');
+const box=document.querySelector('.dial,.term')||document.querySelector('svg');if(!box)return;
+box.style.setProperty('zoom','1');
+const shapes=box.matches('.dial,.term')?[box]:thai.length?[...thai]:[...box.querySelectorAll('circle,rect,path')];
+let face;
+if(thai.length){const r=shapes.map(e=>e.getBoundingClientRect());face=Math.max(...r.map(x=>x.right))-Math.min(...r.map(x=>x.left))}
+else face=Math.max(...shapes.map(e=>e.getBoundingClientRect().width));
+const w=box.getBoundingClientRect().width;if(!face||!w)return;
+if(box.matches('.dial,.term')){box.style.setProperty('zoom',target/face);return}
+for(let p=box.parentElement;p&&p!==document.body;p=p.parentElement){p.style.setProperty('width','100%','important');p.style.setProperty('max-width','none','important')}
+const nw=Math.min(innerWidth-4,target*w/face);
+box.style.setProperty('width',nw+'px','important');box.style.setProperty('max-width','none','important');
+// centre it even when it is wider than its holder
+for(const side of ['margin-left','margin-right'])box.style.setProperty(side,'calc((100% - '+nw+'px) / 2)','important')};
+fit();addEventListener('load',fit);addEventListener('resize',fit);document.fonts&&document.fonts.ready.then(fit)})()</script></body></html>

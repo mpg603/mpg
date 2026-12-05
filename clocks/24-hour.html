@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>24-hour clock</title>
+<style>
+html,body{margin:0;background:transparent}
+body{display:flex;justify-content:center;align-items:center;min-height:100vh}
+svg{width:min(92vw,92vh,420px);height:auto;display:block}
+text{font:700 10.5px Lato,Helvetica,Arial,sans-serif;fill:#111;text-anchor:middle;dominant-baseline:central;}
+line{stroke:#111;stroke-linecap:round}
+</style></head><body><style>*{box-sizing:border-box}html,body{margin:0!important;height:auto!important;min-height:0!important;background:transparent!important}
+body{display:flow-root!important;padding:0 0 8px!important}main{min-height:0!important;margin:0 auto!important;padding:12px 8px 18px!important}
+@font-face{font-family:CKT;src:url(../fonts/inter-tight-latin-wght-normal.woff2);font-weight:100 900}.ck-title{font:650 clamp(24px,7.4vw,28px)/1.2 CKT,system-ui,sans-serif;text-align:center;margin:12px 8px 10px;color:#171717}
+svg#clock,svg#pic{width:min(92%,260px)!important;height:auto!important;margin:0 auto 16px!important;display:block!important}
+.card{width:min(94%,300px)!important;margin:0 auto 12px!important;background:transparent!important}.card svg#pic{width:100%!important}.card #say{font-size:19px!important}
+figure{width:min(90vw,300px)!important;margin:0 auto 14px!important}button#ring{display:none!important}button#mode{display:block;margin:10px auto 0}</style><h1 class="ck-title">24-Hour</h1>
+<svg id="clock" viewBox="-105 -105 210 210" role="img" aria-label="Clock">
+<circle r="100" fill="#fff" stroke="#111" stroke-width="5"/>
+<g id="marks"></g>
+<line id="h" y1="0" y2="-33" stroke-width="8"/>
+<line id="m" y1="0" y2="-52" stroke-width="7"/>
+<line id="s" y1="12" y2="-54" stroke-width="1.5"/>
+</svg>
+<script>
+const svg=document.getElementById('clock'),marks=document.getElementById('marks');
+const el=(n,a)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',n);for(const k in a)e.setAttribute(k,a[k]);return marks.appendChild(e)};
+for(let i=0;i<120;i++){const big=i%5===0;el('line',{y1:-94,y2:big?-82:-89,'stroke-width':big?1.8:.9,transform:`rotate(${i*3.0})`})}
+for(let n=1;n<=24;n++){const a=n*Math.PI/12;el('text',{x:72*Math.sin(a),y:-72*Math.cos(a)}).textContent=n}
+const [h,m,s]=['h','m','s'].map(id=>document.getElementById(id));
+function tick(){
+  const d=new Date(),S=d.getSeconds(),M=d.getMinutes()+S/60,H=d.getHours()+M/60;
+  h.setAttribute('transform',`rotate(${H*15})`);
+  m.setAttribute('transform',`rotate(${M*6})`);
+  s.setAttribute('transform',`rotate(${S*6})`);
+  svg.setAttribute('aria-label','24-hour clock showing '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}));
+  setTimeout(tick,1000-d.getMilliseconds());
+}
+tick();
+</script>
+<script>(()=>{const send=()=>parent.postMessage({type:'clock:height',height:Math.ceil(document.body.getBoundingClientRect().height)},'*');
+new ResizeObserver(send).observe(document.body);addEventListener('load',send)})()</script><script>(()=>{const fit=()=>{
+const target=Math.min(300,innerWidth*.86),thai=document.querySelectorAll('#ring path');
+const box=document.querySelector('.dial,.term')||document.querySelector('svg');if(!box)return;
+box.style.setProperty('zoom','1');
+const shapes=box.matches('.dial,.term')?[box]:thai.length?[...thai]:[...box.querySelectorAll('circle,rect,path')];
+let face;
+if(thai.length){const r=shapes.map(e=>e.getBoundingClientRect());face=Math.max(...r.map(x=>x.right))-Math.min(...r.map(x=>x.left))}
+else face=Math.max(...shapes.map(e=>e.getBoundingClientRect().width));
+const w=box.getBoundingClientRect().width;if(!face||!w)return;
+if(box.matches('.dial,.term')){box.style.setProperty('zoom',target/face);return}
+for(let p=box.parentElement;p&&p!==document.body;p=p.parentElement){p.style.setProperty('width','100%','important');p.style.setProperty('max-width','none','important')}
+const nw=Math.min(innerWidth-4,target*w/face);
+box.style.setProperty('width',nw+'px','important');box.style.setProperty('max-width','none','important');
+// centre it even when it is wider than its holder
+for(const side of ['margin-left','margin-right'])box.style.setProperty(side,'calc((100% - '+nw+'px) / 2)','important')};
+fit();addEventListener('load',fit);addEventListener('resize',fit);document.fonts&&document.fonts.ready.then(fit)})()</script></body></html>
