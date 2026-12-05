@@ -142,6 +142,9 @@ a{color:inherit}
 .hit{position:absolute;left:0;right:0;top:40px;bottom:46px;z-index:1}
 .more{display:block;position:relative;z-index:2;text-align:center;padding:10px 0 18px;font:700 14px/1 var(--ui);text-decoration:none}
 .more:hover{text-decoration:underline}
+/* layout.js: writing and subway are fixed; the other cards are placed in a random order */
+.col>.wx{width:100%;max-width:none;margin:0}
+.pair>.stack.one{justify-self:stretch;max-width:none}
 </style></head><body>
 <header class="top"><a class="mark" href="index.html">Miguel PG</a><nav aria-label="Main"><a href="index.html" aria-current="page">Home</a><a href="funstuff.html">Fun Stuff</a></nav></header>
 <main class="home">
@@ -187,6 +190,171 @@ a{color:inherit}
 <p class="fs-m"><span id="fs-d"></span><span class="fs-go">All songs &rarr;</span></p>
 </div>
 </a>
+
+<section class="wx" id="wx" aria-label="World extremes right now">
+<style>
+.wx{box-sizing:border-box;max-width:420px;padding:20px 16px 16px;border-radius:22px;background:linear-gradient(180deg,#2f6fb5,#5b9bd5);color:#fff;font-family:"Inter Tight",Helvetica,Arial,sans-serif;line-height:1.5}
+.wx [hidden]{display:none}
+.wx h2{margin:0 4px 16px;font-size:1.15rem;font-weight:600;text-align:center}
+.wx-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.wx-track::-webkit-scrollbar{display:none}
+.wx-row{flex:0 0 100%;box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;gap:12px;scroll-snap-align:start;scroll-snap-stop:always}
+.wx-nav{display:flex;justify-content:center;align-items:center;gap:4px;margin-top:12px}
+.wx-dot{width:20px;height:20px;padding:6px;border:0;background:none;cursor:pointer}
+.wx-dot::before{content:"";display:block;width:8px;height:8px;border-radius:50%;background:#ffffff66}
+.wx-dot[aria-current="true"]::before{background:#fff}
+.wx-ring{width:14px;height:14px;margin-left:8px;transform:rotate(-90deg)}
+.wx-ring circle{fill:none;stroke:#ffffff55;stroke-width:3}
+.wx-ring .wx-fill{stroke:#fff;stroke-dasharray:100;stroke-dashoffset:100}
+.wx-cell{display:block;min-width:0;padding:16px 8px;border-radius:16px;background:#ffffff24;color:inherit;text-decoration:none;text-align:center;overflow-wrap:anywhere}
+a.wx-cell:hover,a.wx-cell:focus-visible{background:#ffffff3d}
+.wx-label{font-size:.8rem;font-weight:600;opacity:.85}
+.wx-value{font-size:1.04rem;font-weight:600;margin:10px 0}
+.wx-value span{display:inline-block;white-space:nowrap}
+.wx-place{font-size:.82rem;margin-top:4px}
+.wx-time{font-size:.75rem;opacity:.8;margin-top:2px}
+.wx-foot{font-size:.7rem;margin:16px 4px 0;text-align:center;opacity:.85}
+.wx-foot a{color:inherit}
+</style>
+<h2>World Extremes Right Now</h2>
+<div class="wx-grid">Loading…</div>
+<div class="wx-nav" hidden><svg class="wx-ring" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><circle class="wx-fill" cx="10" cy="10" r="8" pathLength="100"/></svg></div>
+<p class="wx-foot"></p>
+<script>
+(() => {
+  const root = document.currentScript.parentNode;
+  const grid = root.querySelector('.wx-grid'), foot = root.querySelector('.wx-foot');
+  const PLACES = [["Death Valley, USA", 36.46, -116.87], ["Kuwait City, Kuwait", 29.38, 47.99], ["Basra, Iraq", 30.51, 47.78], ["Ahvaz, Iran", 31.32, 48.67], ["Jacobabad, Pakistan", 28.28, 68.44], ["Phalodi, India", 27.13, 72.36], ["Dallol, Ethiopia", 14.24, 40.3], ["Timbuktu, Mali", 16.77, -3.01], ["Khartoum, Sudan", 15.5, 32.56], ["Marble Bar, Australia", -21.18, 119.75], ["Oodnadatta, Australia", -27.55, 135.45], ["Mexicali, Mexico", 32.62, -115.45], ["Rivadavia, Argentina", -24.19, -62.89], ["Upington, South Africa", -28.45, 21.26], ["Vostok Station, Antarctica", -78.46, 106.84], ["South Pole", -90.0, 0.0], ["Dome Fuji, Antarctica", -77.32, 39.7], ["Concordia Station, Antarctica", -75.1, 123.33], ["McMurdo Station, Antarctica", -77.85, 166.67], ["Casey Station, Antarctica", -66.28, 110.53], ["Mawson Station, Antarctica", -67.6, 62.87], ["Cape Denison, Antarctica", -67.01, 142.66], ["Rothera Station, Antarctica", -67.57, -68.13], ["Summit Camp, Greenland", 72.58, -38.46], ["Nuuk, Greenland", 64.18, -51.72], ["Tasiilaq, Greenland", 65.61, -37.64], ["Oymyakon, Russia", 63.46, 142.79], ["Verkhoyansk, Russia", 67.55, 133.39], ["Yakutsk, Russia", 62.03, 129.73], ["Norilsk, Russia", 69.35, 88.2], ["Murmansk, Russia", 68.97, 33.07], ["Petropavlovsk-Kamchatsky, Russia", 53.02, 158.65], ["Vladivostok, Russia", 43.12, 131.89], ["Ulaanbaatar, Mongolia", 47.89, 106.91], ["Astana, Kazakhstan", 51.17, 71.43], ["Longyearbyen, Svalbard", 78.22, 15.63], ["Alert, Canada", 82.5, -62.35], ["Eureka, Canada", 79.99, -85.93], ["Yellowknife, Canada", 62.45, -114.37], ["Snag, Canada", 62.37, -140.4], ["Iqaluit, Canada", 63.75, -68.52], ["Winnipeg, Canada", 49.9, -97.14], ["St. John's, Canada", 47.56, -52.71], ["Utqiagvik, Alaska", 71.29, -156.79], ["Fairbanks, Alaska", 64.84, -147.72], ["Adak, Alaska", 51.88, -176.66], ["Thompson Pass, Alaska", 61.13, -145.73], ["Mount Washington, USA", 44.27, -71.3], ["New York, USA", 40.71, -74.01], ["Chicago, USA", 41.88, -87.63], ["Buffalo, USA", 42.89, -78.88], ["Miami, USA", 25.76, -80.19], ["Denver, USA", 39.74, -104.99], ["Phoenix, USA", 33.45, -112.07], ["Seattle, USA", 47.61, -122.33], ["Paradise, Mount Rainier", 46.79, -121.74], ["Honolulu, USA", 21.31, -157.86], ["Mexico City, Mexico", 19.43, -99.13], ["Havana, Cuba", 23.11, -82.37], ["San Juan, Puerto Rico", 18.47, -66.11], ["Guatemala City", 14.63, -90.51], ["Bogotá, Colombia", 4.71, -74.07], ["Quibdó, Colombia", 5.69, -76.66], ["Caracas, Venezuela", 10.48, -66.9], ["Quito, Ecuador", -0.18, -78.47], ["Iquitos, Peru", -3.74, -73.25], ["Cusco, Peru", -13.53, -71.97], ["Calama, Chile", -22.45, -68.93], ["La Paz, Bolivia", -16.49, -68.12], ["Manaus, Brazil", -3.12, -60.02], ["Rio de Janeiro, Brazil", -22.91, -43.17], ["Asunción, Paraguay", -25.26, -57.58], ["Buenos Aires, Argentina", -34.6, -58.38], ["Punta Arenas, Chile", -53.16, -70.91], ["Ushuaia, Argentina", -54.8, -68.3], ["Stanley, Falkland Islands", -51.7, -57.85], ["Grytviken, South Georgia", -54.28, -36.51], ["Reykjavík, Iceland", 64.15, -21.94], ["Tórshavn, Faroe Islands", 62.01, -6.77], ["Tromsø, Norway", 69.65, 18.96], ["Bergen, Norway", 60.39, 5.32], ["Cairn Gorm, Scotland", 57.12, -3.64], ["London, England", 51.51, -0.13], ["Madrid, Spain", 40.42, -3.7], ["Seville, Spain", 37.39, -5.98], ["Ponta Delgada, Azores", 37.74, -25.67], ["Zugspitze, Germany", 47.42, 10.99], ["Moscow, Russia", 55.76, 37.62], ["Athens, Greece", 37.98, 23.73], ["Istanbul, Türkiye", 41.01, 28.98], ["Cairo, Egypt", 30.04, 31.24], ["Dakar, Senegal", 14.72, -17.47], ["Lagos, Nigeria", 6.52, 3.38], ["Debundscha, Cameroon", 4.1, 8.98], ["Kinshasa, DR Congo", -4.44, 15.27], ["Nairobi, Kenya", -1.29, 36.82], ["Kilimanjaro summit", -3.07, 37.35], ["Antananarivo, Madagascar", -18.88, 47.51], ["Cape Town, South Africa", -33.92, 18.42], ["Port-aux-Français, Kerguelen", -49.35, 70.22], ["Riyadh, Saudi Arabia", 24.71, 46.68], ["Dubai, UAE", 25.2, 55.27], ["Tehran, Iran", 35.69, 51.39], ["Kabul, Afghanistan", 34.56, 69.21], ["Everest summit", 27.99, 86.93], ["Lhasa, Tibet", 29.65, 91.14], ["Mawsynram, India", 25.3, 91.58], ["Mumbai, India", 19.08, 72.88], ["Dhaka, Bangladesh", 23.81, 90.41], ["Yangon, Myanmar", 16.87, 96.2], ["Bangkok, Thailand", 13.76, 100.5], ["Singapore", 1.35, 103.82], ["Jakarta, Indonesia", -6.21, 106.85], ["Manila, Philippines", 14.6, 120.98], ["Hong Kong", 22.32, 114.17], ["Beijing, China", 39.9, 116.41], ["Harbin, China", 45.8, 126.53], ["Seoul, South Korea", 37.57, 126.98], ["Sapporo, Japan", 43.06, 141.35], ["Tokyo, Japan", 35.68, 139.69], ["Port Moresby, Papua New Guinea", -9.44, 147.18], ["Darwin, Australia", -12.46, 130.84], ["Sydney, Australia", -33.87, 151.21], ["Hobart, Australia", -42.88, 147.33], ["Macquarie Island", -54.5, 158.94], ["Wellington, New Zealand", -41.29, 174.78], ["Milford Sound, New Zealand", -44.67, 167.93], ["Suva, Fiji", -18.14, 178.44], ["Apia, Samoa", -13.83, -171.77], ["Papeete, Tahiti", -17.54, -149.57], ["Turpan, China", 42.95, 89.19]];
+  const KEY = 'wx-extremes-v3', FRESH = 15 * 60 * 1000;
+  const F = c => Math.round(c * 9 / 5 + 32), C = c => Math.round(c);
+
+  async function load() {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(KEY)); } catch {}
+    if (saved && Date.now() - saved.at < FRESH) return saved;
+    try {
+      const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + PLACES.map(p => p[1]) +
+        '&longitude=' + PLACES.map(p => p[2]) +
+        '&current=temperature_2m,apparent_temperature,wind_speed_10m,precipitation,rain,showers,snowfall,relative_humidity_2m&timezone=auto';
+      const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
+      if (!res.ok) throw new Error(res.status);
+      const rows = (await res.json()).map((d, i) => ({
+        name: PLACES[i][0], lat: PLACES[i][1], lon: PLACES[i][2], off: d.utc_offset_seconds, mins: d.current.interval / 60,
+        t: d.current.temperature_2m, feel: d.current.apparent_temperature, wind: d.current.wind_speed_10m,
+        hum: d.current.relative_humidity_2m, rain: d.current.rain + d.current.showers, snow: d.current.snowfall
+      }));
+      const data = { at: Date.now(), rows };
+      try { localStorage.setItem(KEY, JSON.stringify(data)); } catch {}
+      return data;
+    } catch (e) {
+      if (saved) return saved;
+      throw e;
+    }
+  }
+
+  const top = (rows, score) => rows.filter(r => Number.isFinite(score(r))).reduce((a, b) => score(b) > score(a) ? b : a);
+  const time = off => new Date(Date.now() + off * 1000).toLocaleTimeString('en-GB', { timeZone: 'UTC', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const el = (cls, text) => { const d = document.createElement('div'); d.className = cls; d.textContent = text; return d; };
+  function cell(label, values, note, r) {
+    const c = document.createElement(r ? 'a' : 'div');
+    c.className = 'wx-cell';
+    if (r) {
+      c.href = 'https://www.google.com/maps/search/?api=1&query=' + r.lat + ',' + r.lon;
+      c.target = '_blank'; c.rel = 'noopener'; c.title = 'Open ' + r.name + ' in Google Maps';
+    }
+    const v = el('wx-value', '');
+    values.forEach((text, i) => {
+      const part = document.createElement('span');
+      part.textContent = i < values.length - 1 ? text + ' /' : text;
+      v.append(part, ' ');
+    });
+    c.append(el('wx-label', label), v);
+    if (note) c.append(el('wx-place', note));
+    if (r) c.append(el('wx-place', r.name), el('wx-time', time(r.off)));
+    return c;
+  }
+  const temp = (label, r) => cell(label, [C(r.t) + '°C', F(r.t) + '°F'], '', r);
+
+  function extreme(label, rows, score) {
+    const best = top(rows, score), tied = rows.filter(r => score(r) === score(best));
+    const r = tied[Math.floor(Math.random() * tied.length)];
+    return cell(label, [Math.round(r.hum) + '%'], tied.length > 1 ? 'tied with ' + (tied.length - 1) + ' more' : '', r);
+  }
+
+  function carousel(track) {
+    const nav = root.querySelector('.wx-nav'), ring = nav.querySelector('.wx-ring'), fill = nav.querySelector('.wx-fill');
+    const pages = track.children.length, WAIT = 9000;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let page = Math.floor(Math.random() * pages), spent = 0, last = null, held = false;
+    const dots = Array.from({ length: pages }, (_, i) => {
+      const d = document.createElement('button');
+      d.type = 'button'; d.className = 'wx-dot'; d.setAttribute('aria-label', 'Page ' + (i + 1));
+      d.onclick = () => go(i);
+      nav.insertBefore(d, ring);
+      return d;
+    });
+    const mark = () => dots.forEach((d, i) => d.setAttribute('aria-current', i === page));
+    function go(i, behavior = still ? 'auto' : 'smooth') {
+      page = i; spent = 0; mark();
+      track.scrollTo({ left: i * track.clientWidth, behavior });
+    }
+    let settle;
+    track.addEventListener('scroll', () => {
+      clearTimeout(settle);
+      settle = setTimeout(() => {
+        const i = Math.round(track.scrollLeft / track.clientWidth);
+        if (i !== page) { page = i; spent = 0; mark(); }
+      }, 120);
+    });
+    const card = root.querySelector('.wx-grid');
+    card.addEventListener('pointerenter', () => held = true);
+    card.addEventListener('pointerleave', () => held = false);
+    card.addEventListener('touchstart', () => held = true, { passive: true });
+    ['touchend', 'touchcancel'].forEach(n => card.addEventListener(n, () => held = false));
+    card.addEventListener('focusin', () => held = true);
+    card.addEventListener('focusout', () => held = false);
+    ['resize', 'mpg:layout'].forEach(n => addEventListener(n, () => go(page, 'auto')));
+    nav.hidden = false; ring.style.display = still ? 'none' : '';
+    go(page, 'auto');
+    if (still) return;
+    requestAnimationFrame(function tick(now) {
+      if (last !== null && !held) spent += Math.min(now - last, 100);
+      last = now;
+      if (spent >= WAIT) go((page + 1) % pages);
+      fill.style.strokeDashoffset = 100 - spent / WAIT * 100;
+      requestAnimationFrame(tick);
+    });
+  }
+
+  load().then(({ at, rows }) => {
+    const hot = top(rows, r => r.t), cold = top(rows, r => -r.t), wind = top(rows, r => r.wind);
+    const gap = top(rows, r => Math.abs(r.feel - r.t));
+    const rain = top(rows, r => r.rain), snow = top(rows, r => r.snow);
+    const diff = gap.feel - gap.t;
+    const cells = [
+      temp('Hottest', hot), temp('Coldest', cold),
+      cell('Fastest wind', [Math.round(wind.wind) + ' km/h', Math.round(wind.wind * 0.621371) + ' mph'], '', wind),
+      cell('Biggest feels-like gap', [Math.round(Math.abs(diff)) + '°C', Math.round(Math.abs(diff) * 9 / 5) + '°F'],
+        (diff < 0 ? 'colder' : 'hotter') + ' than it is', gap),
+      rain.rain > 0 ? cell('Rainiest', [rain.rain.toFixed(1) + ' mm', (rain.rain / 25.4).toFixed(2) + ' in'], 'in ' + rain.mins + ' minutes', rain)
+        : cell('Rainiest', ['None'], 'No rain on the list', null),
+      snow.snow > 0 ? cell('Snowiest', [snow.snow.toFixed(1) + ' cm', (snow.snow / 2.54).toFixed(2) + ' in'], 'in ' + snow.mins + ' minutes', snow)
+        : cell('Snowiest', ['None'], 'No snow on the list', null),
+      extreme('Most humid', rows, r => r.hum),
+      extreme('Driest', rows, r => -r.hum)
+    ];
+    grid.textContent = '';
+    const track = el('wx-track', '');
+    for (let i = 0; i < cells.length; i += 2) { const row = el('wx-row', ''); row.append(cells[i], cells[i + 1]); track.append(row); }
+    grid.append(track);
+    carousel(track);
+    const mins = Math.round((Date.now() - at) / 60000);
+    foot.innerHTML = 'Among ' + rows.length + ' places · model estimates · fetched ' + (mins < 1 ? 'just now' : mins + ' min ago') +
+      ' · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a>';
+  }).catch(() => { grid.textContent = 'Weather is unavailable right now.'; });
+})();
+</script>
+</section>
 
 </div>
 </main>
@@ -411,19 +579,7 @@ fetch(API,{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{i
 <script>(()=>{
 const pair=document.querySelector('.pair'),yt=document.getElementById('yt');if(!pair||!yt)return;
 const $=i=>document.getElementById(i),KEY='mpg-yt-last',RE=/^[A-Za-z0-9_-]{11}$/;
-/* ---------- placement: fixed order. Wide: [writing + First Spin] [subway + video] [calendar]. Medium: writing on top, then [subway + video] [calendar + First Spin]. Narrow: one column ---------- */
-const wr=$('wr'),sw=document.querySelector('.pair .sw, .pair .col .sw'),cell=$('cell'),fs=$('fs');
-let mode=0,made=[];
-const stack=(cls,...kids)=>{const d=document.createElement('div');d.className='col stack '+cls;kids.filter(Boolean).forEach(k=>d.appendChild(k));made.push(d);return d};
-function build(){
-  made.forEach(d=>d.remove());made=[];
-  if(mode===1){[wr,sw,cell,fs,yt].filter(Boolean).forEach(e=>pair.appendChild(e));return}
-  if(mode===3){[stack('l',wr,fs),stack('m',sw,yt),cell].filter(Boolean).forEach(e=>pair.appendChild(e));return}
-  [wr,stack('l',sw,yt),stack('r',cell,fs)].filter(Boolean).forEach(e=>pair.appendChild(e));
-}
-function setMode(){const w=innerWidth,m=w>=1080?3:w>=760?2:1;if(m!==mode){mode=m;build()}}
-setMode();addEventListener('resize',setMode);
-const place=()=>{};
+const place=()=>{}; /* card placement lives in layout.js */
 /* ---------- the collection ---------- */
 const store={get(){try{return localStorage.getItem(KEY)}catch(e){return null}},set(v){try{localStorage.setItem(KEY,v)}catch(e){}}};
 const SKEY='mpg-yt-seen',seenStore={get(){try{const a=JSON.parse(localStorage.getItem(SKEY));return Array.isArray(a)?a.filter(i=>typeof i==='string'):[]}catch(e){return[]}},set(a){try{localStorage.setItem(SKEY,JSON.stringify(a))}catch(e){}}};
@@ -524,4 +680,4 @@ fetch('youtube-videos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.re
   show(pick());
 }).catch(()=>{});
 })();
-</script><script src="clocks/home.js"></script></body></html>
+</script><script src="clocks/home.js"></script><script src="layout.js"></script></body></html>

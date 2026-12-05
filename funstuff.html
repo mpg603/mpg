@@ -49,6 +49,12 @@ const f=document.createElement('iframe');f.setAttribute('aria-label','Calendars'
 c.appendChild(f);addEventListener('message',e=>{if(e.source===f.contentWindow&&e.data&&e.data.type==='calendar:height')f.style.height=e.data.height+'px'});
 c.insertAdjacentHTML('beforeend','<a class="hit" href="calendars.html" aria-label="Calendars"></a><a class="more" href="calendars.html">All 37 calendars \u2192</a>');
 document.getElementById('grid').appendChild(c);
+const CLOCKS=["classic", "24-hour", "french", "beat", "catalan", "binary-columns", "binary-watch", "binary-shapes", "bell", "unix", "ethiopian", "swahili", "mars", "thai", "hex"];
+const ck=document.createElement('section');ck.className='cell';ck.innerHTML='<div class="chead">Clocks</div>';
+const cf=ck.appendChild(document.createElement('iframe'));cf.setAttribute('aria-label','Clocks');cf.style.height='430px';cf.src='clocks/'+CLOCKS[(((day*7)%CLOCKS.length)+CLOCKS.length)%CLOCKS.length]+'.html';
+addEventListener('message',e=>{if(e.source===cf.contentWindow&&e.data&&e.data.type==='clock:height')cf.style.height=e.data.height+'px'});
+ck.insertAdjacentHTML('beforeend','<a class="hit" href="clocks.html" aria-label="Clocks"></a><a class="more" href="clocks.html">All 15 clocks \u2192</a>');
+document.getElementById('grid').appendChild(ck);
 const sc=document.createElement('section');sc.className='cell';
 sc.innerHTML='<div class="chead">First Spin</div><p class="sgs">The latest songs I heard for the first time</p><ul class="sg"></ul><a class="hit" href="songs.html" aria-label="First Spin, songs"></a><a class="more" href="songs.html">All songs \u2192</a>';
 const fillSongs=L=>{const ul=sc.querySelector('.sg');ul.textContent='';L.slice(0,3).forEach(x=>{const li=document.createElement('li'),b=document.createElement('b'),sp=document.createElement('span');b.textContent=x.title;sp.textContent=x.artist+' \u00b7 '+new Date(x.when*1000).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});li.append(b,sp);ul.appendChild(li)})};
