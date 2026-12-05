@@ -197,7 +197,7 @@ a{color:inherit}
 .wx [hidden]{display:none}
 .wx-step{width:34px;height:34px;margin:0 6px;padding:0;border:0;border-radius:50%;background:#ffffff2e;color:#fff;font:400 22px/1 Helvetica,Arial,sans-serif;cursor:pointer}
 .wx-step:hover,.wx-step:focus-visible{background:#ffffff52}
-.wx h2{margin:0 4px 16px;font-size:1.15rem;font-weight:600;text-align:center}
+.wx h2{margin:0 26px 16px;font-size:1.15rem;font-weight:600;text-align:center}
 .wx-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .wx-track::-webkit-scrollbar{display:none}
 .wx-row{flex:0 0 100%;box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;gap:12px;scroll-snap-align:start;scroll-snap-stop:always}
@@ -205,7 +205,8 @@ a{color:inherit}
 .wx-dot{width:20px;height:20px;padding:6px;border:0;background:none;cursor:pointer}
 .wx-dot::before{content:"";display:block;width:8px;height:8px;border-radius:50%;background:#ffffff66}
 .wx-dot[aria-current="true"]::before{background:#fff}
-.wx-ring{width:14px;height:14px;margin-left:8px;transform:rotate(-90deg)}
+.wx{position:relative}
+.wx-ring{position:absolute;top:16px;right:16px;width:18px;height:18px;transform:rotate(-90deg)}
 .wx-ring circle{fill:none;stroke:#ffffff55;stroke-width:3}
 .wx-ring .wx-fill{stroke:#fff;stroke-dasharray:100;stroke-dashoffset:100}
 .wx-cell{display:block;min-width:0;padding:16px 8px;border-radius:16px;background:#ffffff24;color:inherit;text-decoration:none;text-align:center;overflow-wrap:anywhere}
@@ -261,7 +262,7 @@ a.wx-cell:hover,a.wx-cell:focus-visible{background:#ffffff3d}
     const c = document.createElement(r ? 'a' : 'div');
     c.className = 'wx-cell';
     if (r) {
-      c.href = 'https://www.google.com/maps/search/?api=1&query=' + r.lat + ',' + r.lon;
+      c.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(r.name);
       c.target = '_blank'; c.rel = 'noopener'; c.title = 'Open ' + r.name + ' in Google Maps';
     }
     const v = el('wx-value', '');
@@ -303,6 +304,7 @@ a.wx-cell:hover,a.wx-cell:focus-visible{background:#ffffff3d}
     };
     nav.prepend(step('Previous page', '\u2039', -1));
     nav.insertBefore(step('Next page', '\u203a', 1), ring);
+    root.appendChild(ring); // timer circle sits in the card's top right corner
     const mark = () => dots.forEach((d, i) => d.setAttribute('aria-current', i === page));
     function go(i, behavior = still ? 'auto' : 'smooth') {
       page = i; spent = 0; mark();
@@ -340,12 +342,11 @@ a.wx-cell:hover,a.wx-cell:focus-visible{background:#ffffff3d}
     const hot = top(rows, r => r.t), cold = top(rows, r => -r.t), wind = top(rows, r => r.wind);
     const gap = top(rows, r => Math.abs(r.feel - r.t));
     const rain = top(rows, r => r.rain), snow = top(rows, r => r.snow);
-    const diff = gap.feel - gap.t;
     const cells = [
       temp('Hottest', hot), temp('Coldest', cold),
       cell('Fastest wind', [Math.round(wind.wind) + ' km/h', Math.round(wind.wind * 0.621371) + ' mph'], '', wind),
-      cell('Biggest feels-like gap', [Math.round(Math.abs(diff)) + '°C', Math.round(Math.abs(diff) * 9 / 5) + '°F'],
-        (diff < 0 ? 'colder' : 'hotter') + ' than it is', gap),
+      cell('Most deceiving', ['Feels ' + C(gap.feel) + '°C', F(gap.feel) + '°F'],
+        'Actually ' + C(gap.t) + '°C / ' + F(gap.t) + '°F', gap),
       rain.rain > 0 ? cell('Rainiest', [rain.rain.toFixed(1) + ' mm', (rain.rain / 25.4).toFixed(2) + ' in'], 'in ' + rain.mins + ' minutes', rain)
         : cell('Rainiest', ['None'], 'No rain on the list', null),
       snow.snow > 0 ? cell('Snowiest', [snow.snow.toFixed(1) + ' cm', (snow.snow / 2.54).toFixed(2) + ' in'], 'in ' + snow.mins + ' minutes', snow)
@@ -690,4 +691,4 @@ fetch('youtube-videos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.re
   show(pick());
 }).catch(()=>{});
 })();
-</script><script src="clocks/home.js?v=2"></script><script src="layout.js?v=2"></script></body></html>
+</script><script src="clocks/home.js?v=3"></script><script src="layout.js?v=2"></script></body></html>
