@@ -51,7 +51,7 @@ li{flex-wrap:wrap}.pw{flex:0 0 100%;padding:2px 0 4px}.pw iframe{display:block;w
 </style></head><body>
 <header class="top"><a class="mark" href="index.html">Miguel PG</a><nav aria-label="Main"><a href="index.html">Home</a><a href="funstuff.html" aria-current="page">Fun Stuff</a></nav></header>
 <main class="page"><h1>First Spin</h1>
-<p class="lead">What has been in my headphones lately. New finds on the left, songs I went back to in the middle, and the ones I keep coming back to on the right.</p>
+<p class="lead">What’s been in my ears lately.</p>
 <div class="cols" id="cols"></div>
 <p class="foot" id="foot"></p></main>
 <script>
@@ -59,7 +59,7 @@ li{flex-wrap:wrap}.pw{flex:0 0 100%;padding:2px 0 4px}.pw iframe{display:block;w
 const D={};
 const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const fmt=u=>{const d=new Date(u*1000);return M[d.getMonth()]+' '+d.getDate()+(d.getFullYear()!==new Date().getFullYear()?', '+d.getFullYear():'')};
-const S=[['discovered','Just discovered','The latest songs I’ve heard for the first time.',0,'first listen'],['returned','Good enough to go back to','The latest songs I’ve listened to at least twice.',1,'second listen'],['twelve','Keep coming back to','The latest songs I’ve heard 12 times.',2,'12th listen']];
+const S=[['discovered','Just discovered','The latest songs I’ve heard for the first time.',0,'first listen'],['returned','Just came back to','The latest songs I’ve listened to at least twice.',1,'second listen'],['twelve','Keep coming back to','The latest songs I’ve heard 12 times.',2,'12th listen']];
 
 /* The player opens inside the page. Nothing is contacted until someone presses a play button. */
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\([^)]*\)|\[[^\]]*\]/g,' ').replace(/\s[-\u2013\u2014].*$/,' ').replace(/[^a-z0-9\u00c0-\uffff ]+/g,' ').replace(/\s+/g,' ').trim();
@@ -161,7 +161,7 @@ S.forEach(([k,h,sub,mode,tag])=>{
 });
 if(D.totals)document.getElementById('foot').textContent='Plays a 30-second preview. Counted from '+D.totals.songs.toLocaleString()+' different songs since '+new Date(D.totals.from*1000).getFullYear()+'.';
 }
-render(D);
+cols.style.visibility='hidden'; /* stay blank until the real lists arrive */
 /* the live lists, kept current by the Worker; nothing is baked into the page, so an old list can never show */
-fetch('https://subway-update.miguelpg603.workers.dev/songs').then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(j&&j.ok&&j.discovered){render(j)}}).catch(()=>{});
+fetch('https://subway-update.miguelpg603.workers.dev/songs').then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(j&&j.ok&&j.discovered){render(j);cols.style.visibility=''}else throw 0}).catch(()=>{cols.textContent='Couldn\u2019t load the songs right now. Try refreshing.';cols.style.visibility=''});
 </script></body></html>
