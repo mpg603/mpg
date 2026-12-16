@@ -119,7 +119,7 @@ async function toggle(li,btn,x){
   }catch(e){btn.disabled=false;if(now&&now.btn===btn)stopNow();btn.classList.remove('on');note(li,e&&e.name==='NotAllowedError'?'Tap again':'Couldn\u2019t play')}
 }
 /* songs that arrive without a cover get one from Apple, a few at a time, remembered in this browser */
-const covers={},okArt=u=>{try{const h=new URL(u);return h.protocol==='https:'&&/(^|\.)mzstatic\.com$/.test(h.hostname)}catch(e){return false}};
+const covers={},okArt=u=>{try{const h=new URL(u);return h.protocol==='https:'&&/(^|\.)(mzstatic\.com|dzcdn\.net)$/.test(h.hostname)}catch(e){return false}};
 let coverLine=Promise.resolve();
 function cover(el,x){
   const k='cover|'+x.artist+'|'+x.title,show=u=>{el.style.backgroundImage='url("'+u.replace(/"/g,'%22')+'")'};
@@ -131,6 +131,13 @@ function cover(el,x){
       const hit=best(list,x),a=hit&&hit.artworkUrl100&&hit.artworkUrl100.replace('100x100','174x174');
       if(a&&okArt(a)){covers[k]=a;try{localStorage.setItem(k,a)}catch(e){}show(a);return}
     }
+    /* Apple had nothing: ask Deezer */
+    try{
+      const found=(await jsonp('https://api.deezer.com/search?limit=25&output=jsonp&q='+encodeURIComponent(x.artist+' '+x.title))).data||[];
+      const list=found.map(r=>({trackName:r.title,artistName:r.artist&&r.artist.name,previewUrl:'-',art:r.album&&r.album.cover_medium}));
+      const hit=best(list,x),a=hit&&hit.art;
+      if(a&&okArt(a)){covers[k]=a;try{localStorage.setItem(k,a)}catch(e){}show(a)}
+    }catch(e){}
   });
 }
 const cols=document.getElementById('cols');
