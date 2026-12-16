@@ -119,6 +119,21 @@ function tidy(out) {
   return out;
 }
 
+// Dinossauros was put on the starting list from a count that only saw the name "Dingo". Ask the real history:
+// if the plays as Dingo Bells had already passed 12, its 12th listen was long ago and it doesn't belong there.
+async function checkDingo(env, out) {
+  const row = out.twelve.find((x) => bare(x.artist) === "dingo" && bare(x.title) === "dinossauros");
+  if (!row) return out;
+  const salt = await env.SONGS.get("salt");
+  if (!salt) return out;
+  const plays = async (artist) => {
+    const h = await fingerprint(salt, artist, row.title);
+    return (((await env.SONGS.get("s:" + h.slice(0, 2), "json")) || {})[h.slice(2)] || [0])[0];
+  };
+  if ((await plays("Dingo Bells")) >= 12 || (await plays("Dingo")) >= row.plays + 12) out.twelve = out.twelve.filter((x) => x !== row);
+  return out;
+}
+
 async function setStatus(env, obj) {
   try { await env.SONGS.put("status", JSON.stringify({ at: Math.floor(Date.now() / 1000), ...obj })); } catch (e) { /* the status page is a convenience only */ }
 }
@@ -158,12 +173,22 @@ async function runUpdate(env) {
       const shard2 = await load(h2.slice(0, 2));
       if (shard2[h2.slice(2)]) { h = h2; shard = shard2; }
     }
-    if (!shard[h.slice(2)]) { // looks new: before believing that, try accents, other artist names, "(x)" vs "- x"
+    // One song can be filed under several spellings or band names (Dingo Bells / Dingo). Below 12 plays, look for all
+    // of them and add them together first, so a milestone only fires on the real combined count.
+    if (!shard[h.slice(2)] || shard[h.slice(2)][0] < 12) {
       for (const [a, ti] of spellings(t.artist, t.title)) {
         const bytes = new TextEncoder().encode(salt + "|" + a + "|" + ti);
         const hx = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)).slice(0, 6)].map((b) => b.toString(16).padStart(2, "0")).join("");
-        const sh = await load(hx.slice(0, 2));
-        if (sh[hx.slice(2)]) { h = hx; shard = sh; break; }
+        if (hx === h) continue;
+        const sh = await load(hx.slice(0, 2)), other = sh[hx.slice(2)];
+        if (!other) continue;
+        const mine = shard[h.slice(2)];
+        if (!mine) { h = hx; shard = sh; continue; }
+        const firsts = [mine[1], other[1]].sort((x, y) => x - y);
+        const seconds = [mine[2], other[2], firsts[1]].filter(Boolean).sort((x, y) => x - y);
+        shard[h.slice(2)] = [mine[0] + other[0], firsts[0], seconds[0] || 0, mine[3] || other[3]];
+        delete sh[hx.slice(2)];
+        dirty.add(h.slice(0, 2)); dirty.add(hx.slice(0, 2));
       }
     }
     const id = h.slice(2);
@@ -202,14 +227,14 @@ export async function statusResponse(env) {
   const body = raw ? JSON.parse(raw) : { note: "The updater has not run yet (it runs every 5 minutes)." };
   if (body.at) body.ranAt = new Date(body.at * 1000).toISOString();
   if (cursor) body.lastScrobbleSeen = new Date(Number(cursor) * 1000).toISOString();
-  body.version = "2.3"; body.hasStorage = !!env.SONGS; body.source = env.SONGS ? await env.SONGS.get("source") : null; body.hasUser = !!env.LB_USER; body.hasSeedToken = !!env.SEED_TOKEN;
+  body.version = "2.4"; body.hasStorage = !!env.SONGS; body.source = env.SONGS ? await env.SONGS.get("source") : null; body.hasUser = !!env.LB_USER; body.hasSeedToken = !!env.SEED_TOKEN;
   return new Response(JSON.stringify(body, null, 2), { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
 }
 
 export async function songsResponse(env, json, request) {
   const raw = env.SONGS ? await env.SONGS.get("out") : null;
   if (!raw) return json(request, { ok: false, error: "not ready" }, 404, 0);
-  return json(request, { ok: true, ...tidy(JSON.parse(raw)) }, 200, 60);
+  return json(request, { ok: true, ...(await checkDingo(env, tidy(JSON.parse(raw)))) }, 200, 60);
 }
 
 const SEED_PAGE = `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
