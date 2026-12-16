@@ -8,7 +8,7 @@
 //
 // To list writing from another place later, add one line to SOURCES below, then use /writing?source=<name>.
 import { parseFeed, decodeEntities } from "./feed.js";
-import { updateSongs, songsResponse, seedHandler, statusResponse } from "./songs.js";
+import { updateSongs, songsResponse, seedHandler, statusResponse, rebuildResponse } from "./songs.js";
 
 const SOURCES = {
   substack: { url: "https://mpg603.substack.com/feed", home: "https://mpg603.substack.com" },
@@ -40,6 +40,7 @@ export default {
     }
     if (url.pathname === "/seed") return seedHandler(request, env, json);
     if (url.pathname === "/songs-status") return statusResponse(env);
+    if (url.pathname === "/songs-rebuild") return rebuildResponse(request, env);
     return new Response("subway-trigger is running", { status: 200 });
   },
 };

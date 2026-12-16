@@ -310,7 +310,7 @@ export async function statusResponse(env) {
   if (cursor) body.lastScrobbleSeen = new Date(Number(cursor) * 1000).toISOString();
   const rb = env.SONGS ? await env.SONGS.get("rebuild12", "json") : null;
   if (rb) body.keepComingBackTo = rb.done || `rebuilding: ${rb.rows.length} of 12 found, checked back to ${dayOf(rb.before)}`;
-  body.version = "2.5"; body.hasStorage = !!env.SONGS; body.source = env.SONGS ? await env.SONGS.get("source") : null; body.hasUser = !!env.LB_USER; body.hasSeedToken = !!env.SEED_TOKEN;
+  body.version = "2.6"; body.hasStorage = !!env.SONGS; body.source = env.SONGS ? await env.SONGS.get("source") : null; body.hasUser = !!env.LB_USER; body.hasSeedToken = !!env.SEED_TOKEN;
   return new Response(JSON.stringify(body, null, 2), { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
 }
 
@@ -318,6 +318,47 @@ export async function songsResponse(env, json, request) {
   const raw = env.SONGS ? await env.SONGS.get("out") : null;
   if (!raw) return json(request, { ok: false, error: "not ready" }, 404, 0);
   return json(request, { ok: true, ...tidy(JSON.parse(raw)) }, 200, 60);
+}
+
+// /songs-rebuild: the same rebuild as the timer does, but run step after step from an open page.
+// It can only advance that one job, and does nothing once the job is finished.
+const REBUILD_PAGE = `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keep coming back to</title>
+<body style="font:18px/1.5 system-ui,sans-serif;max-width:520px;margin:80px auto;padding:0 16px;text-align:center;color:#222">
+<h1 style="font-size:26px">Keep coming back to</h1>
+<button id="go" style="padding:12px 26px;font-size:18px;border-radius:999px;border:0;background:#EFB9B2;cursor:pointer">Count my songs</button>
+<p id="msg"></p>
+<script>
+const go=document.getElementById('go'),msg=document.getElementById('msg'),wait=ms=>new Promise(r=>setTimeout(r,ms));
+go.onclick=async()=>{
+  go.disabled=true;go.style.opacity=.5;msg.textContent='Starting… keep this tab open.';
+  let bad=0;
+  while(true){
+    try{
+      const r=await fetch(location.pathname,{method:'POST'}),b=await r.json();
+      if(b.error)throw new Error(b.error);
+      bad=0;
+      if(b.done==='done'){msg.textContent='Done. Refresh your songs page in a minute.';return}
+      if(b.done){msg.textContent=b.done;return}
+      msg.textContent=b.found+' of 12 found, checked back to '+b.back;
+    }catch(e){
+      if(++bad>=6){msg.textContent='It hit an error: '+e.message;go.disabled=false;go.style.opacity=1;return}
+      await wait(5000);
+    }
+    await wait(1500);
+  }
+};
+</script></body>`;
+
+export async function rebuildResponse(request, env) {
+  if (request.method === "GET") return new Response(REBUILD_PAGE, { headers: { "Content-Type": "text/html; charset=utf-8", "X-Robots-Tag": "noindex", "Cache-Control": "no-store" } });
+  if (request.method !== "POST") return new Response("method", { status: 405 });
+  const reply = (b) => new Response(JSON.stringify(b), { headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+  if (!env.SONGS || !env.LB_USER || (await env.SONGS.get("source")) !== SOURCE) return reply({ error: "the updater is not set up" });
+  try { await rebuildTwelve(env); } catch (err) { return reply({ error: String(err).slice(0, 200) }); }
+  const st = await env.SONGS.get("rebuild12", "json");
+  if (!st) return reply({ error: "no song history stored" });
+  return reply(st.done ? { done: st.done } : { found: st.rows.length, back: dayOf(st.before) });
 }
 
 const SEED_PAGE = `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
