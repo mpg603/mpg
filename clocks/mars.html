@@ -7,9 +7,9 @@ body{display:flow-root!important;padding:0 0 8px!important}main{min-height:0!imp
 svg#clock,svg#pic{width:min(92%,260px)!important;height:auto!important;margin:0 auto 16px!important;display:block!important}
 .card{width:min(94%,300px)!important;margin:0 auto 12px!important;background:transparent!important}.card svg#pic{width:100%!important}.card #say{font-size:19px!important}
 figure{width:min(90vw,300px)!important;margin:0 auto 14px!important}button#ring{display:none!important}button#mode{display:block;margin:10px auto 0}</style>
-<h1>Mars Time</h1><svg viewBox="-105 -105 210 210" role="img" id="dial"><circle r="100" fill="#a9492c" stroke="#4d2216" stroke-width="5"/><g id="marks"></g>
+<h1>Mars</h1><svg viewBox="-105 -105 210 210" role="img" id="dial"><circle r="100" fill="#a9492c" stroke="#4d2216" stroke-width="5"/><g id="marks"></g>
 <g stroke="#fbf0df" stroke-linecap="round"><path id="h" d="M0 0V-33" stroke-width="8"/><path id="m" d="M0 0V-52" stroke-width="7"/><path id="s" d="M0 12V-56" stroke-width="1.5"/></g></svg>
-<p id="say"></p><p class="sub">Coordinated Mars Time, at Mars’s prime meridian</p><p class="sub">A Martian day lasts 24 hours, 39 minutes, 35 seconds</p>
+<p id="say"></p>
 <script>
 const $=i=>document.getElementById(i);
 for(let i=0;i<120;i++){const big=i%5===0;$('marks').insertAdjacentHTML('beforeend',`<path d="M0 -94V${big?-82:-89}" stroke="#fbf0df" stroke-width="${big?1.8:.9}" transform="rotate(${i*3})"/>`)}
@@ -20,7 +20,20 @@ function tick(){const h=mtc(Date.now()),M=h*60%60,S=h*3600%60,p=v=>String(Math.f
   $('h').setAttribute('transform',`rotate(${h*15})`);$('m').setAttribute('transform',`rotate(${M*6})`);$('s').setAttribute('transform',`rotate(${Math.floor(S)*6})`);
   $('say').textContent=`${p(h)}:${p(M)}:${p(S)}`;$('dial').setAttribute('aria-label',`Mars time ${p(h)}:${p(M)}`);setTimeout(tick,100)}
 tick();
-</script><script>(()=>{const send=()=>parent.postMessage({type:'clock:height',height:Math.ceil(document.body.getBoundingClientRect().height)},'*');
+</script><style id="uniform">@font-face{font-family:CKL;font-weight:400;src:url(../fonts/lato-latin-400-normal.woff2)}@font-face{font-family:CKL;font-weight:700;src:url(../fonts/lato-latin-700-normal.woff2)}@font-face{font-family:Lato;font-weight:400;src:url(../fonts/lato-latin-400-normal.woff2)}@font-face{font-family:Lato;font-weight:700;src:url(../fonts/lato-latin-700-normal.woff2)}
+html body{padding:0 0 14px!important;text-align:center!important}
+html body main{padding:0!important;display:block!important;max-width:none!important}
+html body h1,html body h1.ck-title{font:650 28px/34px CKT,"Inter Tight",system-ui,sans-serif!important;letter-spacing:-.015em!important;margin:0!important;padding:16px 8px 14px!important;color:#171717!important;text-align:center!important}
+html body svg#clock,html body svg#pic,html body svg#dial,html body figure,html body .card{margin-top:0!important;margin-bottom:0!important}
+html body .card{display:block!important}
+html body p#say,html body .card p#say,html body p#rom,html body .say b{font-family:CKL,"Noto Sans Ethiopic","Noto Sans Thai",sans-serif!important;font-weight:700!important;font-size:19px!important;line-height:1.35!important;color:#171717!important;margin:16px 8px 0!important}
+html body p#say[lang=th]{font-family:TH,sans-serif!important}
+html body p#rom{margin-top:4px!important;font-weight:400!important;font-size:12px!important;color:#57554D!important}
+html body p#sub,html body p#gloss,html body p#span,html body p.sub,html body .say span{font:400 12px/1.4 CKL,sans-serif!important;color:#57554D!important;margin:6px 8px 0!important}
+html body .say{font-family:CKL,sans-serif!important;margin:16px 8px 0!important}html body .say b{margin:0!important}
+html body #snd{margin:10px auto 0!important}
+html body #clk:empty{display:none}
+</style><script>(()=>{const send=()=>parent.postMessage({type:'clock:height',height:Math.ceil(document.body.getBoundingClientRect().height)},'*');
 new ResizeObserver(send).observe(document.body);addEventListener('load',send)})()</script><script>(()=>{const fit=()=>{
 const target=Math.min(300,innerWidth*.86),thai=document.querySelectorAll('#ring path');
 const box=document.querySelector('.dial,.term')||document.querySelector('svg');if(!box)return;

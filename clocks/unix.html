@@ -14,9 +14,22 @@ body{display:flow-root!important;padding:0 0 8px!important}main{min-height:0!imp
 svg#clock,svg#pic{width:min(92%,260px)!important;height:auto!important;margin:0 auto 16px!important;display:block!important}
 .card{width:min(94%,300px)!important;margin:0 auto 12px!important;background:transparent!important}.card svg#pic{width:100%!important}.card #say{font-size:19px!important}
 figure{width:min(90vw,300px)!important;margin:0 auto 14px!important}button#ring{display:none!important}button#mode{display:block;margin:10px auto 0}</style>
-<h1>Unix Time</h1>
-<div class="term"><div id="n"></div></div><p>seconds since 1 January 1970, UTC</p>
-<script>(function tick(){document.getElementById('n').innerHTML=Math.floor(Date.now()/1000).toLocaleString('en-US').replace(/,/g,'<i></i>');setTimeout(tick,1000-Date.now()%1000)})()</script><script>(()=>{const send=()=>parent.postMessage({type:'clock:height',height:Math.ceil(document.body.getBoundingClientRect().height)},'*');
+<h1>Unix</h1>
+<div class="term"><div id="n"></div></div><p>seconds since 1 January 1970</p>
+<script>(function tick(){document.getElementById('n').innerHTML=Math.floor(Date.now()/1000).toLocaleString('en-US').replace(/,/g,'<i></i>');setTimeout(tick,1000-Date.now()%1000)})()</script><style id="uniform">@font-face{font-family:CKL;font-weight:400;src:url(../fonts/lato-latin-400-normal.woff2)}@font-face{font-family:CKL;font-weight:700;src:url(../fonts/lato-latin-700-normal.woff2)}@font-face{font-family:Lato;font-weight:400;src:url(../fonts/lato-latin-400-normal.woff2)}@font-face{font-family:Lato;font-weight:700;src:url(../fonts/lato-latin-700-normal.woff2)}
+html body{padding:0 0 14px!important;text-align:center!important}
+html body main{padding:0!important;display:block!important;max-width:none!important}
+html body h1,html body h1.ck-title{font:650 28px/34px CKT,"Inter Tight",system-ui,sans-serif!important;letter-spacing:-.015em!important;margin:0!important;padding:16px 8px 14px!important;color:#171717!important;text-align:center!important}
+html body svg#clock,html body svg#pic,html body svg#dial,html body figure,html body .card{margin-top:0!important;margin-bottom:0!important}
+html body .card{display:block!important}
+html body p#say,html body .card p#say,html body p#rom,html body .say b{font-family:CKL,"Noto Sans Ethiopic","Noto Sans Thai",sans-serif!important;font-weight:700!important;font-size:19px!important;line-height:1.35!important;color:#171717!important;margin:16px 8px 0!important}
+html body p#say[lang=th]{font-family:TH,sans-serif!important}
+html body p#rom{margin-top:4px!important;font-weight:400!important;font-size:12px!important;color:#57554D!important}
+html body p#sub,html body p#gloss,html body p#span,html body p.sub,html body .say span{font:400 12px/1.4 CKL,sans-serif!important;color:#57554D!important;margin:6px 8px 0!important}
+html body .say{font-family:CKL,sans-serif!important;margin:16px 8px 0!important}html body .say b{margin:0!important}
+html body #snd{margin:10px auto 0!important}
+html body #clk:empty{display:none}
+</style><script>(()=>{const send=()=>parent.postMessage({type:'clock:height',height:Math.ceil(document.body.getBoundingClientRect().height)},'*');
 new ResizeObserver(send).observe(document.body);addEventListener('load',send)})()</script><script>(()=>{const fit=()=>{
 const target=Math.min(300,innerWidth*.86),thai=document.querySelectorAll('#ring path');
 const box=document.querySelector('.dial,.term')||document.querySelector('svg');if(!box)return;

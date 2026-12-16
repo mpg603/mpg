@@ -5,7 +5,7 @@
 // reaches its milestone:
 //   discovered  = first ever play
 //   returned    = second play, on a later day than the first
-//   ten         = tenth play
+//   twelve      = twelfth play
 // The memory lives in the Worker's private KV store as hashed fingerprints, never in the repo or on the website.
 // The website only ever receives the 3 x 12 songs in "out".
 //
@@ -65,6 +65,60 @@ async function addCovers(items) {
   }));
 }
 
+// ---- "have I heard this before?" when the two services spell it differently ----
+// Stored songs are one-way hashes, so instead of rewriting them we try the other likely spellings.
+const ALIASES = [
+  ["sean lennon", "sean ono lennon"],
+  ["johnny clegg", "johnny clegg and savuka", "johnny clegg & savuka", "johnny clegg and juluka", "johnny clegg & juluka"],
+  ["sunset rollercoaster", "落日飛車"], ["yuta orisaka", "orisaka yuta"], ["dingo", "dingo bells"],
+  ["hall & oates", "daryl hall & john oates", "daryl hall and john oates"],
+  ["buddy holly", "buddy holly & the crickets", "buddy holly and the crickets"],
+  ["elvis costello", "elvis costello & the attractions", "elvis costello and the attractions"],
+  ["dave brubeck", "the dave brubeck quartet"], ["jakob ogawa", "jakob"],
+  ["sammy rae", "sammy rae & the friends", "sammy rae and the friends"],
+];
+const bare = (s) => norm(s).normalize("NFD").replace(/[̀-ͯ]/g, "").normalize("NFKC");
+const ACCENTS = { a: "áàãâ", e: "éèê", i: "íï", o: "óòöõô", u: "úü", n: "ñ", c: "ç" };
+function accented(s, max) {
+  const out = [];
+  for (let i = 0; i < s.length && out.length < max; i++) for (const x of ACCENTS[s[i]] || "") out.push(s.slice(0, i) + x + s.slice(i + 1));
+  return out;
+}
+function artistSpellings(a) {
+  const n = norm(a), b = bare(a), out = new Set([n, b]);
+  for (const g of ALIASES) if (g.some((x) => bare(x) === b)) g.forEach((x) => { out.add(x); out.add(bare(x)); });
+  for (const x of [...out]) { out.add(x.replace(/ & /g, " and ")); out.add(x.replace(/ and /g, " & ")); }
+  return [...out];
+}
+function titleSpellings(t) {
+  const n = normTitle(t), out = new Set([n, bare(n)]);
+  let m = /^(.+?) - (.+)$/.exec(n);
+  if (m) { out.add(`${m[1]} (${m[2]})`); out.add(`${m[1]} [${m[2]}]`); }
+  m = /^(.+?) [([]([^()[\]]+)[)\]]$/.exec(n);
+  if (m) { out.add(`${m[1]} - ${m[2]}`); out.add(`${m[1]} (${m[2]})`); out.add(`${m[1]} [${m[2]}]`); }
+  return [...out];
+}
+export function spellings(artist, title) {
+  const A = artistSpellings(artist), T = titleSpellings(title), seen = new Set(), out = [];
+  const add = (a, t) => { const k = a + "|" + t; if (!seen.has(k) && out.length < 400) { seen.add(k); out.push([a, t]); } };
+  for (const a of A) for (const t of T) add(a, t);
+  const aa = accented(bare(artist), 40), tt = accented(bare(normTitle(title)), 40);
+  for (const a of aa) for (const t of T) add(a, t);
+  for (const t of tt) for (const a of A.slice(0, 3)) add(a, t);
+  for (const a of aa.slice(0, 16)) for (const t of tt.slice(0, 12)) add(a, t);
+  return out;
+}
+
+// Songs that were listed as first listens because of the old matching.
+const NOT_NEW = [["fito paez", "11 y 6"], ["lluis llach", "l'estaca"], ["sean ono lennon", "parachute"]];
+// Starting contents of "Keep coming back to", counted from the Dec 13 export. New songs are added as they hit 12.
+const TWELVE_START = [{"title": "Natural", "artist": "Monsieur Periné", "album": "", "when": 1797094800, "plays": 12}, {"title": "Dinossauros", "artist": "Dingo", "album": "", "when": 1797094800, "plays": 13}, {"title": "Paper Planes", "artist": "M.I.A.", "album": "", "when": 1797008400, "plays": 12}, {"title": "Plasticities", "artist": "Andrew Bird", "album": "", "when": 1796835600, "plays": 12}, {"title": "Soledad y el Mar", "artist": "Natalia Lafourcade", "album": "", "when": 1796403600, "plays": 13}, {"title": "Barco a Venus", "artist": "Mecano", "album": "", "when": 1796230800, "plays": 25}, {"title": "La Chica Del Bikini Azul", "artist": "Luis Miguel", "album": "", "when": 1796144400, "plays": 12}, {"title": "Departamento", "artist": "Bandalos Chinos", "album": "", "when": 1796058000, "plays": 19}, {"title": "Anotop AT", "artist": "Feijoo Doble O", "album": "", "when": 1796058000, "plays": 40}, {"title": "Canadian Railroad Trilogy", "artist": "Gordon Lightfoot", "album": "", "when": 1795280400, "plays": 13}, {"title": "Es Por Ti", "artist": "Juanes", "album": "", "when": 1795280400, "plays": 12}, {"title": "New Zealand National Anthem", "artist": "Cindy Ruakere", "album": "", "when": 1795107600, "plays": 24}];
+function tidy(out) {
+  if (!Array.isArray(out.twelve)) out.twelve = TWELVE_START.map((x) => ({ ...x }));
+  if (Array.isArray(out.discovered)) out.discovered = out.discovered.filter((x) => !NOT_NEW.some(([a, t]) => bare(x.artist) === a && bare(x.title).startsWith(t) && !/vivo|live/.test(bare(x.title))));
+  return out;
+}
+
 async function setStatus(env, obj) {
   try { await env.SONGS.put("status", JSON.stringify({ at: Math.floor(Date.now() / 1000), ...obj })); } catch (e) { /* the status page is a convenience only */ }
 }
@@ -84,7 +138,7 @@ async function runUpdate(env) {
   const [cursorRaw, salt, outRaw] = await Promise.all([env.SONGS.get("cursor"), env.SONGS.get("salt"), env.SONGS.get("out")]);
   if (!cursorRaw || !salt || !outRaw) return { skipped: "not seeded yet" };
   const cursor = Number(cursorRaw);
-  const out = JSON.parse(outRaw);
+  const out = tidy(JSON.parse(outRaw));
 
   const fresh = await recentSince(env, cursor);
   if (!fresh.length) return { added: 0 };
@@ -104,13 +158,23 @@ async function runUpdate(env) {
       const shard2 = await load(h2.slice(0, 2));
       if (shard2[h2.slice(2)]) { h = h2; shard = shard2; }
     }
+    if (!shard[h.slice(2)]) { // looks new: before believing that, try accents, other artist names, "(x)" vs "- x"
+      for (const [a, ti] of spellings(t.artist, t.title)) {
+        const bytes = new TextEncoder().encode(salt + "|" + a + "|" + ti);
+        const hx = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)).slice(0, 6)].map((b) => b.toString(16).padStart(2, "0")).join("");
+        const sh = await load(hx.slice(0, 2));
+        if (sh[hx.slice(2)]) { h = hx; shard = sh; break; }
+      }
+    }
     const id = h.slice(2);
     const e = shard[id] || [0, 0, 0, 0]; // [plays, first, second, tenth]
     e[0] += 1;
     let list = null;
     if (e[0] === 1) { e[1] = t.uts; list = "discovered"; newSongs++; }
     else if (e[0] === 2) { e[2] = t.uts; if (dayOf(t.uts) > dayOf(e[1])) list = "returned"; }
-    else if (e[0] === 10) { e[3] = t.uts; list = "ten"; }
+    else if (e[0] === 12) { e[3] = t.uts; list = "twelve"; }
+    const kept = out.twelve.find((x) => bare(x.title) === bare(t.title) && bare(x.artist) === bare(t.artist));
+    if (kept) { kept.plays = Math.max(kept.plays + 1, e[0]); if (list === "twelve") list = null; }
     shard[id] = e;
     dirty.add(h.slice(0, 2));
     if (list) {
@@ -138,14 +202,14 @@ export async function statusResponse(env) {
   const body = raw ? JSON.parse(raw) : { note: "The updater has not run yet (it runs every 5 minutes)." };
   if (body.at) body.ranAt = new Date(body.at * 1000).toISOString();
   if (cursor) body.lastScrobbleSeen = new Date(Number(cursor) * 1000).toISOString();
-  body.hasStorage = !!env.SONGS; body.source = env.SONGS ? await env.SONGS.get("source") : null; body.hasUser = !!env.LB_USER; body.hasSeedToken = !!env.SEED_TOKEN;
+  body.version = "2.3"; body.hasStorage = !!env.SONGS; body.source = env.SONGS ? await env.SONGS.get("source") : null; body.hasUser = !!env.LB_USER; body.hasSeedToken = !!env.SEED_TOKEN;
   return new Response(JSON.stringify(body, null, 2), { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
 }
 
 export async function songsResponse(env, json, request) {
   const raw = env.SONGS ? await env.SONGS.get("out") : null;
   if (!raw) return json(request, { ok: false, error: "not ready" }, 404, 0);
-  return json(request, { ok: true, ...JSON.parse(raw) }, 200, 60);
+  return json(request, { ok: true, ...tidy(JSON.parse(raw)) }, 200, 60);
 }
 
 const SEED_PAGE = `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">

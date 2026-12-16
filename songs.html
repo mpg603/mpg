@@ -35,6 +35,9 @@ h1{margin:0 0 6px;font:900 28px/1.1 var(--ui);letter-spacing:-.01em}
 .sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 16px 8px}
 .sec h2{margin:0;text-align:center;font:800 14px/1 var(--ui);letter-spacing:.14em;text-transform:uppercase}
 .sec .sub{margin:6px 0 10px;min-height:2.7em;text-align:center;color:var(--muted);font:400 13px/1.3 var(--ui);text-wrap:balance}
+.sec:nth-child(1){background:#B4C8F0;border-color:#81A3E6}.sec:nth-child(2){background:#C9DABF;border-color:#A8C498}.sec:nth-child(3){background:#EFB9B2;border-color:#E48B7F}
+.sec li{border-top-color:rgba(0,0,0,.12)}.sec .sub,.sec .t span,.sec .d,.sec .d i{color:#33322e}
+.d small{display:block;margin-top:3px;font:400 10px/1.2 var(--ui)}
 ol{list-style:none;margin:0;padding:0}
 li{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
 .art{flex:none;width:52px;height:52px;border-radius:8px;background:#e9e4d3 center/cover no-repeat;border:1px solid var(--line)}
@@ -49,14 +52,15 @@ li{flex-wrap:wrap}.pw{flex:0 0 100%;padding:2px 0 4px}.pw iframe{display:block;w
 </style></head><body>
 <header class="top"><a class="mark" href="index.html">Miguel PG</a><nav aria-label="Main"><a href="index.html">Home</a><a href="funstuff.html" aria-current="page">Fun Stuff</a></nav></header>
 <main class="page"><h1>First Spin</h1>
-<p class="lead">What has been in my headphones lately. New finds on the left, songs I went back to in the middle, and the ones I have played ten times on the right.</p>
+<p class="lead">What has been in my headphones lately. New finds on the left, songs I went back to in the middle, and the ones I keep coming back to on the right.</p>
 <div class="cols" id="cols"></div>
 <p class="foot" id="foot"></p></main>
 <script>
+const TWELVE=[{"title": "Natural", "artist": "Monsieur Periné", "album": "", "when": 1797094800, "plays": 12}, {"title": "Dinossauros", "artist": "Dingo", "album": "", "when": 1797094800, "plays": 13}, {"title": "Paper Planes", "artist": "M.I.A.", "album": "", "when": 1797008400, "plays": 12}, {"title": "Plasticities", "artist": "Andrew Bird", "album": "", "when": 1796835600, "plays": 12}, {"title": "Soledad y el Mar", "artist": "Natalia Lafourcade", "album": "", "when": 1796403600, "plays": 13}, {"title": "Barco a Venus", "artist": "Mecano", "album": "", "when": 1796230800, "plays": 25}, {"title": "La Chica Del Bikini Azul", "artist": "Luis Miguel", "album": "", "when": 1796144400, "plays": 12}, {"title": "Departamento", "artist": "Bandalos Chinos", "album": "", "when": 1796058000, "plays": 19}, {"title": "Anotop AT", "artist": "Feijoo Doble O", "album": "", "when": 1796058000, "plays": 40}, {"title": "Canadian Railroad Trilogy", "artist": "Gordon Lightfoot", "album": "", "when": 1795280400, "plays": 13}, {"title": "Es Por Ti", "artist": "Juanes", "album": "", "when": 1795280400, "plays": 12}, {"title": "New Zealand National Anthem", "artist": "Cindy Ruakere", "album": "", "when": 1795107600, "plays": 24}];
 const D={"discovered": [{"title": "Who Do You Call", "artist": "Yinka Bernie", "album": "Something New", "art": "https://lastfm-img.freetls.fastly.net/i/u/174s/d6dd84e35f37470817ad351cfe3a058a.jpg", "when": 1795375476, "plays": 1}, {"title": "Djaliya", "artist": "Ablaye Cissoko", "album": "Djaliya", "art": "https://lastfm-img.freetls.fastly.net/i/u/174s/67b119a31d5b4b94cb5149d51b381069.jpg", "when": 1795375089, "plays": 1}, {"title": "Sasi Jaiva", "artist": "MISHY KOPE", "album": "Sasi Jaiva", "when": 1795374650, "plays": 1}, {"title": "Ndakaaru", "artist": "sahad", "album": "Ndakaaru", "art": "https://lastfm-img.freetls.fastly.net/i/u/174s/1c43f3d4a0cea225845b8edce674a766.jpg", "when": 1795374365, "plays": 1}, {"title": "Gozar Timbero", "artist": "Tito Puente", "album": "Lo Mejor De Lo Mejor", "art": "https://lastfm-img.freetls.fastly.net/i/u/174s/f40a00b6ebbb48d69fae00d4570734f1.jpg", "when": 1795298699, "plays": 1}, {"title": "Pata Pata", "artist": "Tito Puente", "album": "The King", "art": "https://lastfm-img.freetls.fastly.net/i/u/174s/32862e6f973002c9b0a585b490afabbe.jpg", "when": 1795298452, "plays": 1}, {"title": "El Fin del Mundo", "artist": "La La Love You", "album": "La la Love You Bonus", "art": "https://lastfm-img.freetls.fastly.net/i/u/174s/d494ec85c4aea880844830643617bcc5.jpg", "when": 1795297741, "plays": 1}, {"title": "The Blarney Pilgrim / John Ryan's Polka - From \"The Titanic\"", "artist": "Alban Fuam", "album": "Whiskey 'n Beer (12 Most Popular Irish and Celtic Folk Traditional Songs Performed on Violins, Bodhran, Irish Guitars, Tin Whistle Flute and Vocals)", "art": "https://lastfm-img.freetls.fastly.net/i/u/174s/09872b0ad45083d14c6b7910119aa040.jpg", "when": 1795296132, "plays": 1}, {"title": "Umoya Wethu", "artist": "Tanner Wareham", "album": "Umoya Wethu", "when": 1795281884, "plays": 1}, {"title": "Laduma", "artist": "Hot Water", "album": "South", "art": "https://lastfm-img.freetls.fastly.net/i/u/174s/b2c0ca66f90aadcfa785d4d16411b173.jpg", "when": 1795248193, "plays": 1}, {"title": "Zulu (The Atomic Era)", "artist": "Geoff Knorr", "album": "Sid Meier's Civilization VI (Original Game Soundtrack)", "art": "https://lastfm-img.freetls.fastly.net/i/u/174s/83f1938af41cf6e9479841105063f6a0.jpg", "when": 1795244705, "plays": 1}, {"title": "Mar (Lo Que Siento)", "artist": "Bomba Estéreo", "album": "Amanecer", "art": "https://lastfm-img.freetls.fastly.net/i/u/174s/66491ae2172bb003bb8b4f740a66ef0a.jpg", "when": 1795216443, "plays": 1}], "returned": [{"title": "Home", "artist": "Nsikak David", "album": "Strings of Solace", "art": "https://lastfm-img.freetls.fastly.net/i/u/174s/0d0253a59fdd841a1521e2f8f3f4ca35.jpg", "when": 1795374900, "plays": 2}, {"title": "Vida Loca - A COLORS SHOW", "artist": "Ca7riel & Paco Amoroso", "album": "Vida Loca (A COLORS SHOW)", "art": "https://lastfm-img.freetls.fastly.net/i/u/174s/dad8ebbda5653e82f5b00fb3545a5808.jpg", "when": 1795300666, "plays": 2}, {"title": "Reel for Rubik / Toward the Sun", "artist": "Flook", "album": "Ancora", "art": "https://lastfm-img.freetls.fastly.net/i/u/174s/7fb7842465f54456785e6d1ed2f3fd5f.jpg", "when": 1795296896, "plays": 2}, {"title": "Zithande", "artist": "Freshlyground", "album": "Nomvula", "art": "https://lastfm-img.freetls.fastly.net/i/u/174s/60822c7c0b984bfb9cf7e1d18419b494.jpg", "when": 1795281607, "plays": 2}, {"title": "Vámonos De Viaje - Bachata Remix, 12-12-2022", "artist": "Bandalos Chinos", "album": "Feliz Navibach (Vol. II)", "art": "https://lastfm-img.freetls.fastly.net/i/u/174s/bf45f17127d138aaecdff35a9e2a2608.jpg", "when": 1795278630, "plays": 2}, {"title": "Hamba Nathi", "artist": "Overtone", "album": "Invictus (Original Motion Picture Soundtrack)", "art": "https://lastfm-img.freetls.fastly.net/i/u/174s/696d43aefaafa6abbfe3fb6798141407.jpg", "when": 1795247515, "plays": 2}, {"title": "Shosholoza", "artist": "Overtone", "album": "Frequency", "art": "https://lastfm-img.freetls.fastly.net/i/u/174s/742dd319999b6ccc3addc712fe9336c2.jpg", "when": 1795244863, "plays": 3}, {"title": "Spain \"Marcha Real\"", "artist": "Slovak Radio Symphony Orchestra", "album": "Die 32 Nationalhymnen: Der Fußball-Weltmeisterschafts-Endrunde 2006", "when": 1795216032, "plays": 2}, {"title": "Maori (The Industrial Era)", "artist": "Geoff Knorr", "album": "Sid Meier's Civilization VI (Original Game Soundtrack)", "art": "https://lastfm-img.freetls.fastly.net/i/u/174s/83f1938af41cf6e9479841105063f6a0.jpg", "when": 1795146454, "plays": 5}, {"title": "Maori (The Ancient Era)", "artist": "The Te Tini a Maui Kapa Haka Group", "album": "Sid Meier's Civilization VI (Original Game Soundtrack)", "art": "https://lastfm-img.freetls.fastly.net/i/u/174s/83f1938af41cf6e9479841105063f6a0.jpg", "when": 1795146132, "plays": 3}, {"title": "The Crossing", "artist": "Overtone", "album": "Invictus (Original Motion Picture Soundtrack)", "art": "https://lastfm-img.freetls.fastly.net/i/u/174s/696d43aefaafa6abbfe3fb6798141407.jpg", "when": 1795136904, "plays": 2}, {"title": "Where Are You Now?", "artist": "Jungle", "album": "Sunshine", "art": "https://lastfm-img.freetls.fastly.net/i/u/174s/c81733fcc0f430f5c20f97a7b697c6c9.jpg", "when": 1795092640, "plays": 2}], "ten": [{"title": "Doo Be Doo", "artist": "Freshlyground", "album": "Nomvula", "art": "https://lastfm-img.freetls.fastly.net/i/u/174s/60822c7c0b984bfb9cf7e1d18419b494.jpg", "when": 1795299930, "plays": 10}, {"title": "New Zealand National Anthem", "artist": "Cindy Ruakere", "album": "Karakia", "art": "https://lastfm-img.freetls.fastly.net/i/u/174s/1a81607add54ea9a82e8ce1f0a7008e1.jpg", "when": 1795148969, "plays": 20}, {"title": "Cruel Crazy Beautiful World", "artist": "Johnny Clegg", "album": "Cruel Crazy Beautiful World", "art": "https://lastfm-img.freetls.fastly.net/i/u/174s/6ad0d71ad0096b72c3ed3fa890bf788a.jpg", "when": 1795090324, "plays": 10}, {"title": "Katachi", "artist": "Shugo Tokumaru", "album": "In Focus?", "art": "https://lastfm-img.freetls.fastly.net/i/u/174s/e54da4e0a30acc76cfa9dcc40443390a.jpg", "when": 1794673046, "plays": 10}, {"title": "Click Song Number One - Mono Version", "artist": "Miriam Makeba", "album": "Pata Pata", "art": "https://lastfm-img.freetls.fastly.net/i/u/174s/b368bb98a7e97b6003cb455a135e124b.jpg", "when": 1794610517, "plays": 19}, {"title": "Maori (The Atomic Era)", "artist": "Geoff Knorr", "album": "Sid Meier's Civilization VI (Original Game Soundtrack)", "art": "https://lastfm-img.freetls.fastly.net/i/u/174s/83f1938af41cf6e9479841105063f6a0.jpg", "when": 1794336290, "plays": 33}, {"title": "Canadian Railroad Trilogy", "artist": "Gordon Lightfoot", "album": "Gord's Gold", "art": "https://lastfm-img.freetls.fastly.net/i/u/174s/9a812c589ef2493a8d3608f846784894.png", "when": 1794307439, "plays": 12}, {"title": "Es Por Ti", "artist": "Juanes", "album": "Un Día Normal", "art": "https://lastfm-img.freetls.fastly.net/i/u/174s/a297e316165a4b118828905e67954e56.png", "when": 1794236095, "plays": 12}, {"title": "Dial 143", "artist": "Jomm", "album": "LOVELY!!!", "art": "https://lastfm-img.freetls.fastly.net/i/u/174s/cd726733961e886aa4739e8a75876ff8.jpg", "when": 1794197944, "plays": 10}, {"title": "Papillon", "artist": "Voyou", "album": "Les bruits de la ville", "art": "https://lastfm-img.freetls.fastly.net/i/u/174s/1d1474c9fd5e70da985aec8e8fb74cb2.jpg", "when": 1793879998, "plays": 16}, {"title": "A T A R A X I A", "artist": "La Casa Azul", "album": "La Gran Esfera", "art": "https://lastfm-img.freetls.fastly.net/i/u/174s/61d48183151119c9fa7fd15b080cee49.jpg", "when": 1793798929, "plays": 19}, {"title": "Volando Voy - Rumba", "artist": "Camaron De La Isla", "album": "Autorretrato", "art": "https://lastfm-img.freetls.fastly.net/i/u/174s/5ff3f556553c435187ffcc44dea36a40.jpg", "when": 1793796246, "plays": 12}], "totals": {"scrobbles": 112486, "songs": 29594, "from": 1572044881, "to": 1795810390}};
 const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const fmt=u=>{const d=new Date(u*1000);return M[d.getMonth()]+' '+d.getDate()+(d.getFullYear()!==new Date().getFullYear()?', '+d.getFullYear():'')};
-const S=[['discovered','Just discovered','The latest songs I heard for the first time.',0,'first listen'],['returned','Went back to it','The most recent songs I listened to a second time on a later day, because they were good enough to come back to.',1,'second listen'],['ten','On repeat','The latest songs I have listened to ten times.',2,'tenth listen']];
+const S=[['discovered','Just discovered','The latest songs I heard for the first time.',0,'first listen'],['returned','Good enough to go back to','The most recent songs I listened to a second time on a later day, because they were good enough to come back to.',1,'second listen'],['twelve','Keep coming back to','The latest songs I have listened to twelve times.',2,'12th listen']];
 
 /* The player opens inside the page. Nothing is contacted until someone presses a play button. */
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\([^)]*\)|\[[^\]]*\]/g,' ').replace(/\s[-\u2013\u2014].*$/,' ').replace(/[^a-z0-9\u00c0-\uffff ]+/g,' ').replace(/\s+/g,' ').trim();
@@ -76,15 +80,22 @@ function jsonp(u){return new Promise((ok,no)=>{const n='_as'+Math.random().toStr
   window[n]=d=>{done();ok(d)};s.onerror=()=>{done();no(new Error('jsonp'))};setTimeout(()=>{if(window[n]){done();no(new Error('timeout'))}},8000);
   s.src=u+'&callback='+n;document.head.appendChild(s)})}
 const cache={};
+async function search(term,country){
+  const base='https://itunes.apple.com/search?media=music&entity=song&limit=25&country='+country+'&term='+encodeURIComponent(term);
+  try{const r=await fetch(base);if(!r.ok)throw new Error('lookup');return (await r.json()).results||[]}
+  catch(e){return (await jsonp(base)).results||[]}  /* some browsers or networks block the plain request; Apple's search also answers as a script */
+}
 async function lookup(x){
   const k=x.artist+'|'+x.title;if(k in cache)return cache[k];
-  const q=encodeURIComponent(x.artist+' '+x.title);
-  const base='https://itunes.apple.com/search?media=music&entity=song&limit=8&term='+q;
-  let j;
-  try{const r=await fetch(base);if(!r.ok)throw new Error('lookup');j=await r.json()}
-  catch(e){j=await jsonp(base)}  /* some browsers or networks block the plain request; Apple's search also answers as a script */const hit=best(j.results||[],x);
-  const url=hit&&okClip(hit.previewUrl)?hit.previewUrl:null;
-  return cache[k]=url;
+  const full=x.artist+' '+x.title,tries=[[full,'US'],[norm(full),'US'],[norm(x.title),'US'],[full,'ES'],[full,'FR'],[full,'MX']];
+  let answered=false;
+  for(const [term,c] of tries){
+    let list;try{list=await search(term,c);answered=true}catch(e){continue}
+    const hit=best(list,x);
+    if(hit&&okClip(hit.previewUrl))return cache[k]=hit.previewUrl;
+  }
+  if(!answered)throw new Error('offline');
+  return cache[k]=null;
 }
 /* Press play and the song plays right there: Apple's search hands back a short preview clip, played with a plain audio element. Nothing is contacted until someone presses a button. */
 const PLAY='<svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg>',PAUSE='<svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0h3.5v12H0zM6.5 0H10v12H6.5z"/></svg>';
@@ -98,7 +109,7 @@ async function toggle(li,btn,x){
   stopNow();
   btn.disabled=true;btn.classList.add('on');
   try{
-    const url=await lookup(x);
+    const k=x.artist+'|'+x.title,url=(k in cache)?cache[k]:await lookup(x); /* no waiting on a second tap, which Safari needs */
     btn.disabled=false;
     if(!url){btn.classList.remove('on');note(li,'Not on Apple Music');return}
     const audio=new Audio();audio.preload='auto';audio.src=url;
@@ -106,7 +117,7 @@ async function toggle(li,btn,x){
     audio.addEventListener('ended',end);audio.addEventListener('error',()=>{end();note(li,'Couldn\u2019t play')});
     now={btn,audio};btn.innerHTML=PAUSE;btn.setAttribute('aria-pressed','true');
     await audio.play();
-  }catch(e){btn.disabled=false;if(now&&now.btn===btn)stopNow();btn.classList.remove('on');note(li,'Couldn\u2019t play')}
+  }catch(e){btn.disabled=false;if(now&&now.btn===btn)stopNow();btn.classList.remove('on');note(li,e&&e.name==='NotAllowedError'?'Tap again':'Couldn\u2019t play')}
 }
 const cols=document.getElementById('cols');
 function render(D){
@@ -126,6 +137,7 @@ S.forEach(([k,h,sub,mode,tag])=>{
     const d=document.createElement('div');d.className='d';
     d.innerHTML='<i></i><b></b>';d.querySelector('b').textContent=fmt(x.when);
     d.querySelector('i').textContent=tag;
+    if(k==='twelve'&&x.plays){const n=document.createElement('small');n.textContent=x.plays+' plays so far';d.appendChild(n)}
     const pl=document.createElement('button');pl.type='button';pl.className='pl';pl.setAttribute('aria-pressed','false');pl.setAttribute('aria-label','Play '+x.title+' by '+x.artist);
     pl.innerHTML=PLAY;
     pl.addEventListener('click',()=>toggle(li,pl,x));
@@ -135,7 +147,8 @@ S.forEach(([k,h,sub,mode,tag])=>{
 });
 if(D.totals)document.getElementById('foot').textContent='Plays a 30-second preview. Counted from '+D.totals.songs.toLocaleString()+' different songs since '+new Date(D.totals.from*1000).getFullYear()+'.';
 }
+D.twelve=TWELVE;
 render(D);
 /* the live lists, kept current by the Worker; the copy baked into the page above is the fallback */
-fetch('https://subway-update.miguelpg603.workers.dev/songs').then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(j&&j.ok&&j.discovered)render(j)}).catch(()=>{});
+fetch('https://subway-update.miguelpg603.workers.dev/songs').then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(j&&j.ok&&j.discovered){j.twelve=j.twelve||TWELVE;render(j)}}).catch(()=>{});
 </script></body></html>

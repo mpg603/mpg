@@ -59,7 +59,7 @@ figure{width:min(90vw,300px)!important;margin:0 auto 14px!important}button#ring{
 <g id="pips"></g>
 </svg>
 <p id="say" aria-live="polite"></p><p id="span"></p>
-<p style="color:#57554D;font-size:12px;margin:0">Tap the bell to hear it</p><button id="ring">Ring</button></main>
+<svg id="snd" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#57554D" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" role="button" tabindex="0" aria-label="Ring the bell" style="display:block;margin:0 auto;cursor:pointer"><path d="M11 5 6 9H3v6h3l5 4zM15.500 8.500a5 5 0 0 1 0 7M18.500 5.500a9 9 0 0 1 0 13"/></svg><button id="ring">Ring</button></main>
 <script>
 const $=s=>document.getElementById(s),NS='http://www.w3.org/2000/svg';
 const WORDS=['One bell','Two bells','Three bells','Four bells','Five bells','Six bells','Seven bells','Eight bells'];
@@ -74,7 +74,7 @@ const L=2*Math.PI*71,pips=[36,54,126,144,216,234,306,324].map(a=>{const c=docume
 const fill=f=>$('arc').setAttribute('stroke-dasharray',`${f*L} ${L}`),slot=d=>Math.floor((d.getHours()*60+d.getMinutes())/30);
 function show(){const t=now();
   $('say').textContent=`${WORDS[t.n-1]}, ${t.watch}`;
-  $('span').textContent=(t.w===4?'The dog watches run ':`The ${t.watch} runs `)+HOURS[t.w]}
+  $('span').textContent=HOURS[t.w].replace(' to ','–').replace('midnight','24:00')}
 
 /* the moon's phase, worked out as in the site's lunar calendar */
   function lunarAngle(ms) {
@@ -155,25 +155,39 @@ function strike(){const t=audio.currentTime;
     const o=audio.createOscillator(),v=audio.createGain();o.frequency.value=620*m;
     v.gain.setValueAtTime(g*.6,t);v.gain.exponentialRampToValueAtTime(.001,t+len);
     o.connect(v).connect(audio.destination);o.start(t);o.stop(t+len)})}
-function ringBells(){const {n}=now();busy=true;$('ring').disabled=true;fill(1);let at=300;
+function ringBells(){const {n}=now(),tapped=heard;busy=true;$('ring').disabled=true;if(!tapped)fill(1);let at=300;
   for(let i=0;i<n;i++){
     if(!still)setTimeout(()=>{side=i%2?-1:1;hit=performance.now()},at);
     setTimeout(()=>{if(heard&&audio)strike();pips[i].classList.add('on')},at+HIT);at+=i%2?1100:420}   // struck in pairs
-  setTimeout(()=>{$('arc').style.opacity=0;pips.forEach(p=>p.classList.remove('on'))},at+900);
+  setTimeout(()=>{if(!tapped)$('arc').style.opacity=0;pips.forEach(p=>p.classList.remove('on'))},at+900);
   setTimeout(()=>{busy=false;$('ring').disabled=false;heard=false;progress();$('arc').style.opacity=1},at+3800)}
 $('ring').onclick=()=>{};let heard=false;
 const dial=document.querySelector('.dial');dial.style.cursor='pointer';dial.setAttribute('tabindex','0');
 const tap=()=>{if(busy)return;audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();heard=true;ringBells()};
-dial.onclick=tap;dial.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap()}};
+dial.onclick=tap;$('snd').onclick=tap;$('snd').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap()}};dial.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap()}};
 function progress(){const d=new Date();fill(((d.getMinutes()%30)*60+d.getSeconds())/1800)}
 let last=slot(new Date());
 function tick(){const d=new Date();sky(d);show();
+  if(busy&&heard)progress();
   if(!busy){const k=slot(d);
     // ring on the half hour (heard only once the button has been tapped, as browsers require)
     if(k!==last&&d.getMinutes()%30===0&&d.getSeconds()<5){last=k;ringBells()}else{last=k;progress()}}
   setTimeout(tick,1000)}
 tick();pose(0);waves(0);if(!still)requestAnimationFrame(frame);
-</script><script>(()=>{const send=()=>parent.postMessage({type:'clock:height',height:Math.ceil(document.body.getBoundingClientRect().height)},'*');
+</script><style id="uniform">@font-face{font-family:CKL;font-weight:400;src:url(../fonts/lato-latin-400-normal.woff2)}@font-face{font-family:CKL;font-weight:700;src:url(../fonts/lato-latin-700-normal.woff2)}@font-face{font-family:Lato;font-weight:400;src:url(../fonts/lato-latin-400-normal.woff2)}@font-face{font-family:Lato;font-weight:700;src:url(../fonts/lato-latin-700-normal.woff2)}
+html body{padding:0 0 14px!important;text-align:center!important}
+html body main{padding:0!important;display:block!important;max-width:none!important}
+html body h1,html body h1.ck-title{font:650 28px/34px CKT,"Inter Tight",system-ui,sans-serif!important;letter-spacing:-.015em!important;margin:0!important;padding:16px 8px 14px!important;color:#171717!important;text-align:center!important}
+html body svg#clock,html body svg#pic,html body svg#dial,html body figure,html body .card{margin-top:0!important;margin-bottom:0!important}
+html body .card{display:block!important}
+html body p#say,html body .card p#say,html body p#rom,html body .say b{font-family:CKL,"Noto Sans Ethiopic","Noto Sans Thai",sans-serif!important;font-weight:700!important;font-size:19px!important;line-height:1.35!important;color:#171717!important;margin:16px 8px 0!important}
+html body p#say[lang=th]{font-family:TH,sans-serif!important}
+html body p#rom{margin-top:4px!important;font-weight:400!important;font-size:12px!important;color:#57554D!important}
+html body p#sub,html body p#gloss,html body p#span,html body p.sub,html body .say span{font:400 12px/1.4 CKL,sans-serif!important;color:#57554D!important;margin:6px 8px 0!important}
+html body .say{font-family:CKL,sans-serif!important;margin:16px 8px 0!important}html body .say b{margin:0!important}
+html body #snd{margin:10px auto 0!important}
+html body #clk:empty{display:none}
+</style><script>(()=>{const send=()=>parent.postMessage({type:'clock:height',height:Math.ceil(document.body.getBoundingClientRect().height)},'*');
 new ResizeObserver(send).observe(document.body);addEventListener('load',send)})()</script><script>(()=>{const fit=()=>{
 const target=Math.min(300,innerWidth*.86),thai=document.querySelectorAll('#ring path');
 const box=document.querySelector('.dial,.term')||document.querySelector('svg');if(!box)return;

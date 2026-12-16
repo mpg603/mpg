@@ -35,7 +35,20 @@ function tick(){
 }
 tick();
 </script>
-<script>(()=>{const send=()=>parent.postMessage({type:'clock:height',height:Math.ceil(document.body.getBoundingClientRect().height)},'*');
+<style id="uniform">@font-face{font-family:CKL;font-weight:400;src:url(../fonts/lato-latin-400-normal.woff2)}@font-face{font-family:CKL;font-weight:700;src:url(../fonts/lato-latin-700-normal.woff2)}@font-face{font-family:Lato;font-weight:400;src:url(../fonts/lato-latin-400-normal.woff2)}@font-face{font-family:Lato;font-weight:700;src:url(../fonts/lato-latin-700-normal.woff2)}
+html body{padding:0 0 14px!important;text-align:center!important}
+html body main{padding:0!important;display:block!important;max-width:none!important}
+html body h1,html body h1.ck-title{font:650 28px/34px CKT,"Inter Tight",system-ui,sans-serif!important;letter-spacing:-.015em!important;margin:0!important;padding:16px 8px 14px!important;color:#171717!important;text-align:center!important}
+html body svg#clock,html body svg#pic,html body svg#dial,html body figure,html body .card{margin-top:0!important;margin-bottom:0!important}
+html body .card{display:block!important}
+html body p#say,html body .card p#say,html body p#rom,html body .say b{font-family:CKL,"Noto Sans Ethiopic","Noto Sans Thai",sans-serif!important;font-weight:700!important;font-size:19px!important;line-height:1.35!important;color:#171717!important;margin:16px 8px 0!important}
+html body p#say[lang=th]{font-family:TH,sans-serif!important}
+html body p#rom{margin-top:4px!important;font-weight:400!important;font-size:12px!important;color:#57554D!important}
+html body p#sub,html body p#gloss,html body p#span,html body p.sub,html body .say span{font:400 12px/1.4 CKL,sans-serif!important;color:#57554D!important;margin:6px 8px 0!important}
+html body .say{font-family:CKL,sans-serif!important;margin:16px 8px 0!important}html body .say b{margin:0!important}
+html body #snd{margin:10px auto 0!important}
+html body #clk:empty{display:none}
+</style><script>(()=>{const send=()=>parent.postMessage({type:'clock:height',height:Math.ceil(document.body.getBoundingClientRect().height)},'*');
 new ResizeObserver(send).observe(document.body);addEventListener('load',send)})()</script><script>(()=>{const fit=()=>{
 const target=Math.min(300,innerWidth*.86),thai=document.querySelectorAll('#ring path');
 const box=document.querySelector('.dial,.term')||document.querySelector('svg');if(!box)return;
@@ -51,4 +64,4 @@ const nw=Math.min(innerWidth-4,target*w/face);
 box.style.setProperty('width',nw+'px','important');box.style.setProperty('max-width','none','important');
 // centre it even when it is wider than its holder
 for(const side of ['margin-left','margin-right'])box.style.setProperty(side,'calc((100% - '+nw+'px) / 2)','important')};
-fit();addEventListener('load',fit);addEventListener('resize',fit);document.fonts&&document.fonts.ready.then(fit)})()</script><script src="say.js?v=1"></script></body></html>
+fit();addEventListener('load',fit);addEventListener('resize',fit);document.fonts&&document.fonts.ready.then(fit)})()</script><script src="say.js?v=2"></script></body></html>

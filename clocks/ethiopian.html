@@ -6,8 +6,8 @@ body{display:flow-root!important;padding:0 0 8px!important}main{min-height:0!imp
 @font-face{font-family:CKT;src:url(../fonts/inter-tight-latin-wght-normal.woff2);font-weight:100 900}.ck-title{font:650 clamp(24px,7.4vw,28px)/1.2 CKT,system-ui,sans-serif;text-align:center;margin:12px 8px 10px;color:#171717}
 svg#clock,svg#pic{width:min(92%,260px)!important;height:auto!important;margin:0 auto 16px!important;display:block!important}
 .card{width:min(94%,300px)!important;margin:0 auto 12px!important;background:transparent!important}.card svg#pic{width:100%!important}.card #say{font-size:19px!important}
-figure{width:min(90vw,300px)!important;margin:0 auto 14px!important}button#ring{display:none!important}button#mode{display:block;margin:10px auto 0}</style>
-<h1>Ethiopian Time</h1><svg viewBox="-105 -105 210 210" role="img" id="dial"><circle r="100" fill="#fff" stroke="#111" stroke-width="5"/><g id="marks"></g>
+figure{width:min(90vw,300px)!important;margin:0 auto 14px!important}button#ring{display:none!important}button#mode{display:block;margin:10px auto 0}p#say[lang=am]{line-height:1.6!important;padding-top:3px!important;overflow:visible!important}</style>
+<h1>Ethiopian</h1><svg viewBox="-105 -105 210 210" role="img" id="dial"><circle r="100" fill="#fff" stroke="#111" stroke-width="5"/><g id="marks"></g>
 <g stroke="#111" stroke-linecap="round"><path id="h" d="M0 0V-33" stroke-width="8"/><path id="m" d="M0 0V-52" stroke-width="7"/><path id="s" d="M0 12V-54" stroke-width="1.5"/></g></svg>
 <p id="say"></p><p id="sub"></p>
 <script>
@@ -17,13 +17,29 @@ for(let i=0;i<60;i++)if(i%5){const a=i*Math.PI/30,x=Math.sin(a),y=-Math.cos(a);
   $('marks').insertAdjacentHTML('beforeend',`<path d="M${x*94} ${y*94}L${x*89} ${y*89}" stroke="#111" stroke-width=".9"/>`)}
 for(let p=0;p<12;p++){const a=p*Math.PI/6,x=Math.sin(a),y=-Math.cos(a),v=(p+5)%12+1;
   $('marks').insertAdjacentHTML('beforeend',`<path d="M${x*94} ${y*94}L${x*83} ${y*83}" stroke="#111" stroke-width="1.8"/><text x="${x*69}" y="${y*69}" text-anchor="middle" dominant-baseline="central" fill="#111" style="font:700 20px Geez">${NUM[v-1]}</text>`)}
-function words(H,M,hr){$('say').textContent=`${hr}:${String(M).padStart(2,'0')} ${H>=6&&H<18?'in the day':'in the night'}`;
-  $('sub').textContent='Hours are counted from 6 in the morning and 6 in the evening'}
+const AM=['','አንድ','ሁለት','ሦስት','አራት','አምስት','ስድስት','ሰባት','ስምንት','ዘጠኝ'],TENS=['','አሥራ','ሃያ','ሠላሳ','አርባ','ሃምሳ'];
+const am=n=>n<10?AM[n]:n===10?'አሥር':TENS[Math.floor(n/10)]+(n%10?' '+AM[n%10]:'');
+function words(H,M,hr){const part=H>=6&&H<12?['ከጠዋቱ','in the morning']:H>=12&&H<18?['ከቀኑ','in the afternoon']:H>=18?['ከምሽቱ','in the evening']:['ከሌሊቱ','at night'];
+  $('say').textContent=`${part[0]} ${am(hr)} ሰዓት`+(M?` ከ${am(M)} ደቂቃ`:'');
+  $('say').lang='am';$('sub').textContent=`${hr}:${String(M).padStart(2,'0')} ${part[1]}`}
 function tick(){const d=new Date(),H=d.getHours(),M=d.getMinutes(),S=d.getSeconds(),hr=(H+6)%12||12;
   const turn=(i,a)=>$(i).setAttribute('transform',`rotate(${a})`);turn('h',(H%12+M/60)*30);turn('m',(M+S/60)*6);turn('s',S*6);
   words(H,M,hr);$('dial').setAttribute('aria-label',$('say').textContent);setTimeout(tick,1000-Date.now()%1000)}
 tick();
-</script><script>(()=>{const send=()=>parent.postMessage({type:'clock:height',height:Math.ceil(document.body.getBoundingClientRect().height)},'*');
+</script><style id="uniform">@font-face{font-family:CKL;font-weight:400;src:url(../fonts/lato-latin-400-normal.woff2)}@font-face{font-family:CKL;font-weight:700;src:url(../fonts/lato-latin-700-normal.woff2)}@font-face{font-family:Lato;font-weight:400;src:url(../fonts/lato-latin-400-normal.woff2)}@font-face{font-family:Lato;font-weight:700;src:url(../fonts/lato-latin-700-normal.woff2)}
+html body{padding:0 0 14px!important;text-align:center!important}
+html body main{padding:0!important;display:block!important;max-width:none!important}
+html body h1,html body h1.ck-title{font:650 28px/34px CKT,"Inter Tight",system-ui,sans-serif!important;letter-spacing:-.015em!important;margin:0!important;padding:16px 8px 14px!important;color:#171717!important;text-align:center!important}
+html body svg#clock,html body svg#pic,html body svg#dial,html body figure,html body .card{margin-top:0!important;margin-bottom:0!important}
+html body .card{display:block!important}
+html body p#say,html body .card p#say,html body p#rom,html body .say b{font-family:CKL,"Noto Sans Ethiopic","Noto Sans Thai",sans-serif!important;font-weight:700!important;font-size:19px!important;line-height:1.35!important;color:#171717!important;margin:16px 8px 0!important}
+html body p#say[lang=th]{font-family:TH,sans-serif!important}
+html body p#rom{margin-top:4px!important;font-weight:400!important;font-size:12px!important;color:#57554D!important}
+html body p#sub,html body p#gloss,html body p#span,html body p.sub,html body .say span{font:400 12px/1.4 CKL,sans-serif!important;color:#57554D!important;margin:6px 8px 0!important}
+html body .say{font-family:CKL,sans-serif!important;margin:16px 8px 0!important}html body .say b{margin:0!important}
+html body #snd{margin:10px auto 0!important}
+html body #clk:empty{display:none}
+html body p#say[lang=am]{line-height:1.7!important;padding-top:4px!important}</style><script>(()=>{const send=()=>parent.postMessage({type:'clock:height',height:Math.ceil(document.body.getBoundingClientRect().height)},'*');
 new ResizeObserver(send).observe(document.body);addEventListener('load',send)})()</script><script>(()=>{const fit=()=>{
 const target=Math.min(300,innerWidth*.86),thai=document.querySelectorAll('#ring path');
 const box=document.querySelector('.dial,.term')||document.querySelector('svg');if(!box)return;

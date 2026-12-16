@@ -1,6 +1,6 @@
 // Clock of the day: builds its own card.
 (()=>{
-const POOL=['classic', '24-hour', 'french', 'beat', 'catalan', 'binary-columns', 'binary-watch', 'binary-shapes', 'bell', 'unix', 'ethiopian', 'swahili', 'mars', 'thai', 'hex'];
+const POOL=['classic', '24-hour', 'french', 'beat', 'catalan', 'binary-columns', 'binary-watch', 'binary-shapes', 'bell', 'unix', 'ethiopian', 'swahili', 'mars', 'thai', 'hex', 'sidereal', 'molossia'];
 const pair=document.querySelector('.pair'),cell=document.getElementById('cell');if(!pair||!cell)return;
 // The card is always the same height. A clock that is taller is scaled down to fit; a shorter one is centred.
 const BOX=440;
@@ -12,7 +12,7 @@ const fit=h=>{const k=Math.min(1,(BOX-12)/h);f.style.height=h+'px';f.style.top=M
 // one clock per local day, going through a fixed shuffled order
 const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5),n=POOL.length;
 let cur=POOL[((day*7)%n+n)%n];
-const show=id=>{cur=id;f.title=id+' clock';fit(BOX);f.src='clocks/'+id+'.html?v=3'};
+const show=id=>{cur=id;f.title=id+' clock';fit(BOX);f.src='clocks/'+id+'.html?v=4'};
 addEventListener('message',e=>{if(e.source===f.contentWindow&&e.data&&e.data.type==='clock:height')fit(e.data.height)});
 card.insertAdjacentHTML('beforeend','<a class="more" href="clocks.html">See all clocks →</a>');
 const btn=card.appendChild(document.createElement('button'));btn.type='button';btn.className='shuf';btn.setAttribute('aria-label','Show a different clock');

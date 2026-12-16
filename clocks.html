@@ -50,19 +50,19 @@ input[type=range]{width:100%;accent-color:var(--blue);height:24px;margin:0}
 <div class="page"><p class="crumb"><a href="funstuff.html">Fun Stuff</a> / Clocks</p><h1>Clocks</h1></div>
 <div class="scrub" role="group" aria-label="Time scrubber"><div class="in">
  <div class="row1"><div class="when" id="when"></div>
-  <button id="prev" aria-label="Previous day">−1 day</button><button id="next" aria-label="Next day">+1 day</button>
+  <button id="prev" aria-label="Previous hour">−1 hour</button><button id="next" aria-label="Next hour">+1 hour</button>
   <input type="date" id="date" aria-label="Date"><input type="time" id="tod" aria-label="Time"><button id="live" class="on">Now</button></div>
 </div></div>
 <main id="grid"></main>
 <script>
-const ITEMS=[{"id": "classic", "name": "12-Hour"}, {"id": "24-hour", "name": "24-Hour"}, {"id": "french", "name": "French Republican"}, {"id": "beat", "name": ".beat Time"}, {"id": "catalan", "name": "Catalan"}, {"id": "binary-columns", "name": "Binary"}, {"id": "binary-watch", "name": "Binary"}, {"id": "binary-shapes", "name": "Binary"}, {"id": "bell", "name": "Bell"}, {"id": "unix", "name": "Unix"}, {"id": "ethiopian", "name": "Ethiopian"}, {"id": "swahili", "name": "Swahili"}, {"id": "mars", "name": "Mars"}, {"id": "thai", "name": "Thai"}, {"id": "hex", "name": "Hex"}],WIDE=[],H={},GAP=14;
+const ITEMS=[{"id": "classic", "name": "12-Hour"}, {"id": "24-hour", "name": "24-Hour"}, {"id": "french", "name": "French Republican"}, {"id": "beat", "name": ".beat Time"}, {"id": "catalan", "name": "Catalan"}, {"id": "binary-columns", "name": "Binary"}, {"id": "binary-watch", "name": "Samui Moon"}, {"id": "binary-shapes", "name": "St. Gallen"}, {"id": "bell", "name": "Bell"}, {"id": "unix", "name": "Unix"}, {"id": "ethiopian", "name": "Ethiopian"}, {"id": "swahili", "name": "Swahili"}, {"id": "mars", "name": "Mars"}, {"id": "thai", "name": "Thai"}, {"id": "hex", "name": "Hex"}, {"id": "sidereal", "name": "Sidereal"}, {"id": "molossia", "name": "Molossian"}],WIDE=[],H={},GAP=14;
 const grid=document.getElementById('grid');const frames=[];
 function cols(){const w=innerWidth;return w<560?1:w<860?2:w<1180?3:4}
 function setCols(){grid.style.setProperty('--cols',cols())}setCols();let rt;addEventListener('resize',()=>{setCols();place();clearTimeout(rt);});
 const $=id=>document.getElementById(id);
 for(let i=ITEMS.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ITEMS[i],ITEMS[j]]=[ITEMS[j],ITEMS[i]]}
 ITEMS.forEach(it=>{const c=document.createElement('div');c.className='cell'+(WIDE.includes(it.id)?' wide':'');
- const f=document.createElement('iframe');f.setAttribute('aria-label',it.name);f.loading='lazy';f.src='clocks/'+it.id+'.html?v=3';f.style.height=(H[it.id]||420)+'px';
+ const f=document.createElement('iframe');f.setAttribute('aria-label',it.name);f.loading='lazy';f.src='clocks/'+it.id+'.html?v=4';f.style.height=(H[it.id]||420)+'px';
  f.addEventListener('load',()=>send(f));
  c.id=it.id;c.appendChild(f);grid.appendChild(c);frames.push(f)});
 addEventListener('message',e=>{const d=e.data;if(!d||d.type!=='clock:height')return;const f=frames.find(x=>x.contentWindow===e.source);if(f){f.style.height=d.height+'px';place()}});
@@ -82,7 +82,7 @@ function show(){$('when').textContent=new Date(live?Date.now():t).toLocaleString
 function fromControls(){const [y,m,d]=($('date').value||ymd(new Date())).split('-').map(Number),[hh,mm]=($('tod').value||'00:00').split(':').map(Number);t=+new Date(y,m-1,d,hh,mm,0,0);offset=t-Date.now();live=false;show();push()}
 function setInputs(d){$('date').value=ymd(d);$('tod').value=pad(d.getHours())+':'+pad(d.getMinutes())}
 function goLive(){live=true;setInputs(new Date());show();push()}
-function shift(k){const d=new Date(live?Date.now():t);d.setDate(d.getDate()+k);setInputs(d);fromControls()}
+function shift(k){const d=new Date(live?Date.now():t);d.setTime(d.getTime()+k*36e5);setInputs(d);fromControls()}
 $('date').onchange=fromControls;$('tod').onchange=fromControls;
 $('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);$('live').onclick=goLive;goLive();if(location.hash)setTimeout(()=>{const e=document.getElementById(location.hash.slice(1));e&&e.scrollIntoView()},600);
 </script>
