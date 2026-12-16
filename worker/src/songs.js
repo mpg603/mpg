@@ -119,19 +119,97 @@ function tidy(out) {
   return out;
 }
 
-// Dinossauros was put on the starting list from a count that only saw the name "Dingo". Ask the real history:
-// if the plays as Dingo Bells had already passed 12, its 12th listen was long ago and it doesn't belong there.
-async function checkDingo(env, out) {
-  const row = out.twelve.find((x) => bare(x.artist) === "dingo" && bare(x.title) === "dinossauros");
-  if (!row) return out;
-  const salt = await env.SONGS.get("salt");
-  if (!salt) return out;
-  const plays = async (artist) => {
-    const h = await fingerprint(salt, artist, row.title);
-    return (((await env.SONGS.get("s:" + h.slice(0, 2), "json")) || {})[h.slice(2)] || [0])[0];
+// "Keep coming back to" from the data: walk back through the ListenBrainz history, add up each song's plays under
+// all its spellings and band names, and keep the 12 songs whose combined 12th listen is most recent.
+// One page per run; progress is kept in KV under "rebuild12". The current list stays up until the new one is complete.
+const RB_PAGE = 150, RB_MAX_RUNS = 600;
+const sameSong = (a, b) => bare(a.title) === bare(b.title) && bare(a.artist) === bare(b.artist);
+async function rebuildTwelve(env) {
+  const [salt, outRaw, cursorRaw, raw] = await Promise.all(["salt", "out", "cursor", "rebuild12"].map((k) => env.SONGS.get(k)));
+  if (!salt || !outRaw || !cursorRaw) return;
+  const cursor = Number(cursorRaw);
+  const st = raw ? JSON.parse(raw) : { start: cursor, before: cursor + 1, top: cursor, seen: {}, rows: [], runs: 0 };
+  if (st.done) return;
+  const shards = new Map(), prints = new Map(), others = new Map();
+  const entry = async (h) => {
+    const name = h.slice(0, 2);
+    if (!shards.has(name)) shards.set(name, (await env.SONGS.get("s:" + name, "json")) || {});
+    return shards.get(name)[h.slice(2)];
   };
-  if ((await plays("Dingo Bells")) >= 12 || (await plays("Dingo")) >= row.plays + 12) out.twelve = out.twelve.filter((x) => x !== row);
-  return out;
+  const idOf = async (t) => {
+    const k = t.artist + "\n" + t.allArtists + "\n" + t.title;
+    if (prints.has(k)) return prints.get(k);
+    let h = await fingerprint(salt, t.artist, t.title);
+    if (!(await entry(h)) && t.allArtists !== t.artist) {
+      const h2 = await fingerprint(salt, t.allArtists, t.title);
+      if (await entry(h2)) h = h2;
+    }
+    prints.set(k, h);
+    return h;
+  };
+  const otherNames = async (t, h) => { // where else this same song is counted
+    if (others.has(h)) return others.get(h);
+    const found = [], tried = new Set([h]);
+    for (const [a, ti] of spellings(t.artist, t.title)) {
+      const hx = await fingerprint(salt, a, ti);
+      if (tried.has(hx)) continue;
+      tried.add(hx);
+      const o = await entry(hx);
+      if (o) found.push([hx, o[0]]);
+    }
+    others.set(h, found);
+    return found;
+  };
+  // plays since the search began are already in the totals
+  if (cursor > st.top) {
+    let newest = st.top;
+    for (const t of await recentSince(env, st.top)) {
+      if (t.uts > cursor) break;
+      const h = await idOf(t);
+      st.seen[h] = (st.seen[h] || 0) + 1;
+      newest = t.uts;
+    }
+    st.top = newest;
+    if (st.top < cursor) { await env.SONGS.put("rebuild12", JSON.stringify(st)); return; }
+  }
+  const url = `https://api.listenbrainz.org/1/user/${encodeURIComponent(env.LB_USER)}/listens?max_ts=${st.before}&count=${RB_PAGE}`;
+  const res = await fetch(url, { headers: { "User-Agent": "first-spin/2.0 (+https://miguelpg.org)" }, signal: AbortSignal.timeout(8000) });
+  if (!res.ok) throw new Error("listenbrainz " + res.status);
+  const listens = (((await res.json()).payload || {}).listens || []).sort((a, b) => b.listened_at - a.listened_at);
+  for (const l of listens) {
+    if (st.rows.length >= N) break;
+    const m = l.track_metadata || {}, info = m.additional_info || {}, uts = Number(l.listened_at);
+    if (!(uts < st.before) || !m.track_name || !m.artist_name) continue;
+    const first = Array.isArray(info.artist_names) && info.artist_names[0];
+    const t = { uts, title: m.track_name, artist: first || m.artist_name, allArtists: m.artist_name, album: m.release_name || "" };
+    const h = await idOf(t), e = await entry(h), later = st.seen[h] || 0;
+    st.seen[h] = later + 1;
+    if (!e) continue;
+    const here = e[0] - later; // plays under this name, up to and including this listen
+    if (here < 1 || here > 12) continue;
+    let upTo = here, total = e[0];
+    for (const [hx, plays] of await otherNames(t, h)) { upTo += Math.max(0, plays - (st.seen[hx] || 0)); total += plays; }
+    if (upTo !== 12 || st.rows.some((x) => sameSong(x, t))) continue;
+    st.rows.push({ title: t.title, artist: t.artist, album: t.album, when: uts, plays: total, albumUrl: info.spotify_album_id });
+  }
+  st.runs += 1;
+  if (listens.length) st.before = Math.min(...listens.map((l) => Number(l.listened_at)));
+  if (st.rows.length >= N) {
+    const out = tidy(JSON.parse(outRaw));
+    const list = out.twelve.filter((x) => x.when > st.start); // anything that hit 12 while this was running
+    for (const r of st.rows) if (!list.some((x) => sameSong(x, r))) {
+      const { albumUrl, ...item } = r;
+      const old = out.twelve.find((x) => sameSong(x, r));
+      list.push(old && old.art ? { ...item, art: old.art } : item);
+    }
+    out.twelve = list.sort((x, y) => y.when - x.when).slice(0, N);
+    await addCovers(out.twelve.filter((x) => !x.art).map((item) => ({ item, albumUrl: (st.rows.find((r) => sameSong(r, item)) || {}).albumUrl })).filter((w) => w.albumUrl));
+    await env.SONGS.put("out", JSON.stringify(out));
+    st.done = "done"; st.seen = {}; st.rows = [];
+  } else if (!listens.length || st.runs >= RB_MAX_RUNS) {
+    st.done = `stopped at ${dayOf(st.before)} with ${st.rows.length} of 12 songs found, list left as it was`; st.seen = {}; st.rows = [];
+  }
+  await env.SONGS.put("rebuild12", JSON.stringify(st));
 }
 
 async function setStatus(env, obj) {
@@ -143,6 +221,9 @@ export async function updateSongs(env) {
   let result;
   try { result = await runUpdate(env); }
   catch (err) { await setStatus(env, { error: String(err).slice(0, 200) }); throw err; }
+  if (!result.skipped && !result.added) {
+    try { await rebuildTwelve(env); } catch (err) { result.rebuildError = String(err).slice(0, 200); }
+  }
   await setStatus(env, result);
   return result;
 }
@@ -227,14 +308,16 @@ export async function statusResponse(env) {
   const body = raw ? JSON.parse(raw) : { note: "The updater has not run yet (it runs every 5 minutes)." };
   if (body.at) body.ranAt = new Date(body.at * 1000).toISOString();
   if (cursor) body.lastScrobbleSeen = new Date(Number(cursor) * 1000).toISOString();
-  body.version = "2.4"; body.hasStorage = !!env.SONGS; body.source = env.SONGS ? await env.SONGS.get("source") : null; body.hasUser = !!env.LB_USER; body.hasSeedToken = !!env.SEED_TOKEN;
+  const rb = env.SONGS ? await env.SONGS.get("rebuild12", "json") : null;
+  if (rb) body.keepComingBackTo = rb.done || `rebuilding: ${rb.rows.length} of 12 found, checked back to ${dayOf(rb.before)}`;
+  body.version = "2.5"; body.hasStorage = !!env.SONGS; body.source = env.SONGS ? await env.SONGS.get("source") : null; body.hasUser = !!env.LB_USER; body.hasSeedToken = !!env.SEED_TOKEN;
   return new Response(JSON.stringify(body, null, 2), { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
 }
 
 export async function songsResponse(env, json, request) {
   const raw = env.SONGS ? await env.SONGS.get("out") : null;
   if (!raw) return json(request, { ok: false, error: "not ready" }, 404, 0);
-  return json(request, { ok: true, ...(await checkDingo(env, tidy(JSON.parse(raw)))) }, 200, 60);
+  return json(request, { ok: true, ...tidy(JSON.parse(raw)) }, 200, 60);
 }
 
 const SEED_PAGE = `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
