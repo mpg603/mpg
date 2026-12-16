@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>First Spin</title><meta property="og:type" content="website"><meta property="og:title" content="First Spin · Miguel PG"><meta property="og:url" content="https://miguelpg.org/songs.html"><meta property="og:image" content="https://miguelpg.org/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<html lang="en"><head><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>First Spin</title><meta property="og:type" content="website"><meta property="og:title" content="First Spin · Miguel PG"><meta property="og:url" content="https://miguelpg.org/songs.html"><meta property="og:image" content="https://miguelpg.org/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <style>
 @font-face{font-family:Lato;font-weight:400;font-style:normal;font-display:swap;src:url(fonts/lato-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Lato;font-weight:700;font-style:normal;font-display:swap;src:url(fonts/lato-latin-700-normal.woff2) format("woff2")}
@@ -141,7 +141,7 @@ S.forEach(([k,h,sub,mode,tag])=>{
   s.innerHTML='<h2></h2><p class="sub"></p><ol></ol>';
   s.querySelector('h2').textContent=h;s.querySelector('.sub').textContent=sub;
   const ol=s.querySelector('ol');
-  (D[k]||[]).forEach(x=>{
+  (D[k]||[]).filter(x=>!(k==='twelve'&&/^dingo( bells)?$/i.test(x.artist)&&/^dinossauros$/i.test(x.title))).forEach(x=>{
     const li=document.createElement('li'),a=document.createElement('div');a.className='art';
     if(x.art&&/^https:\/\/lastfm-img2?\.|^https:\/\/lastfm\.freetls\.|^https:\/\/(i\.scdn\.co|image-cdn-[a-z]+\.spotifycdn\.com)\//.test(x.art))a.style.backgroundImage='url("'+x.art+'")';
     else cover(a,x);
