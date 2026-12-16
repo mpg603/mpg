@@ -118,6 +118,21 @@ async function toggle(li,btn,x){
     await audio.play();
   }catch(e){btn.disabled=false;if(now&&now.btn===btn)stopNow();btn.classList.remove('on');note(li,e&&e.name==='NotAllowedError'?'Tap again':'Couldn\u2019t play')}
 }
+/* songs that arrive without a cover get one from Apple, a few at a time, remembered in this browser */
+const covers={},okArt=u=>{try{const h=new URL(u);return h.protocol==='https:'&&/(^|\.)mzstatic\.com$/.test(h.hostname)}catch(e){return false}};
+let coverLine=Promise.resolve();
+function cover(el,x){
+  const k='cover|'+x.artist+'|'+x.title,show=u=>{el.style.backgroundImage='url("'+u.replace(/"/g,'%22')+'")'};
+  let u=covers[k];try{u=u||localStorage.getItem(k)}catch(e){}
+  if(u&&okArt(u)){show(u);return}
+  coverLine=coverLine.then(async()=>{
+    for(const c of ['US','ES']){
+      let list;try{list=await search(x.artist+' '+x.title,c)}catch(e){continue}
+      const hit=best(list,x),a=hit&&hit.artworkUrl100&&hit.artworkUrl100.replace('100x100','174x174');
+      if(a&&okArt(a)){covers[k]=a;try{localStorage.setItem(k,a)}catch(e){}show(a);return}
+    }
+  });
+}
 const cols=document.getElementById('cols');
 function render(D){
 closePlayer();cols.textContent='';
@@ -129,6 +144,7 @@ S.forEach(([k,h,sub,mode,tag])=>{
   (D[k]||[]).forEach(x=>{
     const li=document.createElement('li'),a=document.createElement('div');a.className='art';
     if(x.art&&/^https:\/\/lastfm-img2?\.|^https:\/\/lastfm\.freetls\.|^https:\/\/(i\.scdn\.co|image-cdn-[a-z]+\.spotifycdn\.com)\//.test(x.art))a.style.backgroundImage='url("'+x.art+'")';
+    else cover(a,x);
     const t=document.createElement('div');t.className='t';
     const l=document.createElement('span');l.className='ti';
     l.textContent=x.title;const by=document.createElement('span');by.textContent=x.artist;
