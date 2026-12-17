@@ -1,0 +1,60 @@
+name: Somewhere, Today
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "11,41 * * * *"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/somewhere.yml"
+      - "scripts/somewhere.py"
+      - "somewhere/**"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: somewhere-today
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            somewhere
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Restore rotation state
+        run: |
+          mkdir -p "$RUNNER_TEMP/sw"
+          set +e
+          git ls-remote --exit-code --heads origin somewhere-data >/dev/null
+          found=$?
+          set -e
+          if [ "$found" -eq 0 ]; then
+            git fetch --depth=1 origin somewhere-data
+            git show FETCH_HEAD:state.json > "$RUNNER_TEMP/sw/state.json"
+            git show FETCH_HEAD:headlines.json > "$RUNNER_TEMP/sw/headlines.json"
+          elif [ "$found" -ne 2 ]; then
+            echo "Could not tell whether saved state exists; stopping so it isn't overwritten."
+            exit 1
+          fi
+      - name: Prepare headlines
+        env:
+          AZURE_TRANSLATOR_KEY: ${{ secrets.AZURE_TRANSLATOR_KEY }}
+          AZURE_TRANSLATOR_REGION: ${{ secrets.AZURE_TRANSLATOR_REGION }}
+        run: python scripts/somewhere.py somewhere "$RUNNER_TEMP/sw/state.json" "$RUNNER_TEMP/sw/headlines.json"
+      - name: Publish
+        env:
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: bash scripts/publish_somewhere.sh "$RUNNER_TEMP/sw"

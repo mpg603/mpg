@@ -1,0 +1,317 @@
+#!/usr/bin/env python3
+"""Prepare upcoming headlines for the Somewhere, Today widget. Standard library only, no generative AI.
+
+usage: somewhere.py <config dir> <state.json> <headlines.json>
+Rotation: shuffled cells without replacement, then a shuffled publication queue inside each cell.
+Translation is optional: set AZURE_TRANSLATOR_KEY (and AZURE_TRANSLATOR_REGION if your resource has one).
+"""
+import hashlib, html, json, os, random, re, sys, time, urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, time as dtime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+from urllib.parse import urlparse
+from zoneinfo import ZoneInfo
+
+UTC = timezone.utc
+RNG = random.SystemRandom()
+ATOM = "{http://www.w3.org/2005/Atom}"
+LANGUAGES = {"en": "English", "es": "Spanish", "fr": "French", "pt": "Portuguese", "de": "German", "it": "Italian",
+             "ar": "Arabic", "he": "Hebrew", "ru": "Russian", "ja": "Japanese", "ka": "Georgian", "zh": "Chinese", "ca": "Catalan"}
+
+
+def slot_times(cfg, start, end):
+    """Scheduled slot starts (UTC), start <= t < end. Skips wall times that don't exist; repeated ones count once."""
+    tz = ZoneInfo(cfg["timezone"])
+    mins = lambda s: int(s[:2]) * 60 + int(s[3:])
+    d0, d1 = mins(cfg["day_start"]), mins(cfg["night_start"])
+    walls = list(range(d0, d1, cfg["day_interval_minutes"]))
+    night_len = (d0 - d1) % 1440
+    walls += [(d1 + k) % 1440 for k in range(0, night_len, cfg["night_interval_minutes"])]
+    out = set()
+    day = start.astimezone(tz).date() - timedelta(days=1)
+    while day <= end.astimezone(tz).date() + timedelta(days=1):
+        for m in walls:
+            local = datetime.combine(day, dtime(m // 60, m % 60), tzinfo=tz)
+            t = local.astimezone(UTC)
+            if t.astimezone(tz).replace(tzinfo=None) != local.replace(tzinfo=None):
+                continue  # this wall time doesn't exist today (clocks went forward)
+            if start <= t < end:
+                out.add(t)
+        day += timedelta(days=1)
+    return sorted(out)
+
+
+def iso(t):
+    return t.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def clean(text):
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", text or "")).split())
+
+
+def parse_date(text):
+    if not text:
+        return None
+    try:
+        t = parsedate_to_datetime(text.strip())
+    except (TypeError, ValueError):
+        try:
+            t = datetime.fromisoformat(text.strip().replace("Z", "+00:00"))
+        except ValueError:
+            return None
+    return t.astimezone(UTC) if t.tzinfo else None
+
+
+def fetch(url):
+    last = None
+    for attempt in range(3):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "SomewhereToday/1.0 (+https://miguelpg.org)"})
+            with urllib.request.urlopen(req, timeout=15) as r:
+                return r.read(8_000_000)
+        except Exception as e:
+            last = e
+            if attempt < 2:
+                time.sleep(2 ** (attempt + 1))
+    raise last
+
+
+def wp_as_rss(raw):
+    """Turn a WordPress posts response into RSS items so both kinds go through the same filters."""
+    root = ET.Element("rss")
+    for post in json.loads(raw):
+        item = ET.SubElement(root, "item")
+        ET.SubElement(item, "title").text = (post.get("title") or {}).get("rendered", "")
+        ET.SubElement(item, "link").text = post.get("link", "")
+        ET.SubElement(item, "pubDate").text = (post.get("date_gmt") or "") + "+00:00"
+    return root
+
+
+def articles(source, raw, now):
+    root = wp_as_rss(raw) if source.get("feed_type") == "wp" else ET.fromstring(raw)
+    f = source.get("filters") or {}
+    out = []
+    for item in list(root.iter("item")) + list(root.iter(ATOM + "entry")):
+        atom = item.tag == ATOM + "entry"
+        p = ATOM if atom else ""
+        title = clean(item.findtext(p + "title"))
+        if atom:
+            link = next((l.get("href") for l in item.findall(p + "link") if l.get("rel", "alternate") == "alternate"), None)
+            when = parse_date(item.findtext(p + "published"))
+            cats = [c.get("term", "") for c in item.findall(p + "category")]
+        else:
+            link = (item.findtext("link") or "").strip()
+            when = parse_date(item.findtext("pubDate"))
+            cats = [clean(c.text) for c in item.findall("category")]
+        if not title or not link or not when or urlparse(link).scheme not in ("http", "https"):
+            continue
+        if when > now + timedelta(hours=1) or now - when > timedelta(hours=source.get("max_age_hours", 48)):
+            continue
+        if f.get("include_url") and not re.search(f["include_url"], link):
+            continue
+        if f.get("exclude_url") and re.search(f["exclude_url"], link):
+            continue
+        if f.get("include_category") and not set(f["include_category"]) & set(cats):
+            continue
+        if re.search(r"sponsored|patrocinad|publirreportaje|advertorial|classifieds", " ".join(cats), re.I):
+            continue
+        out.append({"title": title, "url": link, "published": when})
+    return sorted(out, key=lambda a: a["published"], reverse=True)
+
+
+def translate(text, lang, state, cfg, now):
+    """Return (english or None, status). Cached; every submitted character counts against the monthly cutoff."""
+    if lang == "en":
+        return None, "not_needed"
+    key = hashlib.sha256(f"{text}\0{lang}\0en".encode()).hexdigest()
+    cache = state.setdefault("translations", {})
+    if key in cache:
+        cache[key]["used"] = iso(now)
+        return cache[key]["text"], "translated"
+    secret = os.environ.get("AZURE_TRANSLATOR_KEY")
+    if not secret:
+        return None, "unavailable"
+    month = now.strftime("%Y-%m")
+    used = state.setdefault("characters", {})
+    if used.get(month, 0) + len(text) > cfg["monthly_character_cutoff"]:
+        return None, "unavailable"
+    used[month] = used.get(month, 0) + len(text)
+    headers = {"Ocp-Apim-Subscription-Key": secret, "Content-Type": "application/json; charset=UTF-8"}
+    if os.environ.get("AZURE_TRANSLATOR_REGION"):
+        headers["Ocp-Apim-Subscription-Region"] = os.environ["AZURE_TRANSLATOR_REGION"]
+    url = "https://api.cognitive.microsofttranslator.com/translate?api-version=3.0&to=en" + (f"&from={lang}" if lang else "")
+    try:
+        req = urllib.request.Request(url, data=json.dumps([{"Text": text}]).encode(), headers=headers)
+        with urllib.request.urlopen(req, timeout=15) as r:
+            english = json.load(r)[0]["translations"][0]["text"]
+    except Exception as e:
+        print(f"::warning::translation failed: {type(e).__name__}")
+        return None, "unavailable"
+    cache[key] = {"text": english, "used": iso(now)}
+    return english, "translated"
+
+
+def shuffled(items):
+    items = list(items)
+    RNG.shuffle(items)  # Fisher-Yates
+    return items
+
+
+def eligible_cells(sources, cfg):
+    cells = {}
+    for s in sources:
+        if s["active"] and s["feed_url"]:
+            cells.setdefault(str(s["healpix_cell_id"]), []).append(s)
+    for c, group in cells.items():
+        group.sort(key=lambda s: not s["mandatory_representation_tags"])
+        cells[c] = {s["source_id"]: s for s in group[: cfg["max_active_per_cell"]]}
+    return cells
+
+
+def try_cell(cell, pubs, state, feeds, now, get, reuse):
+    q = state["pub_queues"].setdefault(cell, [])
+    q[:] = [p for p in q if p in pubs]
+    refill = shuffled(p for p in pubs if p not in q)
+    if not q:
+        q.extend(refill)
+        order = list(q)
+    else:
+        order = list(q) + refill
+    for pid in order:
+        s = pubs[pid]
+        health = state["health"].setdefault(pid, {"consecutive_failures": 0, "last_successful_fetch": None})
+        if pid not in feeds:
+            try:
+                feeds[pid] = articles(s, get(s["feed_url"]), now)
+                health.update(consecutive_failures=0, last_successful_fetch=iso(now))
+            except Exception as e:
+                feeds[pid] = []
+                health["consecutive_failures"] += 1
+                state["stats"]["failed_retrievals"] += 1
+                print(f"::warning::{pid}: {type(e).__name__}: {e}")
+        pool = feeds[pid]
+        if reuse:  # nothing new anywhere in the cell: bring back the one shown longest ago
+            pool = sorted(pool, key=lambda a: state["used"].get(a["url"], ""))
+        for a in pool:
+            if reuse or a["url"] not in state["used"]:
+                if pid in q:
+                    q.remove(pid)
+                return s, a
+    return None
+
+
+def pick(cells, state, feeds, now, get):
+    cyc = state["cycle"]
+    cyc["queue"] = [c for c in cyc["queue"] if c in cells]
+    cyc["done"] = [c for c in cyc["done"] if c in cells]
+    for c in cells:  # newly eligible cells join the current cycle at a random position
+        if c not in cyc["queue"] and c not in cyc["done"]:
+            cyc["queue"].insert(RNG.randint(0, len(cyc["queue"])), c)
+
+    def new_cycle():
+        fresh = shuffled(c for c in cells if c not in cyc["queue"])
+        last = state.get("last_cell")
+        if len(fresh) > 1 and fresh[0] == last:
+            fresh.append(fresh.pop(0))
+        cyc["queue"] = fresh + cyc["queue"]
+        cyc["done"] = []
+        state["stats"]["cycles"] += 1
+
+    if not cyc["queue"]:
+        new_cycle()
+    for reuse in (False, True):
+        for round_ in (1, 2):
+            for c in list(cyc["queue"]):
+                b = state["backoff"].get(c)
+                if not reuse and b and parse_date(b["until"]) > now:
+                    continue
+                found = try_cell(c, cells[c], state, feeds, now, get, reuse)
+                if found:
+                    cyc["queue"].remove(c)
+                    cyc["done"].append(c)
+                    state["backoff"].pop(c, None)
+                    return c, found
+                if not reuse:
+                    failing = all(state["health"].get(p, {}).get("consecutive_failures", 0) for p in cells[c])
+                    if failing:
+                        n = (b or {}).get("failures", 0) + 1
+                        state["backoff"][c] = {"failures": n, "until": iso(now + timedelta(minutes=min(360, 15 * 2 ** (n - 1))))}
+            if round_ == 1 and cyc["done"]:
+                new_cycle()  # the cells still waiting stay in the queue
+    return None
+
+
+def run(cfg, sources, state, public, now, get=fetch):
+    state.setdefault("cycle", {"queue": [], "done": []})
+    for k in ("pub_queues", "backoff", "health", "used", "translations"):
+        state.setdefault(k, {})
+    state.setdefault("stats", {"cycles": 0, "headlines": 0, "failed_retrievals": 0})
+    cells = eligible_cells(sources, cfg)
+    horizon = now + timedelta(hours=cfg["prepare_hours_ahead"])
+    slots = slot_times(cfg, now - timedelta(hours=3), horizon)
+    past = [t for t in slots if t <= now]
+    wanted = past[-1:] + [t for t in slots if t > now]
+    have = {a["slot_id"]: a for a in public.get("slots", [])}
+    feeds = {}
+    for t in wanted:
+        sid = iso(t)
+        if sid in have:
+            continue  # idempotent: a prepared slot is never re-picked
+        found = pick(cells, state, feeds, now, get)
+        if not found:
+            break
+        cell, (s, a) = found
+        lang = s["primary_language"]
+        english, status = translate(a["title"], lang, state, cfg, now)
+        nxt = slot_times(cfg, t + timedelta(seconds=1), t + timedelta(hours=5))
+        have[sid] = {
+            "article_id": hashlib.sha256(a["url"].encode()).hexdigest()[:16], "slot_id": sid,
+            "display_from": sid, "display_until": iso(nxt[0]) if nxt else None,
+            "cell_id": int(cell), "source_id": s["source_id"], "publication_name": s["publication_name"],
+            "locality": s["primary_locality"], "administrative_region": s["administrative_region"],
+            "country_or_territory": s["country_or_territory"], "latitude": s["latitude"], "longitude": s["longitude"],
+            "original_language_code": lang, "original_language_name": LANGUAGES.get(lang, lang),
+            "original_headline": a["title"], "english_headline": english, "translation_status": status,
+            "article_url": a["url"], "published_at": iso(a["published"]), "retrieved_at": iso(now),
+        }
+        state["used"][a["url"]] = f"{iso(now)}#{state['stats']['headlines']:09d}"
+        state["last_cell"] = cell
+        state["stats"]["headlines"] += 1
+    for a in have.values():  # once a key is added, translate headlines that are already queued
+        if a["translation_status"] == "unavailable" and parse_date(a["display_until"] or iso(horizon)) > now:
+            a["english_headline"], a["translation_status"] = translate(a["original_headline"], a["original_language_code"], state, cfg, now)
+    old = lambda stamp, days: parse_date(stamp.split("#")[0]) < now - timedelta(days=days)
+    state["used"] = {u: d for u, d in state["used"].items() if not old(d, 45)}
+    state["translations"] = {k: v for k, v in state["translations"].items() if not old(v["used"], 45)}
+    keep = sorted(have)
+    live = [k for k in keep if parse_date(k) <= now]
+    first = live[-12] if len(live) >= 12 else None
+    public = {"generated_at": iso(now), "slots": [have[k] for k in keep if not first or k >= first]}
+    return state, public
+
+
+def load(path, default):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return default
+
+
+def save(path, data):
+    with open(path + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=1)
+    os.replace(path + ".tmp", path)
+
+
+if __name__ == "__main__":
+    d, state_path, out_path = sys.argv[1:4]
+    cfg = load(os.path.join(d, "config.json"), None)
+    sources = load(os.path.join(d, "sources.json"), None)["sources"]
+    state, public = run(cfg, sources, load(state_path, {}), load(out_path, {}), datetime.now(UTC))
+    if not public["slots"]:
+        sys.exit("no headlines could be prepared; leaving the published data as it is")
+    save(state_path, state)
+    save(out_path, public)
+    for a in public["slots"]:
+        print(a["slot_id"], a["locality"], "|", a["original_headline"])

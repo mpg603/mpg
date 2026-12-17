@@ -7,6 +7,9 @@
 @font-face{font-family:"Inter Tight";font-weight:100 900;font-style:normal;font-display:swap;src:url(fonts/inter-tight-latin-wght-normal.woff2) format("woff2")}
 @font-face{font-family:"Source Serif 4";font-weight:200 900;font-style:normal;font-display:swap;src:url(fonts/source-serif-4-latin-wght-normal.woff2) format("woff2")}
 @font-face{font-family:"Source Serif 4";font-weight:200 900;font-style:italic;font-display:swap;src:url(fonts/source-serif-4-latin-wght-italic.woff2) format("woff2")}
+@font-face{font-family:"Source Serif 4";font-weight:200 900;font-style:normal;font-display:swap;src:url(fonts/source-serif-4-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Source Serif 4";font-weight:200 900;font-style:italic;font-display:swap;src:url(fonts/source-serif-4-latin-ext-wght-italic.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Source Serif 4";font-weight:200 900;font-style:normal;font-display:swap;src:url(fonts/source-serif-4-greek-wght-normal.woff2) format("woff2");unicode-range:U+0370-03FF}
 :root{--paper:#fff;--card:#FAF7ED;--ink:#171717;--muted:#6f6e68;--line:#E6E1D2;--blue:#18558C;
  --ui:Lato,system-ui,-apple-system,"Segoe UI",sans-serif;--text:"Source Serif 4",Charter,Georgia,serif}
 *{box-sizing:border-box}
@@ -389,6 +392,239 @@ a.wx-cell:hover,a.wx-cell:focus-visible{background:#ffffff3d}
 </script>
 </section>
 
+<section class="nc" id="hu" aria-labelledby="hu-h">
+<style>
+.nc{box-sizing:border-box;width:100%;position:relative;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 16px 14px;text-align:center}
+.nc[hidden]{display:none}
+.nc-h{margin:0;font:800 14px/1.1 var(--ui);letter-spacing:.14em;text-transform:uppercase}
+.nc-foot{margin:14px 0 0;font:400 11px/1.35 var(--ui);color:var(--muted);text-wrap:balance}
+.hu-row{display:grid;grid-template-columns:1fr 1fr;margin-top:18px;container-type:inline-size}
+.hu-col{min-width:0;padding:0 3px}
+.hu-col+.hu-col{border-left:1px solid var(--line)}
+.hu-n{display:block;font:600 clamp(15px,6.1cqw,24px)/1.1 var(--text);font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.02em;white-space:nowrap}
+.hu-l{display:block;margin-top:7px;font:700 10.5px/1.2 var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.hu-p{margin:16px 0 0;font:italic 400 15px/1.35 var(--text);color:#403f3b}
+</style>
+<h2 class="nc-h" id="hu-h">Humans</h2>
+<div class="hu-row">
+<div class="hu-col"><span class="hu-n" id="hu-ever"></span><span class="hu-l">Ever born</span></div>
+<div class="hu-col"><span class="hu-n" id="hu-now"></span><span class="hu-l">Alive today</span></div>
+</div>
+<p class="hu-p" id="hu-p"></p>
+<p class="nc-foot">Estimated from <a href="https://www.prb.org/articles/how-many-people-have-ever-lived-on-earth/" target="_blank" rel="noopener">PRB (2022)</a> and <a href="https://population.un.org/wpp/" target="_blank" rel="noopener">UN World Population Prospects (2024)</a></p>
+<script>
+(()=>{
+// UN WPP 2024, World, medium variant. b: births in thousands, 2022-2100. p: population in thousands at 31 Dec, 2023-2100.
+const D={"b":[132475,132110,132406,132399,132503,132591,132761,132989,133256,133513,133765,134065,134381,134669,134946,135141,135355,135515,135669,135673,135636,135581,135407,135109,134764,134271,133752,133163,132555,131923,131280,130667,130020,129485,128995,128531,128110,127755,127431,127117,126876,126635,126430,126218,126019,125793,125547,125260,124986,124696,124348,123982,123573,123140,122693,122209,121660,121107,120555,119955,119412,118804,118220,117622,117028,116442,115886,115345,114805,114283,113773,113262,112773,112282,111831,111397,110941,110501,110028],"p":[8126964,8196981,8266245,8335112,8403077,8470161,8536410,8601840,8666399,8730061,8792837,8854732,8915688,8975685,9034620,9092526,9149331,9205049,9259514,9312707,9364616,9415132,9464147,9511632,9557460,9601612,9644036,9684721,9723664,9760865,9796364,9830139,9862336,9893025,9922249,9950079,9976595,10001870,10025963,10048971,10070929,10091876,10111823,10130811,10148806,10165798,10181766,10196718,10210645,10223465,10235190,10245780,10255213,10263490,10270600,10276512,10281263,10284893,10287430,10288980,10289515,10289116,10287797,10285619,10282603,10278806,10274231,10268899,10262824,10255993,10248377,10239995,10230812,10220889,10210209,10198770,10186608,10173714]}, T=y=>Date.UTC(y,0,1);
+const born=t=>{ // births from 1 July 2022 to t
+  let n=0;const s=Date.UTC(2022,6,1);
+  for(let y=2022;y<=2100;y++){const a=Math.max(T(y),s),z=Math.min(T(y+1),t);if(z<=a)continue;n+=D.b[y-2022]*1000*(z-a)/(T(y+1)-T(y))}
+  return n};
+const alive=t=>{
+  const y=Math.min(2099,Math.max(2024,new Date(t).getUTCFullYear())),f=Math.min(1,(t-T(y))/(T(y+1)-T(y)));
+  return (D.p[y-2024]+(D.p[y-2023]-D.p[y-2024])*f)*1000};
+const $=i=>document.getElementById(i),fmt=n=>Math.floor(n).toLocaleString('en-US');
+function tick(){
+  const t=Date.now(),e=117020448575+born(t),a=alive(t);
+  $('hu-ever').textContent=fmt(e);$('hu-now').textContent=fmt(a);
+  $('hu-p').textContent=(a/e*100).toFixed(1)+'% of everyone ever born is alive right now';
+}
+tick();setInterval(tick,100);
+})();
+</script>
+</section>
+
+<section class="nc" id="ipa" aria-labelledby="ipa-h">
+<style>
+#ipa{text-align:left;padding:16px 20px 12px}
+#ipa .nc-h{text-align:center;font-size:16px}
+.ipa-top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin-top:14px}
+.ipa-sym{margin:0;min-width:68px;text-align:center;font:400 96px/1 var(--text)}
+.ipa-name{margin:0;font:600 20px/1.2 var(--text);text-wrap:balance}
+.ipa-how{margin:5px 0 0;font:400 15px/1.35 var(--text);color:#403f3b;text-wrap:pretty}
+.ipa-info{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font:400 16px/1.45 var(--text)}
+.ipa-info p{margin:0}
+.ipa-info p+p{margin-top:3px}
+.ipa-info p:empty{display:none}
+.ipa-also{font-size:14px;color:var(--muted)}
+.ipa-btns{display:flex;align-items:baseline;gap:18px;margin-top:10px}
+.ipa-btns button{font:400 15px/1 var(--text);color:var(--ink);background:none;border:0;padding:8px 0;cursor:pointer;text-decoration:underline;text-decoration-color:#c9c3ad;text-underline-offset:4px}
+.ipa-btns button:hover{text-decoration-color:var(--ink)}
+.ipa-btns a{margin-left:auto;font:400 10px/1 var(--text);color:#9b998f;text-decoration:none}
+.ipa-btns a:hover{text-decoration:underline}
+.nc-foot a{color:inherit}
+</style>
+<h2 class="nc-h" id="ipa-h">IPA Sound of the Day</h2>
+<div class="ipa-top">
+<p class="ipa-sym" id="ipa-sym"></p>
+<div><p class="ipa-name" id="ipa-name"></p><p class="ipa-how" id="ipa-how"></p></div>
+</div>
+<div class="ipa-info"><p id="ipa-ex"></p><p class="ipa-also" id="ipa-also"></p></div>
+<div class="ipa-btns"><button type="button" id="ipa-play">&#9654;&#xFE0E; Listen</button><button type="button" id="ipa-next">Random sound</button><a id="ipa-src" target="_blank" rel="noopener">Audio: Commons</a></div>
+<script>
+(()=>{
+// [symbol, name / Commons file, how, language, word, IPA, meaning, other languages]
+const S=[
+["ɬ", "Voiceless alveolar lateral fricative", "Put your tongue where you say L, then blow around its sides.", "Welsh", "llan", "ɬan", "parish", "Zulu and Navajo"],
+["ɮ", "Voiced alveolar lateral fricative", "An L with friction and your voice on.", "Zulu", "dlala", "ɮaːla", "play", "Mongolian"],
+["θ", "Voiceless dental fricative", "Tongue against your front teeth, and blow.", "English", "think", "θɪŋk", "", "Greek and Icelandic"],
+["ð", "Voiced dental fricative", "Tongue against your front teeth, with your voice on.", "English", "this", "ðɪs", "", "Greek and Icelandic"],
+["ç", "Voiceless palatal fricative", "Start saying “yes” and whisper the y hard.", "German", "ich", "ɪç", "I", "Irish and Greek"],
+["x", "Voiceless velar fricative", "Put your tongue where you say K, but let air through.", "Scots", "loch", "lɔx", "lake", "German and Russian"],
+["ɣ", "Voiced velar fricative", "A G that never quite closes.", "Greek", "γάλα", "ˈɣala", "milk", "Arabic"],
+["χ", "Voiceless uvular fricative", "Friction further back than K, against the uvula.", "Welsh", "chwech", "χweːχ", "six", "Hebrew"],
+["ħ", "Voiceless pharyngeal fricative", "Narrow your throat and breathe out, as if fogging glass.", "Arabic", "حارّ", "ħaːrr", "hot", "Maltese and Somali"],
+["ʕ", "Voiced pharyngeal fricative", "Squeeze your throat while voicing.", "Arabic", "عين", "ʕajn", "eye", "Somali"],
+["ɸ", "Voiceless bilabial fricative", "Blow through nearly closed lips, as if cooling soup.", "Japanese", "ふね", "ɸɯne", "boat", "Ewe"],
+["ʔ", "Glottal stop", "Shut your vocal folds for an instant.", "English", "uh-oh", "ˈʔʌʔoʊ", "", "Hawaiian and Arabic"],
+["q", "Voiceless uvular plosive", "A K made as far back as your tongue will go.", "Arabic", "قلب", "qalb", "heart", "Quechua and Inuktitut"],
+["ɲ", "Palatal nasal", "An N with the middle of your tongue on the roof of your mouth.", "Spanish", "año", "ˈaɲo", "year", "French and Italian"],
+["ŋ", "Velar nasal", "Close as for G and hum through your nose.", "English", "sing", "sɪŋ", "", "Vietnamese"],
+["r", "Alveolar trill", "Let the tip of your tongue flutter behind your teeth.", "Spanish", "perro", "ˈpero", "dog", "Italian and Finnish"],
+["ɾ", "Alveolar tap", "One quick flick of the tongue.", "Spanish", "pero", "ˈpeɾo", "but", "American English"],
+["ʀ", "Uvular trill", "The uvula flutters against the back of the tongue.", "German", "rot", "ʀoːt", "red", "some French accents"],
+["ʙ", "Bilabial trill", "Let your lips flutter, like saying “brrr” when you’re cold.", "", "", "", "", "Nias and Kele"],
+["ʎ", "Palatal lateral approximant", "An L made with the middle of the tongue.", "Italian", "figlio", "ˈfiʎːo", "son", "Portuguese"],
+["y", "Close front rounded vowel", "Say “ee”, then round your lips without moving your tongue.", "French", "lune", "lyn", "moon", "German and Turkish"],
+["ɯ", "Close back unrounded vowel", "Say “oo”, then spread your lips without moving your tongue.", "Turkish", "kız", "kɯz", "girl", ""],
+["ɨ", "Close central unrounded vowel", "Halfway between “ee” and “oo”, lips unrounded.", "Romanian", "mână", "ˈmɨnə", "hand", ""],
+["œ", "Open-mid front rounded vowel", "Say the e in “bet”, then round your lips.", "French", "sœur", "sœʁ", "sister", ""],
+["ǃ", "Postalveolar click", "Pull the tongue down from behind the gums for a hollow pop.", "Xhosa", "iqanda", "iˈǃanda", "egg", "Zulu"],
+["ǀ", "Dental click", "The sound written “tsk”.", "Zulu", "icici", "iˈǀiǀi", "earring", "Xhosa"],
+["ǁ", "Alveolar lateral click", "The click people use to urge on a horse.", "Zulu", "ixoxo", "iˈǁɔǁɔ", "frog", "Xhosa"],
+["kʼ", "Velar ejective plosive", "Close your vocal folds, say K, and pop it with the trapped air.", "Georgian", "კაცი", "kʼatsʰi", "man", "Navajo"],
+["ɓ", "Voiced bilabial implosive", "A B made while pulling your larynx down.", "Hausa", "ɓera", "ɓeːra", "mouse", "Sindhi"],
+["ⱱ", "Labiodental flap", "Tuck your lower lip behind your top teeth and flick it out.", "", "", "", "", "Mono"],
+["ʂ", "Voiceless retroflex sibilant", "A “sh” with the tongue tip curled back.", "Mandarin", "山", "ʂan", "mountain", "Polish"],
+["ɕ", "Voiceless alveolo-palatal sibilant", "A “sh” with the tongue pushed up and forward.", "Polish", "śnieg", "ɕɲɛk", "snow", "Japanese and Mandarin"]];
+const M=['ea','6f','80','6a','ab','0f','47','c8','b2','cd','41','4d','19','46','39','ce','a0','cb','e7','d9','ea','e8','53','00','3c','1f','f4','a0','31','2c','b1','0b'];
+const $=i=>document.getElementById(i);
+const d=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}).format(new Date());
+const day=Math.round(Date.parse(d+'T00:00:00Z')/864e5);
+let i=(day*13+8)%S.length, audio=null;
+function show(){
+  const s=S[i],f=s[1].replace(/ /g,'_')+'.ogg',h=M[i],base='https://upload.wikimedia.org/wikipedia/commons/',p=h[0]+'/'+h+'/'+encodeURIComponent(f);
+  $('ipa-sym').textContent=s[0];$('ipa-name').textContent=s[1];$('ipa-how').textContent=s[2];const ex=$('ipa-ex');ex.textContent='';
+  if(s[4]){const w=document.createElement('i');w.textContent=s[4];w.dir='auto';ex.append(s[3]+': ',w,' ['+s[5]+']'+(s[6]?' (“'+s[6]+'”)':''))}
+  $('ipa-also').textContent=s[7]?(s[4]?'Also in ':'Found in ')+s[7]:'';
+  $('ipa-src').href='https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(f);
+  if(audio)audio.pause();
+  audio=document.createElement('audio');audio.preload='none';
+  [[base+'transcoded/'+p+'/'+encodeURIComponent(f)+'.mp3','audio/mpeg'],[base+p,'audio/ogg']].forEach(x=>{const e=document.createElement('source');e.src=x[0];e.type=x[1];audio.appendChild(e)});
+}
+$('ipa-play').onclick=()=>{audio.currentTime=0;audio.play().catch(()=>{window.open($('ipa-src').href,'_blank','noopener')})};
+$('ipa-next').onclick=()=>{let j;do{j=Math.floor(Math.random()*S.length)}while(j===i);i=j;show();$('ipa-h').textContent='IPA Sound'};
+show();
+})();
+</script>
+</section>
+
+<section class="nc" id="sm" hidden aria-labelledby="sm-h">
+<style>
+#sm{text-align:left;padding:16px 20px 14px}
+#sm .nc-h{text-align:center;font-size:16px}
+.sm-place{margin:16px 0 0;font:400 15px/1.3 var(--text);color:var(--muted)}
+.sm-title{margin:5px 0 0;font:600 22px/1.25 var(--text);text-wrap:pretty;overflow-wrap:anywhere}
+.sm-title a{text-decoration:none}
+.sm-title a:hover{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.16em}
+.sm-foot{margin-top:14px;padding-top:11px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;font:400 14px/1.35 var(--text);color:var(--muted)}
+.sm-foot button{margin-left:auto;font:400 14px/1.35 var(--text);color:var(--ink);background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline;text-decoration-color:#c9c3ad;text-underline-offset:4px}
+.sm-foot button:hover{text-decoration-color:var(--ink)}
+.sm-foot [hidden]{display:none}
+.sm-none{margin-left:auto;font-size:11px}
+</style>
+<h2 class="nc-h" id="sm-h">Somewhere, Today</h2>
+<p class="sm-place" id="sm-place"></p>
+<h3 class="sm-title"><a id="sm-link" target="_blank" rel="noopener" dir="auto"></a></h3>
+<div class="sm-foot"><span id="sm-meta"></span><button type="button" id="sm-toggle" hidden></button><span class="sm-none" id="sm-none" hidden>English translation unavailable</span></div>
+<script>
+(()=>{
+const URL_='https://raw.githubusercontent.com/mpg603/mpg/somewhere-data/headlines.json',KEY='mpg-somewhere-original';
+const $=i=>document.getElementById(i);
+let slots=[],original=false;
+try{original=localStorage.getItem(KEY)==='1'}catch(e){}
+function current(){const now=Date.now();let c=null;for(const s of slots){if(Date.parse(s.display_from)<=now)c=s}return c}
+function when(iso){
+  const d=new Date(iso),m=Math.round((Date.now()-d)/6e4);
+  if(m<60)return m<=1?'Just published':m+' min ago';
+  if(m<1440){const h=Math.floor(m/60);return h+(h===1?' hour ago':' hours ago')}
+  return d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+function show(){
+  const a=current();
+  if(!a||!/^https?:\/\//i.test(a.article_url))return;
+  const t=a.translation_status==='translated'&&a.english_headline,o=!t||original;
+  $('sm-place').textContent=a.locality===a.country_or_territory?a.locality:a.locality+', '+(a.country_or_territory==='United States'&&a.administrative_region?a.administrative_region:a.country_or_territory);
+  const l=$('sm-link');l.href=a.article_url;l.textContent=o?a.original_headline:t;l.lang=o?a.original_language_code:'en';
+  $('sm-meta').textContent=a.publication_name+' · '+when(a.published_at);
+  const b=$('sm-toggle');b.hidden=!t;b.textContent=original?'Show English':'Show original ('+a.original_language_name+')';
+  $('sm-none').hidden=a.translation_status!=='unavailable';
+  $('sm').hidden=false;
+}
+async function load(){
+  try{
+    const r=await fetch(URL_+'?v='+Math.floor(Date.now()/3e5));
+    if(!r.ok)throw 0;
+    const d=await r.json();if(Array.isArray(d.slots)){slots=d.slots;show()}
+  }catch(e){}
+}
+$('sm-toggle').onclick=()=>{original=!original;try{localStorage.setItem(KEY,original?'1':'0')}catch(e){}show()};
+load();setInterval(load,6e5);setInterval(show,3e4);
+})();
+</script>
+</section>
+
+<a class="nc an" id="an" hidden target="_blank" rel="noopener" aria-labelledby="an-h">
+<style>
+.an{display:block;text-decoration:none}
+.an-img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:10px;margin:14px 0 0}
+.an-img[hidden]{display:none}
+.an-n{display:block;margin:13px 0 0;font:600 25px/1.15 var(--text);text-wrap:balance}
+.an-k{display:block;margin:7px 0 0;font:700 11px/1.3 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.an-x{display:block;margin:10px 0 0;font:400 15px/1.45 var(--text);color:#403f3b;text-align:left;text-wrap:pretty}
+.an-go{display:block;margin:13px 0 0;text-align:right;font:700 13px/1 var(--ui)}
+.an:hover .an-go{text-decoration:underline}
+</style>
+<span class="nc-h" id="an-h" role="heading" aria-level="2" style="display:block">Newest Animal</span>
+<img class="an-img" id="an-img" alt="" hidden>
+<span class="an-n" id="an-n"></span>
+<span class="an-k" id="an-k"></span>
+<span class="an-x" id="an-x"></span>
+<span class="an-go">Meet it &rarr;</span>
+<script>
+(()=>{
+const $=i=>document.getElementById(i),KEY='mpg-newest-animal-v2';
+function show(a){
+  if(!/^https:\/\/en\.wikipedia\.org\//.test(a.url))return;
+  $('an').href=a.url;$('an-n').textContent=a.name;$('an-k').textContent=a.kind;$('an-x').textContent=a.text;
+  const im=$('an-img');
+  if(a.img){im.onerror=()=>{im.hidden=true};im.src=a.img;im.hidden=false}else{im.hidden=true;im.removeAttribute('src')}
+  $('an').hidden=false;
+}
+async function newest(year){
+  const q=new URLSearchParams({action:'query',format:'json',formatversion:2,origin:'*',generator:'search',
+    gsrsearch:`deepcat:"Animals described in ${year}"`,gsrsort:'create_timestamp_desc',gsrlimit:20,
+    prop:'pageimages|description|info|extracts',piprop:'thumbnail',pithumbsize:600,pilicense:'free',pilimit:20,
+    inprop:'url',exintro:1,explaintext:1,exsentences:2,exlimit:20});
+  const r=await fetch('https://en.wikipedia.org/w/api.php?'+q);
+  if(!r.ok)throw new Error(r.status);
+  const d=await r.json();
+  const ok=(d.query?.pages||[]).sort((a,b)=>a.index-b.index).filter(p=>
+    /^(sub)?species of /i.test(p.description||'')&&!/extinct|fossil|prehistoric|dinosaur/i.test(p.description+' '+(p.extract||'')));
+  const p=ok.find(p=>p.thumbnail)||ok[0];
+  return p&&{url:p.fullurl,name:p.title,kind:p.description,text:p.extract||'',img:p.thumbnail?.source||''};
+}
+let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(saved?.a)show(saved.a);
+if(saved?.a&&Date.now()-saved.t<6*3600e3)return;
+(async()=>{
+  const y=new Date().getFullYear(),a=await newest(y)||await newest(y-1);
+  if(!a)return;show(a);try{localStorage.setItem(KEY,JSON.stringify({t:Date.now(),a}))}catch(e){}
+})().catch(()=>{});
+})();
+</script>
+</a>
+
 </div>
 </main>
 <script>(()=>{const box=document.createElement('div');box.id='tipbox';box.setAttribute('role','tooltip');document.body.appendChild(box);let cur=null,pinned=false;
@@ -713,4 +949,4 @@ fetch('youtube-videos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.re
   show(pick());
 }).catch(()=>{});
 })();
-</script><script src="clocks/home.js?v=5"></script><script src="layout.js?v=2"></script></body></html>
+</script><script src="clocks/home.js?v=5"></script><script src="layout.js?v=4"></script></body></html>

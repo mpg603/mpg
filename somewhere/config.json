@@ -1,0 +1,10 @@
+{
+ "timezone": "America/New_York",
+ "day_start": "06:00",
+ "day_interval_minutes": 15,
+ "night_start": "22:00",
+ "night_interval_minutes": 120,
+ "prepare_hours_ahead": 4,
+ "monthly_character_cutoff": 1500000,
+ "max_active_per_cell": 20
+}

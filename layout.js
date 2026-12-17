@@ -1,18 +1,28 @@
 // Home page card placement.
-// Writing and subway never move. The other cards are arranged from their real heights so the columns
-// end as evenly as possible. Cards are positioned, not moved in the page, so videos and clocks never reload.
+// Writing and subway never move. The other cards reshuffle at 4am, noon and 8pm New York time (same order for
+// every visitor), then are shared between the columns as evenly as their real heights allow. Cards are positioned, not moved in the page, so videos and clocks never reload.
 (()=>{
 const pair=document.querySelector('.pair'),$=i=>document.getElementById(i);
 const wr=$('wr'),sw=$('sw'),clock=$('clockcell');
 if(!pair||!wr||!sw)return;
-const others=['cell','yt','fs','wx'].map($).filter(Boolean);
-for(let i=others.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[others[i],others[j]]=[others[j],others[i]]}
-const free=clock?[...others,clock]:others,all=[wr,sw,...free],GAP=14,SETTLE=6000;
+function period(){
+  const p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric'}).formatToParts(new Date()).forEach(x=>p[x.type]=+x.value);
+  return Math.floor((Date.UTC(p.year,p.month-1,p.day,p.hour)/36e5-4)/8);
+}
+function seeded(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const base_=['cell','yt','fs','wx','hu','ipa','sm','an','clockcell'].map($).filter(Boolean);
+let slot=period();
+function order(){
+  const r=seeded(slot),a=base_.slice();
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  return a;
+}
+const free=order(),all=[wr,sw,...free],GAP=14,SETTLE=6000;
 const css=document.createElement('style');
 css.textContent='.pair.placed{display:block;position:relative}.pair.placed>*{position:absolute!important;margin:0!important;max-width:none!important;box-sizing:border-box}';
 document.head.appendChild(css);pair.classList.add('placed');
 // Heights seen on the last visit are used until a card has loaded, so there is little shifting.
-const KEY='mpg-card-heights-v1',DEF={wr:490,sw:360,cell:506,yt:360,fs:118,wx:340,clockcell:515};
+const KEY='mpg-card-heights-v1',DEF={wr:490,sw:360,cell:506,yt:360,fs:118,wx:340,clockcell:515,hu:215,ipa:470,an:450,sm:230};
 let saved={};try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 const start=Date.now();let mode=0,plan=null,width=0;
 const settling=()=>Date.now()-start<SETTLE;
@@ -26,7 +36,7 @@ function best(n,base){
     const max=Math.max(...h);options.push({cols,score:max+(max-Math.min(...h))})
   }
   const low=Math.min(...options.map(o=>o.score)),good=options.filter(o=>o.score<=low+40);
-  return good[Math.floor(Math.random()*good.length)];
+  return good[Math.floor(seeded(slot)()*good.length)];
 }
 const score=(cols,n,base)=>{const h=base.slice();free.forEach((e,i)=>h[cols[i]]+=tall(e)+GAP);const max=Math.max(...h);return max+(max-Math.min(...h))};
 function layout(){
@@ -36,8 +46,7 @@ function layout(){
   const put=(e,x,y)=>{e.style.left=x+'px';e.style.top=y+'px'};
   all.forEach(e=>{e.style.width=(m===2&&e===wr?W:colW)+'px'});
   if(m===1){
-    const list=[wr,sw,...others];
-    if(clock){if(changed||settling()||!plan){const after=list.slice(1).reduce((a,b)=>tall(b)<tall(a)?b:a);plan=list.indexOf(after)+1}list.splice(plan,0,clock)}
+    const list=[wr,sw,...free];
     let y=0;list.forEach(e=>{put(e,0,y);if(e.offsetHeight)y+=e.offsetHeight+GAP});
     pair.style.height=y+'px';return;
   }
@@ -56,5 +65,6 @@ layout();
 const watch=new ResizeObserver(later);all.forEach(e=>watch.observe(e));
 addEventListener('resize',later);
 setTimeout(()=>{all.forEach(e=>{if(e.offsetHeight)saved[mode+e.id]=e.offsetHeight});try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}layout()},SETTLE+100);
+setInterval(()=>{const p=period();if(p!==slot){slot=p;free.splice(0,free.length,...order());plan=null;layout();dispatchEvent(new Event('mpg:layout'))}},30000);
 dispatchEvent(new Event('mpg:layout'));
 })();
