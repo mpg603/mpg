@@ -80,6 +80,10 @@ def fetch(url):
 def opening(text):
     """At most two sentences, about 280 characters."""
     text = re.sub(r"\s*(\[(…|\.\.\.)\]|The post .* appeared first on .*)$", "", clean(text))
+    text = re.sub(r"^By\s+.{0,80}?[\w.+-]+@[\w-]+(\.[a-z]{2,3})+\s*", "", text)  # byline and email
+    text = re.sub(r"\s*(\.\.\.\s*)?Read the latest breaking news on .*$", "…", text)
+    if len(text) < 50 or re.search(r"newspaper of record", text, re.I):
+        return None  # a tag or the site's slogan, not the story
     out = ""
     for s in re.split(r"(?<=[.!?。])\s+", text)[:2]:
         if out and len(out) + len(s) > 280:
@@ -326,6 +330,7 @@ def run(cfg, sources, state, public, now, get=fetch, preview=lambda url: (None, 
         if "excerpt" not in a:
             a["image_url"], a["excerpt"] = preview(a["article_url"])
             a["english_excerpt"] = None
+        a["excerpt"] = opening(a["excerpt"] or "")
         if a["excerpt"] and not a.get("english_excerpt") and a["original_language_code"] != "en":
             a["english_excerpt"] = translate(a["excerpt"], a["original_language_code"], state, cfg, now)[0]
     old = lambda stamp, days: parse_date(stamp.split("#")[0]) < now - timedelta(days=days)

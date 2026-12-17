@@ -1,6 +1,6 @@
 // Home page card placement.
 // Writing and subway never move. The other cards reshuffle at 4am, noon and 8pm New York time (same order for
-// every visitor), then are shared between the columns as evenly as their real heights allow. Cards are positioned, not moved in the page, so videos and clocks never reload.
+// every visitor), then are shared between the columns using a fixed typical height for each card, so a reload never moves anything. Cards are positioned, not moved in the page, so videos and clocks never reload.
 (()=>{
 const pair=document.querySelector('.pair'),$=i=>document.getElementById(i);
 const wr=$('wr'),sw=$('sw'),clock=$('clockcell');
@@ -17,16 +17,14 @@ function order(){
   for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
   return a;
 }
-const free=order(),all=[wr,sw,...free],GAP=14,SETTLE=6000;
+const free=order(),all=[wr,sw,...free],GAP=14;
 const css=document.createElement('style');
 css.textContent='.pair.placed{display:block;position:relative}.pair.placed>*{position:absolute!important;margin:0!important;max-width:none!important;box-sizing:border-box}';
 document.head.appendChild(css);pair.classList.add('placed');
-// Heights seen on the last visit are used until a card has loaded, so there is little shifting.
-const KEY='mpg-card-heights-v1',DEF={wr:490,sw:360,cell:506,yt:360,fs:118,wx:340,clockcell:515,hu:215,ipa:470,an:450,sm:400};
-let saved={};try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+// Typical heights. Columns are chosen from these and never from what happened to load this time.
+const DEF={wr:490,sw:390,cell:560,yt:430,fs:142,wx:430,clockcell:540,hu:282,ipa:290,an:590,sm:620};
 const start=Date.now();let mode=0,plan=null,width=0,shown=false;
-const settling=()=>Date.now()-start<SETTLE;
-const tall=e=>{const h=e.offsetHeight,old=saved[mode+e.id];return settling()?Math.max(h,old||(e.id==='fs'||e.id==='cell'||e.id==='clockcell'?h:DEF[e.id])):h||old||DEF[e.id]};
+const tall=e=>DEF[e.id];
 // Try every way of sharing the free cards between n columns; keep the most even.
 function best(n,base){
   const options=[];
@@ -38,7 +36,6 @@ function best(n,base){
   const low=Math.min(...options.map(o=>o.score)),good=options.filter(o=>o.score<=low+40);
   return good[Math.floor(seeded(slot)()*good.length)];
 }
-const score=(cols,n,base)=>{const h=base.slice();free.forEach((e,i)=>h[cols[i]]+=tall(e)+GAP);const max=Math.max(...h);return max+(max-Math.min(...h))};
 function layout(){
   const W=pair.clientWidth,w=innerWidth,m=w>=1080?3:w>=760?2:1;
   const changed=m!==mode||W!==width;mode=m;width=W;
@@ -53,7 +50,6 @@ function layout(){
   const top=m===2?wr.offsetHeight+GAP:0;
   const base=m===3?[tall(wr)+GAP,tall(sw)+GAP,0]:[tall(sw)+GAP,0];
   if(changed||!plan)plan=best(n,base).cols;
-  else if(!shown&&settling()){const next=best(n,base);if(score(plan,n,base)-next.score>80)plan=next.cols}
   const y=new Array(n).fill(top);
   const drop=(e,k)=>{put(e,k*(colW+GAP),y[k]);if(e.offsetHeight)y[k]+=e.offsetHeight+GAP};
   if(m===3){put(wr,0,0);y[0]=wr.offsetHeight+GAP;drop(sw,1)}else{put(wr,0,0);drop(sw,0)}
@@ -73,7 +69,6 @@ reveal();
 layout();
 const watch=new ResizeObserver(later);all.forEach(e=>watch.observe(e));
 addEventListener('resize',later);
-setTimeout(()=>{all.forEach(e=>{if(e.offsetHeight)saved[mode+e.id]=e.offsetHeight});try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}layout()},SETTLE+100);
 setInterval(()=>{const p=period();if(p!==slot){slot=p;free.splice(0,free.length,...order());plan=null;layout();dispatchEvent(new Event('mpg:layout'))}},30000);
 dispatchEvent(new Event('mpg:layout'));
 })();
