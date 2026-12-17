@@ -18,7 +18,11 @@ UTC = timezone.utc
 RNG = random.SystemRandom()
 ATOM = "{http://www.w3.org/2005/Atom}"
 LANGUAGES = {"en": "English", "es": "Spanish", "fr": "French", "pt": "Portuguese", "de": "German", "it": "Italian",
-             "ar": "Arabic", "he": "Hebrew", "ru": "Russian", "ja": "Japanese", "ka": "Georgian", "zh": "Chinese", "ca": "Catalan", "mk": "Macedonian"}
+             "ar": "Arabic", "he": "Hebrew", "ru": "Russian", "ja": "Japanese", "ka": "Georgian", "zh": "Chinese", "ca": "Catalan", "mk": "Macedonian",
+             "az": "Azerbaijani", "cs": "Czech", "da": "Danish", "el": "Greek", "eu": "Basque", "fi": "Finnish", "fo": "Faroese",
+             "gl": "Galician", "hr": "Croatian", "hu": "Hungarian", "id": "Indonesian", "is": "Icelandic", "ko": "Korean",
+             "lt": "Lithuanian", "mn": "Mongolian", "nl": "Dutch", "no": "Norwegian", "pl": "Polish", "ro": "Romanian",
+             "sq": "Albanian", "sr": "Serbian", "sv": "Swedish", "tr": "Turkish", "uz": "Uzbek"}
 
 
 def slot_times(cfg, start, end):
@@ -85,9 +89,10 @@ def opening(text):
     text = re.sub(r"\s*(\.\.\.\s*)?Read the latest breaking news on .*$", "…", text)
     if len(text) < 50 or re.search(r"newspaper of record", text, re.I):
         return None  # a tag or the site's slogan, not the story
+    text = re.sub(r'(?<=[a-z0-9)"”])([.!?])(?=[A-Z][a-z])', r"\1 ", text)  # "facility.The revelation"
     parts = re.split(r"(?<!\bMr\.)(?<!\bMs\.)(?<!\bDr\.)(?<!\bSt\.)(?<!\bMrs\.)(?<!\b[A-Z]\.)(?<=[.!?。])\s+", text)
     out = parts[0]
-    if len(parts) > 1 and len(out) + len(parts[1]) <= 420:
+    if len(parts) > 1 and len(out) < 80 and len(out) + len(parts[1]) <= 250:
         out += " " + parts[1]
     if len(out) > 700:
         out = out[:700].rsplit(" ", 1)[0].rstrip(",;:") + "…"
@@ -392,12 +397,12 @@ def run(cfg, sources, state, public, now, get=fetch, preview=lambda url: (None, 
     for a in have.values():  # looked up once per headline, including ones queued before photos existed
         if parse_date(a["display_until"] or iso(horizon)) <= now:
             continue
-        if a.get("preview_v") != 2:
+        if a.get("preview_v") != 3:
             photo, text = preview(a["article_url"])
             a["image_url"] = photo or a.get("image_url")
             a["excerpt"] = text or a.get("excerpt")
             a["english_excerpt"] = None
-            a["preview_v"] = 2
+            a["preview_v"] = 3
         a["excerpt"] = opening(a["excerpt"] or "")
         if a["excerpt"] and not a.get("english_excerpt") and a["original_language_code"] != "en":
             a["english_excerpt"] = translate(a["excerpt"], a["original_language_code"], state, cfg, now)[0]
