@@ -149,13 +149,14 @@ a{color:inherit}
 .pair>.stack.one{justify-self:stretch;max-width:none}
 </style><style>.pair{opacity:0;transition:opacity .3s}.pair.ready{opacity:1}.pair.glide>*{transition:top .35s ease,background-color .4s,border-color .4s}</style>
 <noscript><style>.pair{opacity:1}</style></noscript>
-<script>setTimeout(()=>document.querySelector('.pair')?.classList.add('ready'),4200)</script><script src="es.js?v=1"></script></head><body>
+<script>setTimeout(()=>document.querySelector('.pair')?.classList.add('ready'),4200)</script><script src="es.js?v=2"></script></head><body>
 <div class="xp-top" id="xp-top" aria-hidden="true"></div>
 <div class="xp" id="xp" aria-hidden="true"><canvas id="xp-c"></canvas></div>
 <button class="xp-next" id="xp-next" type="button" hidden aria-label="Next wallpaper" title="Next wallpaper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
 <style>
 .xp{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:-1;pointer-events:none;opacity:0;transition:opacity .6s}
 .xp.on{opacity:1}
+.xp.tiled{position:absolute;height:100lvh;overflow:hidden}.xp.tiled canvas{height:100lvh}.xp.tiled canvas:nth-child(even){transform:scaleY(-1)}
 .xp canvas{display:block;width:100%;height:100%}
 .xp-next{position:fixed;right:14px;bottom:14px;z-index:50;width:38px;height:38px;padding:9px;box-sizing:border-box;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .xp-next[hidden]{display:none}
@@ -164,6 +165,7 @@ a{color:inherit}
 .xp::after{content:"";position:absolute;inset:0;background:var(--paper);opacity:.3;pointer-events:none}
 .xp-top{position:absolute;left:0;top:0;width:100%;z-index:-1;background:var(--paper);pointer-events:none}
 .home>.qt{padding-bottom:18px}
+@media(max-width:700px),(hover:none) and (pointer:coarse){.xp-next{display:none}}
 .home .pair{margin-top:14px}
 </style>
 <script>
@@ -178,8 +180,20 @@ function at(n){ // same wallpaper for everyone in a given hour; all 20 before an
   return a[((n%N)+N)%N];
 }
 let w=0,h=0,cur=null,busy=false,skip=0,slot=hour(),bag=[];
+// Phones: Safari clips fixed backgrounds at its toolbars, so the wallpaper is tiled down the page instead (every other copy flipped, so there is no seam).
+const tiled=matchMedia('(hover: none) and (pointer: coarse)').matches;
+if(tiled)box.classList.add('tiled');
+function sync(){
+  if(!tiled||!w)return;
+  const H=document.body.offsetHeight,n=Math.min(30,Math.max(1,Math.ceil(H/cv.clientHeight)));
+  box.style.height=H+'px';
+  while(box.children.length<n)box.appendChild(document.createElement('canvas'));
+  while(box.children.length>n)box.lastChild.remove();
+  for(const c of box.children)if(c!==cv){if(c.width!==w||c.height!==h){c.width=w;c.height=h}c.getContext('2d').drawImage(cv,0,0)}
+}
+if(tiled)addEventListener('DOMContentLoaded',()=>new ResizeObserver(sync).observe(document.body));
 function put(im){const k=Math.max(w/im.naturalWidth,h/im.naturalHeight),a=im.naturalWidth*k,b=im.naturalHeight*k;g.drawImage(im,(w-a)/2,(h-b)/2,a,b)}
-function size(){const d=Math.min(1.5,devicePixelRatio||1),nw=Math.round(box.clientWidth*d),nh=Math.round(box.clientHeight*d);if(!nw||nw===w&&nh===h)return;w=cv.width=nw;h=cv.height=nh;if(cur&&!busy)put(cur)}
+function size(){const d=Math.min(1.5,devicePixelRatio||1),nw=Math.round(box.clientWidth*d),nh=Math.round((tiled?cv:box).clientHeight*d);if(!nw||nw===w&&nh===h)return;w=cv.width=nw;h=cv.height=nh;if(cur&&!busy){put(cur);sync()}}
 const clip=f=>(b,t)=>{g.save();g.beginPath();f(t);g.clip();put(b);g.restore()};
 const poly=p=>{p.forEach(([x,y],k)=>k?g.lineTo(x,y):g.moveTo(x,y));g.closePath()};
 let cells=null;
@@ -208,14 +222,14 @@ function go(){
   if(busy)return;busy=true;
   load(at(slot+skip),b=>{
     size();
-    if(!cur){cur=b;put(b);box.classList.add('on');btn.hidden=false;busy=false;return}
-    if(document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches){cur=b;put(b);busy=false;return}
+    if(!cur){cur=b;put(b);sync();box.classList.add('on');btn.hidden=false;busy=false;return}
+    if(document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches){cur=b;put(b);sync();busy=false;return}
     const a=cur,f=transition();let t0=null;
     requestAnimationFrame(function step(now){
       if(t0===null)t0=now;
       const x=Math.min(1,(now-t0)/1800),t=x*x*(3-2*x);
       put(a);
-      if(x<1){f(b,t);requestAnimationFrame(step)}else{put(b);cur=b;busy=false}
+      if(x<1){f(b,t);sync();requestAnimationFrame(step)}else{put(b);sync();cur=b;busy=false}
     });
   },()=>{busy=false;if(cur)return;if(++skip<N)go()});
 }
@@ -690,23 +704,54 @@ function when(iso){
   if(m<1440){const h=Math.floor(m/60);return h+(h===1?' hour ago':' hours ago')}
   return d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
 }
+const ui=()=>document.documentElement.lang.startsWith('es')?'es':'en';
+// News is shown in the visitor's language. Prepared translations are used when there are any; otherwise MyMemory (free) translates it here, once per story.
+const TK='mpg-sm-tr';let tr={},asked={};
+try{tr=JSON.parse(localStorage.getItem(TK))||{}}catch(e){}
+function chunks(s){const out=[],enc=new TextEncoder();let c='';for(const w of s.split(/(?<=\s)/)){if(c&&enc.encode(c+w).length>450){out.push(c);c=''}c+=w}if(c.trim())out.push(c);return out}
+async function mt(s,from,to){
+  if(!s)return '';
+  let out=[];
+  for(const c of chunks(s)){
+    const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(c.trim())+'&langpair='+encodeURIComponent((from==='zh'?'zh-CN':from)+'|'+(to==='es'?'es-ES':'en-GB')),{signal:AbortSignal.timeout(12000)});
+    const d=await r.json(),t=d&&d.responseData&&d.responseData.translatedText;
+    if(!r.ok||+d.responseStatus!==200||!t||/MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(t))throw 0;
+    const el=document.createElement('textarea');el.innerHTML=t;out.push(el.value);
+  }
+  return out.join(' ');
+}
+const clean=s=>(s||'').replace(/^By\s+.{0,80}?[\w.+-]+@[\w-]+(\.[a-z]{2,3})+\s*/,'');
+function translation(a,to){
+  if(to==='en'&&a.translation_status==='translated'&&a.english_headline)return{h:a.english_headline,x:a.english_excerpt||''};
+  const k=a.article_id+'|'+to;
+  if(tr[k])return tr[k];
+  if(!asked[k]){asked[k]=1;const from=a.original_language_code;
+    Promise.all([mt(a.original_headline,from,to),mt(clean(a.excerpt),from,to).catch(()=>'')]).then(([h,x])=>{
+      tr[k]={h,x};const ks=Object.keys(tr);ks.slice(0,-40).forEach(q=>delete tr[q]);
+      try{localStorage.setItem(TK,JSON.stringify(tr))}catch(e){}show();
+    },()=>{asked[k]=2;show()});
+  }
+  return null;
+}
 function show(){
   const a=current();
   if(!a||!/^https?:\/\//i.test(a.article_url))return;
-  const t=a.translation_status==='translated'&&a.english_headline,o=!t||original;
+  const L=ui(),src0=a.original_language_code,need=src0!==L,T=need?translation(a,L):null,o=!T||original;
   const im=$('sm-img'),src=/^https:\/\//i.test(a.image_url||'')?a.image_url:'';
   if(im.dataset.src!==src){im.dataset.src=src;im.hidden=!src;im.onerror=()=>{im.hidden=true};if(src)im.src=src;else im.removeAttribute('src')}
   const pl=document.createElement('a');pl.target='_blank';pl.rel='noopener';
   pl.href=Number.isFinite(a.latitude)&&Number.isFinite(a.longitude)?'https://www.google.com/maps/place/'+a.latitude+','+a.longitude+'/@'+a.latitude+','+a.longitude+',4z':'https://www.google.com/maps/search/'+encodeURIComponent(a.locality+', '+a.country_or_territory);
   $('sm-place').textContent='';$('sm-place').append(pl);
   pl.textContent=a.locality===a.country_or_territory?a.locality:a.locality+', '+(a.country_or_territory==='United States'&&a.administrative_region?a.administrative_region:a.country_or_territory);
-  const l=$('sm-link');l.href=a.article_url;l.textContent=o?a.original_headline:t;l.lang=o?a.original_language_code:'en';
-  const x=$('sm-x'),e=((o?a.excerpt:a.english_excerpt)||'').replace(/^By\s+.{0,80}?[\w.+-]+@[\w-]+(\.[a-z]{2,3})+\s*/,'');x.textContent=e||'';x.hidden=!e;x.lang=l.lang;
+  const l=$('sm-link');l.href=a.article_url;l.textContent=o?a.original_headline:T.h;l.lang=o?src0:L;
+  const x=$('sm-x'),e=o?clean(a.excerpt):T.x;x.textContent=e||'';x.hidden=!e;x.lang=l.lang;
   $('sm-meta').textContent=a.publication_name+' · '+when(a.published_at);
-  const b=$('sm-toggle');b.hidden=!t;b.textContent=original?'Show English':'Show original ('+a.original_language_name+')';
-  $('sm-none').hidden=a.translation_status!=='unavailable';
+  let name=a.original_language_name;try{name=new Intl.DisplayNames([L],{type:'language'}).of(src0)||name}catch(err){}
+  const b=$('sm-toggle');b.hidden=!T;b.textContent=L==='es'?(original?'Ver traducción':'Ver original ('+name+')'):(original?'Show English':'Show original ('+name+')');
+  const none=$('sm-none');none.hidden=!(need&&!T&&asked[a.article_id+'|'+L]===2);none.textContent=L==='es'?'Traducción no disponible':'English translation unavailable';
   $('sm').hidden=false;
 }
+new MutationObserver(show).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 async function load(){
   try{
     const r=await fetch(URL_+'?v='+Math.floor(Date.now()/3e5));

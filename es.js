@@ -4,12 +4,15 @@ const QEN=["Why not go out on a limb? Isn't that where the fruit is?", "Never tr
 const KEY='mpg-lang',AUTO='mpg-lang-auto';let chosen=null,auto=null;
 try{chosen=localStorage.getItem(KEY);auto=localStorage.getItem(AUTO)}catch(e){}
 let lang=chosen||auto||'en',b;
-function label(){if(!b)return;b.textContent=lang==='es'?'EN':'ES';b.title=lang==='es'?'View in English':'Ver en español';b.setAttribute('aria-label',b.title)}
+function label(){if(!b)return;b.querySelectorAll('span').forEach(x=>{const on=x.dataset.l===lang;x.style.background=on?'#111':'transparent';x.style.color=on?'#fff':'#6b6b63'});b.title=lang==='es'?'View in English':'Ver en español';b.setAttribute('aria-label',b.title)}
 function button(){
-  b=document.createElement('button');b.type='button';b.id='mpg-lang';b.setAttribute('translate','no');label();
-  b.style.cssText='position:fixed;left:14px;bottom:14px;z-index:50;width:38px;height:38px;border-radius:50%;border:1px solid #e5e2d6;background:#f9f7ee;color:#111;cursor:pointer;font:800 12px/1 Lato,system-ui,sans-serif;letter-spacing:.06em';
+  b=document.createElement('button');b.type='button';b.id='mpg-lang';b.setAttribute('translate','no');
+  b.style.cssText='display:inline-flex;align-self:center;gap:2px;padding:3px;border-radius:999px;border:1px solid #d9d5c6;background:#f9f7ee;cursor:pointer;font:800 12px/1 Lato,system-ui,sans-serif;letter-spacing:.06em';
+  for(const l of ['en','es']){const x=document.createElement('span');x.dataset.l=l;x.textContent=l.toUpperCase();x.style.cssText='padding:6px 8px;border-radius:999px';b.appendChild(x)}
+  label();
   b.onclick=()=>{try{localStorage.setItem(KEY,lang==='es'?'en':'es')}catch(e){}location.reload()};
-  document.body.appendChild(b);
+  const st=document.createElement('style');st.textContent='@media(max-width:430px){header.top{gap:10px!important;padding-left:14px!important;padding-right:14px!important}header.top nav{gap:13px!important}header.top .mark{font-size:22px!important;white-space:nowrap}header.top nav a{font-size:14px!important;white-space:nowrap}}';document.head.appendChild(st);
+  (document.querySelector('header.top nav')||document.body).appendChild(b);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',button);else button();
 // First visit, no choice made yet: Spanish for Spain, Equatorial Guinea, Spanish-speaking Latin America and greater Miami.
@@ -119,7 +122,7 @@ function tr(s){
   for(const [re,to] of R)if(re.test(s))return s.replace(re,to);
   return null;
 }
-const SKIP='script,style,textarea,#mpg-lang,#sm-link,#sm-x,#sm-place,#wr-title,#wr-deck,#wr-ex,#an-n,#an-x,#fs-t,#fs-a,.sw-st,.sw-de,.wr-foot em';
+const SKIP='script,style,textarea,#mpg-lang,#sm-link,#sm-x,#sm-place,#sm-toggle,#sm-none,#wr-title,#wr-deck,#wr-ex,#an-n,#an-x,#fs-t,#fs-a,.sw-st,.sw-de,.wr-foot em';
 function text(n,frame){
   const p=n.parentElement;if(!p||p.closest(SKIP))return;
   const raw=n.data,s=raw.replace(/\s+/g,' ').trim();if(!s)return;
