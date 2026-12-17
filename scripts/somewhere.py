@@ -126,13 +126,21 @@ def preview_of(url):
         found = {}
         paragraphs = []
         inp = False
+        body = []
+        art = 0
         def handle_endtag(self, tag):
+            if tag == "article" and self.art:
+                self.art -= 1
             if tag == "p":
+                if self.inp and self.art:
+                    self.body.append(self.paragraphs[-1])
                 self.inp = False
         def handle_data(self, data):
             if self.inp:
                 self.paragraphs[-1] += data
         def handle_starttag(self, tag, attrs):
+            if tag == "article":
+                self.art += 1
             if tag == "p":
                 self.inp = True
                 self.paragraphs.append("")
@@ -147,10 +155,13 @@ def preview_of(url):
         m = Meta()
         m.found = {}
         m.paragraphs = []
+        m.body = []
         m.feed(page)
     except Exception:
         return None, None
     text = opening(fuller(m.found.get("og:description") or m.found.get("description") or "", m.paragraphs))
+    if not text:  # no description from the paper: use the first sentence of the article
+        text = next((o for o in (opening(p) for p in m.body if re.search(r"[.!?。][\"”’“)]?\s*$", clean(p))) if o), None)
     for k in ("og:image:secure_url", "og:image", "twitter:image"):
         src = urljoin(url, m.found.get(k, ""))
         if m.found.get(k) and src.startswith("https://") and not re.search(r"logo|favicon|placeholder|default", urlparse(src).path, re.I):
@@ -298,6 +309,7 @@ def probe(sources, state, now, get=quick):
     seen = state.setdefault("probes", {})
     due = [s for s in sources if s.get("probe") and (s["source_id"] not in seen or
            (not seen[s["source_id"]]["ok"] and parse_date(seen[s["source_id"]]["checked"]) < now - timedelta(days=7)))]
+    due = due[:400]  # a big batch is spread over several runs
 
     def check(s):
         host = urlparse(s["homepage_url"]).netloc.removeprefix("www.")
@@ -451,12 +463,12 @@ def run(cfg, sources, state, public, now, get=fetch, preview=lambda url: (None, 
     for a in have.values():  # looked up once per headline, including ones queued before photos existed
         if parse_date(a["display_until"] or iso(horizon)) <= now:
             continue
-        if a.get("preview_v") != 3:
+        if a.get("preview_v") != 4:
             photo, text = preview(a["article_url"])
             a["image_url"] = photo or a.get("image_url")
             a["excerpt"] = text or a.get("excerpt")
             a["english_excerpt"] = None
-            a["preview_v"] = 3
+            a["preview_v"] = 4
         a["excerpt"] = opening(a["excerpt"] or "")
         if a["excerpt"] and not a.get("english_excerpt") and a["original_language_code"] != "en":
             a["english_excerpt"] = translate(a["excerpt"], a["original_language_code"], state, cfg, now)[0]
@@ -488,7 +500,10 @@ if __name__ == "__main__":
     d, state_path, out_path = sys.argv[1:4]
     cfg = load(os.path.join(d, "config.json"), None)
     sources = load(os.path.join(d, "sources.json"), None)["sources"]
-    state, public = run(cfg, sources, load(state_path, {}), load(out_path, {}), datetime.now(UTC), preview=preview_of)
+    import discover
+    state = load(state_path, {})
+    sources = discover.refresh(sources, state, datetime.now(UTC))
+    state, public = run(cfg, sources, state, load(out_path, {}), datetime.now(UTC), preview=preview_of)
     if not public["slots"]:
         sys.exit("no headlines could be prepared; leaving the published data as it is")
     save(state_path, state)

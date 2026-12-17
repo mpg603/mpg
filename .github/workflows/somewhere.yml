@@ -9,6 +9,7 @@ on:
     paths:
       - ".github/workflows/somewhere.yml"
       - "scripts/somewhere.py"
+      - "scripts/discover.py"
       - "somewhere/**"
 
 permissions:
@@ -46,6 +47,7 @@ jobs:
             echo "Could not tell whether saved state exists; stopping so it isn't overwritten."
             exit 1
           fi
+      - run: pip install -q geonamescache
       - name: Prepare headlines
         env:
           AZURE_TRANSLATOR_KEY: ${{ secrets.AZURE_TRANSLATOR_KEY }}
