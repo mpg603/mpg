@@ -683,6 +683,9 @@ show();
 .sm-foot button{margin-left:auto;font:400 14px/1.35 var(--text);color:var(--ink);background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline;text-decoration-color:#c9c3ad;text-underline-offset:4px}
 .sm-foot button:hover{text-decoration-color:var(--ink)}
 .sm-foot [hidden]{display:none}
+#sm .sm-foot #sm-toggle:not([hidden]){display:inline-flex;align-self:center;gap:2px;padding:3px;border-radius:999px;border:1px solid var(--line);background:#f9f7ee;text-decoration:none;font:700 12px/1 var(--ui)}
+#sm-toggle span{padding:6px 9px;border-radius:999px;color:#6b6b63}
+#sm-toggle span.on{background:#111;color:#fff}
 .sm-none{margin-left:auto;font-size:11px}
 </style>
 <h2 class="nc-h" id="sm-h">Somewhere, Today</h2>
@@ -697,7 +700,7 @@ const URL_='https://raw.githubusercontent.com/mpg603/mpg/somewhere-data/headline
 const $=i=>document.getElementById(i);
 let slots=[],original=false;
 try{original=localStorage.getItem(KEY)==='1'}catch(e){}
-function current(){const now=Date.now();let c=null;for(const s of slots){if(Date.parse(s.display_from)<=now&&(s.image_url||!c||!c.image_url))c=s}return c}
+function current(){const now=Date.now();let c=null;for(const s of slots){if(/^\W*(commentary|opinion|op-?ed|editorial|letters? to the editor)\s*[:|]/i.test(s.original_headline||''))continue;if(Date.parse(s.display_from)<=now&&(s.image_url||!c||!c.image_url))c=s}return c}
 function when(iso){
   const d=new Date(iso),m=Math.round((Date.now()-d)/6e4);
   if(m<60)return m<=1?'Just published':m+' min ago';
@@ -747,7 +750,8 @@ function show(){
   const x=$('sm-x'),e=o?clean(a.excerpt):T.x;x.textContent=e||'';x.hidden=!e;x.lang=l.lang;
   $('sm-meta').textContent=a.publication_name+' · '+when(a.published_at);
   let name=a.original_language_name;try{name=new Intl.DisplayNames([L],{type:'language'}).of(src0)||name}catch(err){}
-  const b=$('sm-toggle');b.hidden=!T;b.textContent=L==='es'?(original?'Ver traducción':'Ver original ('+name+')'):(original?'Show English':'Show original ('+name+')');
+  const b=$('sm-toggle');b.hidden=!T;const cap=t=>t.charAt(0).toLocaleUpperCase(L)+t.slice(1),opt=(t,on)=>{const q=document.createElement('span');q.textContent=t;if(on)q.className='on';return q};
+  b.replaceChildren(opt(L==='es'?'Español':'English',!original),opt(cap(name),original));b.setAttribute('aria-label',L==='es'?(original?'Ver traducción':'Ver original'):(original?'Show translation':'Show original'));
   const none=$('sm-none');none.hidden=!(need&&!T&&asked[a.article_id+'|'+L]===2);none.textContent=L==='es'?'Traducción no disponible':'English translation unavailable';
   $('sm').hidden=false;
 }

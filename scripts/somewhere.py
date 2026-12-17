@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, time as dtime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urljoin, urlparse, unquote
 from zoneinfo import ZoneInfo
 
 UTC = timezone.utc
@@ -22,7 +22,7 @@ LANGUAGES = {"en": "English", "es": "Spanish", "fr": "French", "pt": "Portuguese
              "az": "Azerbaijani", "cs": "Czech", "da": "Danish", "el": "Greek", "eu": "Basque", "fi": "Finnish", "fo": "Faroese",
              "gl": "Galician", "hr": "Croatian", "hu": "Hungarian", "id": "Indonesian", "is": "Icelandic", "ko": "Korean",
              "lt": "Lithuanian", "mn": "Mongolian", "nl": "Dutch", "no": "Norwegian", "pl": "Polish", "ro": "Romanian",
-             "sq": "Albanian", "sr": "Serbian", "sv": "Swedish", "tr": "Turkish", "uz": "Uzbek"}
+             "sq": "Albanian", "et": "Estonian", "lv": "Latvian", "sk": "Slovak", "sl": "Slovenian", "bg": "Bulgarian", "sr": "Serbian", "sv": "Swedish", "tr": "Turkish", "uz": "Uzbek"}
 
 
 def slot_times(cfg, start, end):
@@ -68,7 +68,13 @@ def parse_date(text):
     return t.astimezone(UTC) if t.tzinfo else None
 
 
+def with_categories(url):
+    """WordPress leaves categories out unless asked, and they are the best way to spot opinion pieces."""
+    return url.replace("_fields=date_gmt,link,title", "_fields=date_gmt,link,title,class_list") if "class_list" not in url else url
+
+
 def fetch(url):
+    url = with_categories(url)
     last = None
     for attempt in range(3):
         try:
@@ -152,6 +158,46 @@ def preview_of(url):
     return None, text
 
 
+# How papers label opinion writing, in every language the sources publish in.
+OPINION_WORDS = "|".join([
+    r"opinion|opinions|op[- ]?eds?|commentary|editorials?|columns?|columnists?|guest (?:column|essay|view|post)|letters? to the editor|letters|my view|viewpoints?",
+    r"opinión|opiniones|columna|columnas|columnistas|tribuna|carta al director|cartas(?: al director)?|editorial(?:es)?",   # es
+    r"opinião|opiniões|coluna|colunas|colunistas|artigo de opinião",                                                        # pt
+    r"opinió|opinions?|cartes|iritzia|iritziak|editoriala|zutabea",                                                         # ca eu
+    r"tribune(?: libre)?|[ée]ditorial|[ée]ditos?|chroniques?|courrier des lecteurs|point de vue|lettre ouverte|d[ée]bats?|id[ée]es", # fr
+    r"meinung(?:en)?|kommentare?|leitartikel|kolumne|glosse|leserbriefe?|gastbeitrag|standpunkt",                            # de
+    r"opinione|opinioni|commento|commenti|editoriale|rubrica|lettere?(?: al direttore)?",                                    # it
+    r"opinie|opiniestuk|commentaar|ingezonden|mening",                                                                      # nl
+    r"debatt?|meninger|meining|leder|ledare|klumme|kronikk?|krönika|læserbrev|leserbrev|insändare|åsikt(?:er)?|lesarabræv|viðmerking|kjak", # da no sv fo
+    r"skoðun|skoðanir|leiðari|pistill|pistlar",                                                                             # is
+    r"mielipide|mielipiteet|pääkirjoitus|kolumnit?|kommentti",                                                              # fi
+    r"opinia|felieton|komentarz|publicystyka|listy",                                                                        # pl
+    r"názor|názory|komentáře?|glosa|sloupek",                                                                               # cs
+    r"vélemény|publicisztika|jegyzet|kommentár",                                                                            # hu
+    r"opinii|comentariu|comentarii",                                                                                        # ro
+    r"mišljenje|kolumna|kolumne|komentari?|stav|komente",                                                                   # hr sr sq
+    r"мишљење|колумна|колумне|колумни|коментар|став|мислење",                                                               # sr mk
+    r"мнение|мнения|колонка|колонки|комментарий|комментарии|точка зрения|редакционная",                                     # ru
+    r"үзэл бодол|байр суурь|fikr|mulohaza|фикр",                                                                            # mn uz
+    r"άποψη|απόψεις|γνώμη|σχόλιο|σχόλια|αρθρογραφία|στήλη",                                                                 # el
+    r"görüş|görüşler|yorum|yorumlar|köşe yazıs?ı|köşe yazıları|yazarlar|rəy|köşə(?: yazısı)?",                              # tr az
+    r"აზრი|მოსაზრება|ბლოგი|სვეტი",                                                                                          # ka
+    r"nuomonė|nuomonės|komentaras|komentarai",                                                                              # lt
+    r"opini|tajuk(?: rencana)?|kolom|surat pembaca",                                                                        # id
+    r"رأي|الرأي|آراء|مقال رأي|مقالات(?: الرأي)?|افتتاحية|דעה|דעות|טור",                                                     # ar he
+    r"社説|コラム|論説|意見|主張|オピニオン|사설|칼럼|오피니언|기고|논평",                                                  # ja ko
+    r"arvamus|juhtkiri|viedoklis|viedokļi|komentár|mnenje|позиция",                                                          # et lv sk sl bg
+    r"社論|社论|社評|社评|評論|评论|專欄|专栏|觀點|观点",                                                                   # zh
+])
+OPINION_TITLE = re.compile(rf"^\W*(?:{OPINION_WORDS})\s*(?:[:：|｜–—\]】〕-]|$)|[|｜–—-]\s*(?:{OPINION_WORDS})\W*$", re.I)
+OPINION_URL = re.compile(r"/(?:opinions?|opinion-[^/]*|opini[oó]n(?:es)?|opiniao|opinioni?|opinie|opinii|opinia|opini|op-?eds?|commentary|editorials?|editoriale|edito|columns?|columnists?|columnas?|columnistas|colunas?|colunistas|letters(?:-to-the-editor)?|tribune?a?|chroniques?|courrier-des-lecteurs|meinung(?:en)?|kommentare?|kolumn[ae]|leserbriefe?|commenti|lettere|debatt?|meninger|leder|ledare|kronikk?|kronika|insandare|asikter|skodun|skodanir|mielipide|mielipiteet|paakirjoitus|kolumni|felieton|nazory?|komentare?|velemeny|misljenje|komentari?|mnenie|mneniya|kolonk[ai]|apopseis|gorus|yorum|kose-yazilari|yazarlar|nuomones|iritzia|мнение|мнения|колумни|колумне|رأي|الرأي|آراء|社説|コラム|사설|칼럼|오피니언)/", re.I)
+
+
+def is_opinion(title, link, cats=()):
+    return bool(OPINION_TITLE.search(title or "") or OPINION_URL.search(unquote(urlparse(link or "").path))
+                or any(re.fullmatch(OPINION_WORDS, (c or "").strip(), re.I) for c in cats))
+
+
 def wp_as_rss(raw):
     """Turn a WordPress posts response into RSS items so both kinds go through the same filters."""
     root = ET.Element("rss")
@@ -160,6 +206,9 @@ def wp_as_rss(raw):
         ET.SubElement(item, "title").text = (post.get("title") or {}).get("rendered", "")
         ET.SubElement(item, "link").text = post.get("link", "")
         ET.SubElement(item, "pubDate").text = (post.get("date_gmt") or "") + "+00:00"
+        for c in post.get("class_list") or []:
+            if isinstance(c, str) and c.startswith("category-"):
+                ET.SubElement(item, "category").text = re.sub(r"-\d+$", "", c[9:]).replace("-", " ")
     return root
 
 
@@ -192,6 +241,8 @@ def articles(source, raw, now):
         if f.get("include_category") and not set(f["include_category"]) & set(cats):
             continue
         if re.search(r"sponsored|patrocinad|publirreportaje|advertorial|classifieds", " ".join(cats), re.I):
+            continue
+        if is_opinion(title, link, cats):
             continue
         out.append({"title": title, "url": link, "published": when})
     return sorted(out, key=lambda a: a["published"], reverse=True)
@@ -236,6 +287,7 @@ def shuffled(items):
 
 
 def quick(url):
+    url = with_categories(url)
     req = urllib.request.Request(url, headers={"User-Agent": "SomewhereToday/1.0 (+https://miguelpg.org)"})
     with urllib.request.urlopen(req, timeout=12) as r:
         return r.read(8_000_000)
@@ -367,7 +419,7 @@ def run(cfg, sources, state, public, now, get=fetch, preview=lambda url: (None, 
     slots = slot_times(cfg, now - timedelta(hours=3), horizon)
     past = [t for t in slots if t <= now]
     wanted = past[-1:] + [t for t in slots if t > now]
-    have = {a["slot_id"]: a for a in public.get("slots", [])}
+    have = {a["slot_id"]: a for a in public.get("slots", []) if not is_opinion(a.get("original_headline"), a.get("article_url"))}
     feeds = {}
     for t in wanted:
         sid = iso(t)
