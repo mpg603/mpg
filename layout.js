@@ -57,11 +57,18 @@ function layout(){
   pair.style.height=Math.max(...y)+'px';
 }
 let queued=0,moved=Date.now();const later=()=>{moved=Date.now();if(!queued)queued=requestAnimationFrame(()=>{queued=0;layout()})};
-// Stay invisible until the cards have stopped resizing (or 1.2s at most), then fade in. After that, columns are fixed and late changes glide.
+// Stay invisible until the cards have stopped resizing and their data and pictures are in (or 3.2s at most), then fade in. After that, columns are fixed and late changes glide.
 let fonts=false;(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{fonts=true;later()});
+function settled(){
+  if(['yt','an','sm'].some(i=>$(i)&&$(i).hidden))return false;
+  if($('fs-t')&&!$('fs-t').textContent)return false;
+  if([wr,sw,$('wx')].some(e=>e&&(e.dataset.state==='loading'||/Loading|Cargando/.test(e.innerText))))return false;
+  if([...pair.querySelectorAll('img')].some(i=>i.offsetHeight&&i.getAttribute('src')&&i.loading!=='lazy'&&!i.complete))return false;
+  return [...pair.querySelectorAll('iframe')].every(f=>{if(!f.offsetHeight||f.closest('#yt')||f.loading==='lazy')return true;try{const d=f.contentDocument;return !!d&&d.URL!=='about:blank'&&d.readyState==='complete'}catch(e){return true}});
+}
 function reveal(){
   const t=Date.now()-start;
-  if(t<1200&&!(fonts&&t>450&&Date.now()-moved>250))return setTimeout(reveal,60);
+  if(t<3200&&!(fonts&&t>450&&Date.now()-moved>250&&settled()))return setTimeout(reveal,60);
   layout();shown=true;pair.classList.add('ready');
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setTimeout(()=>pair.classList.add('glide'),350);
 }

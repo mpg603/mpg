@@ -187,6 +187,8 @@ def articles(source, raw, now):
             continue
         if f.get("exclude_url") and re.search(f["exclude_url"], link):
             continue
+        if f.get("exclude_title") and re.search(f["exclude_title"], title, re.I):
+            continue
         if f.get("include_category") and not set(f["include_category"]) & set(cats):
             continue
         if re.search(r"sponsored|patrocinad|publirreportaje|advertorial|classifieds", " ".join(cats), re.I):
