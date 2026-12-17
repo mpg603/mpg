@@ -24,7 +24,7 @@ document.head.appendChild(css);pair.classList.add('placed');
 // Heights seen on the last visit are used until a card has loaded, so there is little shifting.
 const KEY='mpg-card-heights-v1',DEF={wr:490,sw:360,cell:506,yt:360,fs:118,wx:340,clockcell:515,hu:215,ipa:470,an:450,sm:400};
 let saved={};try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-const start=Date.now();let mode=0,plan=null,width=0;
+const start=Date.now();let mode=0,plan=null,width=0,shown=false;
 const settling=()=>Date.now()-start<SETTLE;
 const tall=e=>{const h=e.offsetHeight,old=saved[mode+e.id];return settling()?Math.max(h,old||(e.id==='fs'||e.id==='cell'||e.id==='clockcell'?h:DEF[e.id])):h||old||DEF[e.id]};
 // Try every way of sharing the free cards between n columns; keep the most even.
@@ -53,14 +53,23 @@ function layout(){
   const top=m===2?wr.offsetHeight+GAP:0;
   const base=m===3?[tall(wr)+GAP,tall(sw)+GAP,0]:[tall(sw)+GAP,0];
   if(changed||!plan)plan=best(n,base).cols;
-  else if(settling()){const next=best(n,base);if(score(plan,n,base)-next.score>80)plan=next.cols}
+  else if(!shown&&settling()){const next=best(n,base);if(score(plan,n,base)-next.score>80)plan=next.cols}
   const y=new Array(n).fill(top);
   const drop=(e,k)=>{put(e,k*(colW+GAP),y[k]);if(e.offsetHeight)y[k]+=e.offsetHeight+GAP};
   if(m===3){put(wr,0,0);y[0]=wr.offsetHeight+GAP;drop(sw,1)}else{put(wr,0,0);drop(sw,0)}
   free.forEach((e,i)=>drop(e,plan[i]));
   pair.style.height=Math.max(...y)+'px';
 }
-let queued=0;const later=()=>{if(!queued)queued=requestAnimationFrame(()=>{queued=0;layout()})};
+let queued=0,moved=Date.now();const later=()=>{moved=Date.now();if(!queued)queued=requestAnimationFrame(()=>{queued=0;layout()})};
+// Stay invisible until the cards have stopped resizing (or 1.2s at most), then fade in. After that, columns are fixed and late changes glide.
+let fonts=false;(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{fonts=true;later()});
+function reveal(){
+  const t=Date.now()-start;
+  if(t<1200&&!(fonts&&t>450&&Date.now()-moved>250))return setTimeout(reveal,60);
+  layout();shown=true;pair.classList.add('ready');
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setTimeout(()=>pair.classList.add('glide'),350);
+}
+reveal();
 layout();
 const watch=new ResizeObserver(later);all.forEach(e=>watch.observe(e));
 addEventListener('resize',later);

@@ -27,8 +27,7 @@ a{color:inherit}
 /* ? hints (the popover itself is drawn once, at page level, so no card can clip it) */
 .hint{all:unset;box-sizing:border-box;cursor:help;width:20px;height:20px;border:1.5px solid currentColor;border-radius:50%;display:inline-grid;place-items:center;font:700 11px/1 var(--ui);color:#a7a59b;vertical-align:middle;flex:none;padding:0 0 1px 1.5px}
 .hint:hover,.hint:focus-visible,.hint[aria-expanded=true]{color:var(--ink)}
-#tipbox{position:fixed;z-index:100;max-width:230px;background:#171717;color:#fff;border-radius:7px;padding:6px 9px;font:700 13px/1.3 Lato,var(--ui);text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.2);opacity:0;visibility:hidden;transition:opacity .12s;pointer-events:none}
-#tipbox.on{opacity:1;visibility:visible}
+.hint{cursor:pointer}.hint-note{box-sizing:border-box;margin:12px auto 0;padding:10px 0;max-width:460px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font:400 14px/1.45 var(--text);letter-spacing:normal;text-transform:none;text-align:left;color:#403f3b;position:relative;z-index:2}.hint-note[hidden]{display:none}#cell>.hint-note{margin:12px 16px 0}.cap+.hint-note{margin:0 auto 12px}
 
 .home{max-width:1100px;margin:0 auto;padding:0 20px 56px}
 .qt{margin:22px 0 0;text-align:center;width:calc(100vw - 40px);max-width:1320px;position:relative;left:50%;transform:translateX(-50%)}
@@ -148,7 +147,9 @@ a{color:inherit}
 /* layout.js: writing and subway are fixed; the other cards are placed in a random order */
 .col>.wx{width:100%;max-width:none;margin:0}
 .pair>.stack.one{justify-self:stretch;max-width:none}
-</style></head><body>
+</style><style>.pair{opacity:0;transition:opacity .3s}.pair.ready{opacity:1}.pair.glide>*{transition:top .35s ease,background-color .4s,border-color .4s}</style>
+<noscript><style>.pair{opacity:1}</style></noscript>
+<script>setTimeout(()=>document.querySelector('.pair')?.classList.add('ready'),2500)</script></head><body>
 <header class="top"><a class="mark" href="index.html">Miguel PG</a><nav aria-label="Main"><a href="index.html" aria-current="page">Home</a><a href="funstuff.html">Fun Stuff</a></nav></header>
 <main class="home">
 <section class="qt" aria-label="Quote of the hour"><p class="cap"><span class="cl">Quote of the hour<button class="hint" type="button" aria-label="About the quote of the hour" data-tip="A new quote every hour, on the hour. Reload within the same hour and you will see the same one.">?</button></span></p><div class="qrow"><i></i><blockquote id="qtext"></blockquote><i></i></div><p class="qname" id="qname"></p></section>
@@ -396,14 +397,12 @@ a.wx-cell:hover,a.wx-cell:focus-visible{background:#ffffff3d}
 <style>
 .nc{box-sizing:border-box;width:100%;position:relative;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 16px 14px;text-align:center}
 .nc[hidden]{display:none}
-#ipa{--card:#dccff2;--line:#bda8e3;--muted:#57457c}
-#ipa .ipa-btns button{text-decoration-color:#a58bd4}
-#ipa .ipa-btns a{color:#6c5a93}
+#hu{--card:#dccff2;--line:#bda8e3;--muted:#57457c}
+#hu .hu-bar{background:#aaa3b8}
 #sm{--card:#b9e2dc;--line:#8fc8bf;--muted:#2f5c56}
 #sm .sm-foot button{text-decoration-color:#5fa398}
 #an{--card:#cfe2a8;--line:#aec77a;--muted:#4b5c25}
-#an .an-q span{border-color:#8ba357}
-#an .an-src{color:#5d6e35}
+#an{transition:background-color .4s,border-color .4s}#an .an-src{color:var(--muted)}
 .nc-h{margin:0;font:800 14px/1.1 var(--ui);letter-spacing:.14em;text-transform:uppercase}
 .nc-foot{margin:14px 0 0;font:400 11px/1.35 var(--ui);color:var(--muted);text-wrap:balance}
 .hu-row{display:grid;grid-template-columns:1fr 1fr;margin-top:18px;container-type:inline-size}
@@ -563,6 +562,8 @@ show();
 .sm-title{margin:5px 0 0;font:600 22px/1.25 var(--text);text-wrap:pretty;overflow-wrap:anywhere}
 .sm-title a{text-decoration:none}
 .sm-title a:hover{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.16em}
+.sm-x{margin:9px 0 0;font:400 15px/1.45 var(--text);color:#2f3a38;text-wrap:pretty;overflow-wrap:anywhere}
+.sm-x[hidden]{display:none}
 .sm-foot{margin-top:14px;padding-top:11px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;font:400 14px/1.35 var(--text);color:var(--muted)}
 .sm-foot button{margin-left:auto;font:400 14px/1.35 var(--text);color:var(--ink);background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline;text-decoration-color:#c9c3ad;text-underline-offset:4px}
 .sm-foot button:hover{text-decoration-color:var(--ink)}
@@ -573,6 +574,7 @@ show();
 <img class="sm-img" id="sm-img" alt="" referrerpolicy="no-referrer" hidden>
 <p class="sm-place" id="sm-place"></p>
 <h3 class="sm-title"><a id="sm-link" target="_blank" rel="noopener" dir="auto"></a></h3>
+<p class="sm-x" id="sm-x" dir="auto" hidden></p>
 <div class="sm-foot"><span id="sm-meta"></span><button type="button" id="sm-toggle" hidden></button><span class="sm-none" id="sm-none" hidden>English translation unavailable</span></div>
 <script>
 (()=>{
@@ -595,6 +597,7 @@ function show(){
   if(im.dataset.src!==src){im.dataset.src=src;im.hidden=!src;im.onerror=()=>{im.hidden=true};if(src)im.src=src;else im.removeAttribute('src')}
   $('sm-place').textContent=a.locality===a.country_or_territory?a.locality:a.locality+', '+(a.country_or_territory==='United States'&&a.administrative_region?a.administrative_region:a.country_or_territory);
   const l=$('sm-link');l.href=a.article_url;l.textContent=o?a.original_headline:t;l.lang=o?a.original_language_code:'en';
+  const x=$('sm-x'),e=o?a.excerpt:(a.english_excerpt||'');x.textContent=e||'';x.hidden=!e;x.lang=l.lang;
   $('sm-meta').textContent=a.publication_name+' · '+when(a.published_at);
   const b=$('sm-toggle');b.hidden=!t;b.textContent=original?'Show English':'Show original ('+a.original_language_name+')';
   $('sm-none').hidden=a.translation_status!=='unavailable';
@@ -604,10 +607,11 @@ async function load(){
   try{
     const r=await fetch(URL_+'?v='+Math.floor(Date.now()/3e5));
     if(!r.ok)throw 0;
-    const d=await r.json();if(Array.isArray(d.slots)){slots=d.slots;show()}
+    const d=await r.json();if(Array.isArray(d.slots)){slots=d.slots;show();try{localStorage.setItem(KEY+'-slots',JSON.stringify(slots))}catch(e){}}
   }catch(e){}
 }
 $('sm-toggle').onclick=()=>{original=!original;try{localStorage.setItem(KEY,original?'1':'0')}catch(e){}show()};
+try{const c=JSON.parse(localStorage.getItem(KEY+'-slots'));if(Array.isArray(c)&&c.some(s=>Date.parse(s.display_until)>Date.now())){slots=c;show()}}catch(e){}
 load();setInterval(load,6e5);setInterval(show,3e4);
 })();
 </script>
@@ -617,11 +621,8 @@ load();setInterval(load,6e5);setInterval(show,3e4);
 <style>
 .an{position:relative}
 .an-link{display:block;text-decoration:none;color:inherit}
-.an-q{position:absolute;top:11px;right:12px;width:30px;height:30px;padding:0;background:none;border:0;cursor:pointer;display:grid;place-items:center}
-.an-q span{display:grid;place-items:center;width:20px;height:20px;box-sizing:border-box;border:1px solid #c9c3ad;border-radius:50%;font:700 11px/1 var(--ui);color:var(--muted)}
-.an-q:hover span,.an-q[aria-expanded=true] span{border-color:var(--ink);color:var(--ink)}
-.an-note{margin:12px 0 0;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font:400 14px/1.45 var(--text);color:#403f3b;text-align:left}
-.an-note[hidden]{display:none}
+#an .hint{position:absolute;top:13px;right:14px;color:var(--muted)}
+#an .hint:hover,#an .hint[aria-expanded=true]{color:var(--ink)}
 .an-src{display:block;margin:10px 0 0;text-align:left;font:400 11px/1.3 var(--text);color:#9b998f}
 .an-src a{color:inherit}
 .an-img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:10px;margin:14px 0 0}
@@ -633,8 +634,7 @@ load();setInterval(load,6e5);setInterval(show,3e4);
 .an-link:hover .an-go{text-decoration:underline}
 </style>
 <span class="nc-h" id="an-h" role="heading" aria-level="2" style="display:block">Newest Animal</span>
-<button class="an-q" id="an-q" type="button" aria-expanded="false" aria-controls="an-note" aria-label="How is this chosen?"><span>?</span></button>
-<p class="an-note" id="an-note" hidden>This is one of the newest English Wikipedia pages for a living species described in <span id="an-y">the past year</span> (pages with a photo come first). It may not be the newest species described: new species are named all the time, and a Wikipedia page can come months later, or never.</p>
+<button class="hint" id="an-q" type="button" aria-expanded="false" aria-label="How is this chosen?" data-tip="This is one of the newest English Wikipedia pages for a living species described this year (pages with a photo come first). It may not be the newest species described: new species are named all the time, and a Wikipedia page can come months later, or never.">?</button>
 <a class="an-link" id="an-link" target="_blank" rel="noopener">
 <img class="an-img" id="an-img" alt="" hidden>
 <span class="an-n" id="an-n"></span>
@@ -646,9 +646,34 @@ load();setInterval(load,6e5);setInterval(show,3e4);
 <script>
 (()=>{
 const $=i=>document.getElementById(i),KEY='mpg-newest-animal-v3';
+// Card color: a soft complement of the photo's main hue. No photo, or a gray one, keeps the default green.
+function tint(src){
+  const s=$('an').style;['--card','--line','--muted'].forEach(v=>s.removeProperty(v));
+  if(!src)return;
+  const im=new Image();im.crossOrigin='anonymous';
+  im.onload=()=>{try{
+    const n=48,c=document.createElement('canvas');c.width=c.height=n;
+    const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,n,n);
+    const d=g.getImageData(0,0,n,n).data,W=new Array(24).fill(0),X=W.slice(),Y=W.slice();
+    for(let k=0;k<d.length;k+=4){
+      if(d[k+3]<128)continue;
+      const r=d[k]/255,G=d[k+1]/255,b=d[k+2]/255,hi=Math.max(r,G,b),lo=Math.min(r,G,b),C=hi-lo,l=(hi+lo)/2;
+      if(C<.06||l<.06||l>.93)continue;
+      let h=hi===r?((G-b)/C+6)%6:hi===G?(b-r)/C+2:(r-G)/C+4;h*=Math.PI/3;
+      const i=Math.floor(h/(Math.PI/12))%24;W[i]+=C;X[i]+=C*Math.cos(h);Y[i]+=C*Math.sin(h);
+    }
+    let best=-1,top=0,total=0;
+    W.forEach((w,i)=>{total+=w;const v=W[(i+23)%24]+w+W[(i+1)%24];if(v>top){top=v;best=i}});
+    if(best<0||total<8)return;
+    let x=0,y=0;for(const j of [23,0,1]){x+=X[(best+j)%24];y+=Y[(best+j)%24]}
+    const h=Math.round((Math.atan2(y,x)*180/Math.PI+540)%360);
+    s.setProperty('--card',`hsl(${h} 42% 83%)`);s.setProperty('--line',`hsl(${h} 34% 68%)`);s.setProperty('--muted',`hsl(${h} 42% 25%)`);
+  }catch(e){}};
+  im.src=src;
+}
 function show(a){
   if(!/^https:\/\/en\.wikipedia\.org\//.test(a.url))return;
-  $('an-link').href=a.url;$('an-src').href=a.url;if(a.year)$('an-y').textContent=a.year;$('an-n').textContent=a.name;$('an-k').textContent=a.kind;$('an-x').textContent=a.text;
+  $('an-link').href=a.url;$('an-src').href=a.url;tint(a.img);$('an-n').textContent=a.name;$('an-k').textContent=a.kind;$('an-x').textContent=a.text;
   const im=$('an-img');
   if(a.img){im.onerror=()=>{im.hidden=true};im.src=a.img;im.hidden=false}else{im.hidden=true;im.removeAttribute('src')}
   $('an').hidden=false;
@@ -666,7 +691,6 @@ async function newest(year){
   const p=ok.find(p=>p.thumbnail)||ok[0];
   return p&&{year,url:p.fullurl,name:p.title,kind:p.description,text:p.extract||'',img:p.thumbnail?.source||''};
 }
-$('an-q').onclick=()=>{const n=$('an-note');n.hidden=!n.hidden;$('an-q').setAttribute('aria-expanded',!n.hidden)};
 let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(saved?.a)show(saved.a);
 if(saved?.a&&Date.now()-saved.t<6*3600e3)return;
@@ -680,16 +704,16 @@ if(saved?.a&&Date.now()-saved.t<6*3600e3)return;
 
 </div>
 </main>
-<script>(()=>{const box=document.createElement('div');box.id='tipbox';box.setAttribute('role','tooltip');document.body.appendChild(box);let cur=null,pinned=false;
-const hintOf=e=>e.target.closest&&e.target.closest('.hint');
-function show(b){cur=b;box.textContent=b.dataset.tip;box.classList.add('on');const r=b.getBoundingClientRect(),w=box.offsetWidth,vw=document.documentElement.clientWidth;let x=Math.min(Math.max(12,r.right-w),vw-w-12),y=r.bottom+8;if(y+box.offsetHeight>innerHeight-8)y=r.top-box.offsetHeight-8;box.style.left=x+'px';box.style.top=y+'px';b.setAttribute('aria-expanded','true')}
-function hide(){box.classList.remove('on');if(cur)cur.setAttribute('aria-expanded','false');cur=null;pinned=false}
-document.addEventListener('mouseover',e=>{const b=hintOf(e);if(b&&!pinned)show(b)});
-document.addEventListener('mouseout',e=>{if(hintOf(e)&&!pinned)hide()});
-document.addEventListener('focusin',e=>{const b=hintOf(e);if(b&&!pinned)show(b)});
-document.addEventListener('focusout',e=>{if(hintOf(e)&&!pinned)hide()});
-document.addEventListener('click',e=>{const b=hintOf(e);if(b){e.preventDefault();e.stopPropagation();if(pinned&&cur===b)hide();else{hide();pinned=true;show(b)}}else hide()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});addEventListener('scroll',hide,{passive:true});addEventListener('resize',hide)})();
+<script>(()=>{
+const notes=new Map();
+function set(b,open){
+  let n=notes.get(b);
+  if(!n){n=document.createElement('p');n.className='hint-note';n.textContent=b.dataset.tip;(b.closest('.chead,.cap')||b).after(n);notes.set(b,n)}
+  n.hidden=!open;b.setAttribute('aria-expanded',open);
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.hint');if(!b)return;e.preventDefault();e.stopPropagation();set(b,b.getAttribute('aria-expanded')!=='true')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')notes.forEach((n,b)=>set(b,false))});
+})();
 </script>
 <script>
 const Q=[{"q": "Why not go out on a limb? Isn't that where the fruit is?", "by": "Frank Scully"}, {"q": "Never trust a computer you can't throw out a window.", "by": "Steve Wozniak"}, {"q": "The past is a foreign country: they do things differently there.", "by": "L. P. Hartley"}, {"q": "The donkey is the same donkey; only the saddle has changed.", "by": "Tajik proverb"}, {"q": "Rewards and punishments are the lowest form of education.", "by": "Zhuangzi", "o": "賞罰利害，五刑之辟，教之末也。", "l": "zh"}, {"q": "I like work: it fascinates me. I can sit and look at it for hours.", "by": "Jerome K. Jerome"}, {"q": "What gunpowder did for war, the printing press has done for the mind.", "by": "Wendell Phillips"}, {"q": "I know the human being and fish can coexist peacefully.", "by": "George W. Bush"}, {"q": "Unlike rain, misfortune gives no warning.", "by": "Trinidadian French Creole proverb", "o": "Malhè pa ka chajé kon lapli.", "l": "acf"}, {"q": "The man who moves a mountain begins by carrying away small stones.", "by": "Attributed to Confucius"}, {"q": "The whole is greater than the sum of its parts.", "by": "Attributed to Aristotle"}, {"q": "Do not throw the arrow which will return against you.", "by": "Kurdish proverb"}, {"q": "Tell me what you eat, and I will tell you what you are.", "by": "Jean Anthelme Brillat-Savarin", "o": "Dis-moi ce que tu manges, je te dirai ce que tu es.", "l": "fr"}, {"q": "There are two classes of people in the world: those who constantly divide the people of the world into two classes, and those who do not.", "by": "Robert Benchley"}, {"q": "As to diseases make a habit of two things: to help, or at least, to do no harm.", "by": "Hippocrates", "o": "ἀσκεῖν περὶ τὰ νοσήματα δύο, ὠφελεῖν ἢ μὴ βλάπτειν.", "l": "grc"}, {"q": "The future is already here — it's just not very evenly distributed.", "by": "William Gibson"}, {"q": "The real problem is not whether machines think, but whether men do.", "by": "B. F. Skinner"}, {"q": "The challenge is how to reconcile cultural identity with political belonging, and a common past with a shared future.", "by": "Mahmood Mamdani", "src": "Slow Poison, 2025."}, {"q": "We are feelings, and we have human beings.", "by": "Mariano Rajoy", "o": "Somos sentimientos y tenemos seres humanos.", "l": "es"}, {"q": "There are those who do not realize that one day we all must die. But those who do realize this settle their quarrels.", "by": "Dhammapada, verse 6", "o": "Pare ca na vijānanti, mayamettha yamāmase; ye ca tattha vijānanti, tato sammanti medhagā.", "l": "pi"}, {"q": "What do you mean, what am I thinking? I just do it.", "by": "Kim Yuna", "o": "무슨 생각을 해? 그냥 하는 거지.", "l": "ko"}, {"q": "You can't direct the wind, but you can adjust your sails.", "by": "Unknown"}, {"q": "End of quotation.", "by": "Mariano Rajoy", "o": "Fin de la cita.", "l": "es"}, {"q": "We have specialized in becoming instruments of our instruments.", "by": "Eduardo Galeano"}, {"q": "One doesn't discover new lands without losing sight of the shore.", "by": "André Gide", "o": "On ne découvre pas de terre nouvelle sans consentir à perdre de vue, d’abord et longtemps, tout rivage.", "l": "fr"}, {"q": "Language, even more than color, defines who you are to people.", "by": "Trevor Noah"}, {"q": "And them that take the sword shall perish by the sword.", "by": "Matthew 26:52", "o": "πάντες γὰρ οἱ λαβόντες μάχαιραν ἐν μαχαίρῃ ἀπολοῦνται", "l": "grc"}, {"q": "There are four kinds of homicide: felonious, excusable, justifiable, and praiseworthy, but it makes no great difference to the person slain whether he fell by one kind or another—the classification is for advantage of the lawyers.", "by": "Ambrose Bierce"}, {"q": "Astronomy compels the soul to look upwards and leads us from this world to another.", "by": "Plato", "o": "αὕτη γε ἀναγκάζει ψυχὴν εἰς τὸ ἄνω ὁρᾶν καὶ ἀπὸ τῶν ἐνθένδε ἐκεῖσε ἄγει.", "l": "grc"}, {"q": "Without doubt, one is not wise.", "by": "Tage Danielsson", "o": "Utan tvivel är man inte klok.", "l": "sv", "src": "Tankar från roten, 1974."}, {"q": "Everywhere is walking distance if you’ve got the time.", "by": "Steven Wright"}, {"q": "What do they know of cricket who only cricket know?", "by": "C. L. R. James", "src": "Beyond a Boundary, 1963."}, {"q": "Fine words butter no parsnips.", "by": "English proverb"}, {"q": "We will make electricity so cheap that only the rich will burn candles.", "by": "Thomas Edison"}, {"q": "A house is just a pile of stuff with a cover on it.", "by": "George Carlin"}, {"q": "There is no such thing as absolute dirt: it exists in the eye of the beholder.", "by": "Mary Douglas"}, {"q": "A true friend is not one who smears you with honey, but one who tells you the truth.", "by": "Ukrainian proverb", "o": "Не той друг, хто медом маже, а той, хто правду каже.", "l": "uk"}, {"q": "A mouse born in a mill is not afraid of thunder.", "by": "Uzbek proverb"}, {"q": "Corporation, n. An ingenious device for obtaining individual profit without individual responsibility.", "by": "Ambrose Bierce"}, {"q": "The future will be better tomorrow.", "by": "Dan Quayle"}, {"q": "A man does not have himself killed for a half-pence a day or for a petty distinction. You must speak to the soul in order to electrify him.", "by": "Napoleon Bonaparte"}, {"q": "Tonight’s forecast: dark.", "by": "George Carlin"}, {"q": "An enraged wild boar is scarier than a tiger.", "by": "Korean proverb"}, {"q": "Nothing travels faster than the speed of light with the possible exception of bad news, which obeys its own special laws.", "by": "Douglas Adams"}, {"q": "The weakness of this sort of structure of course is that the whole thing hangs on an agreement, and there is nothing more likely to start disagreement among people or countries than an agreement.", "by": "E. B. White"}, {"q": "If music be the food of love, play on.", "by": "William Shakespeare"}, {"q": "Only those who enter your house can reveal your secrets.", "by": "Yemeni Arabic proverb"}, {"q": "True glory consists in doing what deserves to be written, in writing what deserves to be read.", "by": "Pliny the Younger"}, {"q": "If you speak the truth, have a foot in the stirrup.", "by": "Turkish proverb", "o": "Doğru söyleyenin bir ayağı üzengide gerek.", "l": "tr"}, {"q": "In his mother's eyes, a monkey is a gazelle.", "by": "Syrian Arabic proverb", "o": "القرد بعين أمه غزال.", "l": "ar"}, {"q": "The more carefully people plan, the more effectively chance can strike them.", "by": "Friedrich Dürrenmatt", "o": "Je planmässiger die Menschen vorgehen, desto wirksamer vermag sie der Zufall zu treffen.", "l": "de", "src": "Twenty-One Points on The Physicists, 1962."}, {"q": "The Earth is the cradle of the mind, but one cannot eternally live in a cradle.", "by": "Konstantin Tsiolkovsky", "o": "Земля — колыбель разума, но нельзя вечно жить в колыбели.", "l": "ru"}, {"q": "Everything in life is somewhere else, and you get there in a car.", "by": "E. B. White"}, {"q": "It is not the strongest of the species that survive, but the one most responsive to change.", "by": "Paraphrase of Charles Darwin's ideas"}, {"q": "You say that you think, therefore you are. But thinking belongs in the depths of the earth.", "by": "Konai Helu Thaman", "src": "Thinking."}, {"q": "The one who asks does not get poisoned by mushrooms.", "by": "Bemba proverb", "o": "Kabusha takolelwe bowa.", "l": "bem"}, {"q": "I almost always find my errors productive.", "by": "Namwali Serpell"}, {"q": "The eyes of the hunter redden just as those of the hunted.", "by": "Ugandan proverb", "o": "Amaaso agamyuka omutezi, ge gamyuka n’akasolo.", "l": "lg"}, {"q": "Cauliflower is nothing but cabbage with a college education.", "by": "Mark Twain"}, {"q": "But I am very poorly today & very stupid & hate everybody & everything.", "by": "Charles Darwin"}, {"q": "If someone tells you that laughter kills the heart, leave them: it's their company that will kill you, not laughter.", "by": "Aisha Sultan"}, {"q": "It is from their foes, not their friends, that cities learn the lesson of building high walls.", "by": "Aristophanes"}, {"q": "Want a good mentor? Start by being a good mentee.", "by": "Fast Company headline"}, {"q": "One finger cannot crush a louse.", "by": "Shona proverb", "o": "Chara chimwe hachitswanyi inda.", "l": "sn"}, {"q": "Always go to other people's funerals; otherwise they won't go to yours.", "by": "Yogi Berra"}, {"q": "I must study politics and war that my sons may have liberty to study mathematics and philosophy.", "by": "John Adams"}, {"q": "I will do everything possible, and even the impossible, if the impossible is also possible.", "by": "Mariano Rajoy", "o": "Haré todo lo posible e incluso lo imposible, si también lo imposible es posible.", "l": "es"}, {"q": "A nation is not a museum, but a collective work permanently under construction.", "by": "Pope Francis"}, {"q": "There is no wealth like knowledge, no poverty like ignorance.", "by": "Ali ibn Abi Talib"}, {"q": "Words have the power to both destroy and heal. When words are both true and kind, they can change our world.", "by": "Attributed to Buddha"}, {"q": "I don’t like words that hide the truth. I don’t like words that conceal reality.", "by": "George Carlin"}, {"q": "I have a large seashell collection, which I keep scattered on beaches all over the world. Maybe you’ve seen it?", "by": "Steven Wright"}, {"q": "As Galileo used to say, movement always accelerates when it is about to stop.", "by": "Mariano Rajoy", "o": "Como decía Galileo, el movimiento siempre se acelera cuando se va a detener.", "l": "es"}, {"q": "Something truly remarkable has happened: I've written it down here, and I can't read my own handwriting.", "by": "Mariano Rajoy", "o": "Me ha pasado una cosa verdaderamente notable, que lo he escrito aquí y no entiendo mi letra.", "l": "es"}, {"q": "Any sufficiently advanced technology is indistinguishable from magic.", "by": "Arthur C. Clarke"}, {"q": "I have gained this by philosophy: that I do without being commanded what others do only from fear of the law.", "by": "Aristotle"}, {"q": "I'm not young enough to know everything.", "by": "J. M. Barrie"}, {"q": "Sometime during my life, toilet paper became bathroom tissue, false teeth became dental appliances, the dump became the landfill, partly cloudy became partly sunny.", "by": "George Carlin"}, {"q": "To bring about the rule of righteousness in the land, so that the strong should not harm the weak.", "by": "Code of Hammurabi"}, {"q": "Whoever does not know the falcon will roast it.", "by": "Emirati proverb", "o": "اللي ما يعرف الصقر يشويه", "l": "ar"}, {"q": "People say we’re just passing through this world. I say this world also runs us over.", "by": "Zhu Deyong (朱德庸)", "o": "別人說，我們的人生，只是從這個世界路過。我說，我們的人生，還會被這個世界輾過。", "l": "zh"}, {"q": "Opera is when a tenor and soprano want to make love, but are prevented from doing so by a baritone.", "by": "Attributed to George Bernard Shaw"}, {"q": "You should hammer your iron when it is glowing hot.", "by": "Publilius Syrus"}, {"q": "For everything there is a season and a time for every purpose under heaven.", "by": "Ecclesiastes 3:1", "o": "לַכֹּל זְמָן, וְעֵת לְכָל־חֵפֶץ תַּחַת הַשָּׁמָיִם", "l": "he"}, {"q": "And on the pedestal these words appear: 'My name is Ozymandias, king of kings: Look on my works, ye Mighty, and despair!' Nothing beside remains.", "by": "Percy Bysshe Shelley"}, {"q": "The bureaucracy is expanding to meet the needs of the expanding bureaucracy.", "by": "Unknown"}, {"q": "Art for art's sake is an empty phrase. Art for the sake of truth, art for the sake of the good and the beautiful, that is the faith I am searching for.", "by": "George Sand", "o": "L’art pour l’art est un vain mot. L’art pour le vrai, l’art pour le beau et le bon, voilà la religion que je cherche.", "l": "fr"}, {"q": "Beep... beep... beep... beep...", "by": "Sputnik I"}, {"q": "He who enters the conclave as pope leaves it as a cardinal.", "by": "Italian conclave proverb", "o": "Chi entra papa in conclave ne esce cardinale.", "l": "it"}, {"q": "All the world's a stage, and all the men and women merely players. They have their exits and their entrances; and one man in his time plays many parts.", "by": "William Shakespeare"}, {"q": "A conclusion is the place where you got tired thinking.", "by": "Martin H. Fischer"}, {"q": "There is no better way to instill an inferiority complex in a people than to teach them history in which only the heroes of another people are praised.", "by": "Anton de Kom", "o": "Geen beter middel om het minderwaardigheidsgevoel bij een ras aan te kweeken, dan dit geschiedenisonderwijs waarbij uitsluitend de zonen van een ander volk worden genoemd en geprezen.", "l": "nl", "src": "Wij slaven van Suriname, 1934."}, {"q": "A designer knows he has achieved perfection not when there is nothing left to add, but when there is nothing left to take away.", "by": "Antoine de Saint-Exupéry", "o": "Il semble que la perfection soit atteinte non quand il n’y a plus rien à ajouter, mais quand il n’y a plus rien à retrancher.", "l": "fr"}, {"q": "To live like a tree, solitary and free, and like a forest, in brotherhood.", "by": "Nâzım Hikmet", "o": "Yaşamak bir ağaç gibi tek ve hür / ve bir orman gibi kardeşçesine.", "l": "tr", "src": "Davet."}, {"q": "Some books are to be tasted, others to be swallowed, and some to be chewed and digested.", "by": "Francis Bacon"}, {"q": "The wisest men follow their own direction.", "by": "Euripides"}, {"q": "A canoe with torn sails cannot capture fair winds.", "by": "Tongan proverb", "o": "Matangi lelei tō ki he lā mahaehae.", "l": "to"}, {"q": "An escalator can never break: it can only become stairs.", "by": "Mitch Hedberg"}, {"q": "Victorious warriors win first and then go to war, while defeated warriors go to war first and then seek to win.", "by": "Sun Tzu", "o": "勝兵先勝而後求戰，敗兵先戰而後求勝。", "l": "zh"}, {"q": "‘We're plowing,’ said the fly, sitting on the ox’s horn.", "by": "Uruguayan proverb"}],POOL=["lunar", "maya-long-count", "french-republican", "pawukon", "byzantine", "burmese", "chinese", "international-fixed", "akan", "tonalpohualli", "tzolkin", "persian", "javanese", "discordian", "darian", "julian", "thai", "amazigh", "hindu", "armenian", "bahai", "coptic", "gregorian", "babylonian", "soviet", "islamic", "japanese", "haab", "hebrew", "old-icelandic", "bengali", "ethiopian", "tibetan", "zoroastrian", "saka", "xiuhpohualli", "roman"],H={"gregorian": 469, "julian": 469, "roman": 427, "byzantine": 474, "old-icelandic": 533, "french-republican": 505, "coptic": 474, "ethiopian": 474, "amazigh": 474, "armenian": 550, "hebrew": 525, "babylonian": 468, "islamic": 520, "persian": 474, "zoroastrian": 503, "bahai": 474, "saka": 474, "hindu": 518, "bengali": 502, "chinese": 571, "tibetan": 567, "japanese": 474, "burmese": 538, "thai": 474, "javanese": 578, "pawukon": 447, "maya-long-count": 472, "tzolkin": 451, "haab": 427, "tonalpohualli": 451, "xiuhpohualli": 427, "akan": 492, "soviet": 618, "international-fixed": 469, "discordian": 469, "lunar": 427, "darian": 474},DIAL=300;
@@ -1002,4 +1026,4 @@ fetch('youtube-videos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.re
   show(pick());
 }).catch(()=>{});
 })();
-</script><script src="clocks/home.js?v=5"></script><script src="layout.js?v=5"></script></body></html>
+</script><script src="clocks/home.js?v=5"></script><script src="layout.js?v=6"></script></body></html>

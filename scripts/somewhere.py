@@ -77,14 +77,27 @@ def fetch(url):
     raise last
 
 
-def photo_of(url):
-    """The share image a publisher sets on the article (og:image), or None."""
+def opening(text):
+    """At most two sentences, about 280 characters."""
+    text = re.sub(r"\s*(\[(…|\.\.\.)\]|The post .* appeared first on .*)$", "", clean(text))
+    out = ""
+    for s in re.split(r"(?<=[.!?。])\s+", text)[:2]:
+        if out and len(out) + len(s) > 280:
+            break
+        out = (out + " " + s).strip()
+    if len(out) > 280:
+        out = out[:280].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+    return out or None
+
+
+def preview_of(url):
+    """(photo, opening lines) from the link preview a publisher sets on the article. Either can be None."""
     class Meta(HTMLParser):
         found = {}
         def handle_starttag(self, tag, attrs):
             a = dict(attrs)
             k = (a.get("property") or a.get("name") or "").lower()
-            if tag == "meta" and k in ("og:image", "og:image:secure_url", "twitter:image") and a.get("content"):
+            if tag == "meta" and k in ("og:image", "og:image:secure_url", "twitter:image", "og:description", "description") and a.get("content"):
                 self.found.setdefault(k, a["content"].strip())
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "SomewhereToday/1.0 (+https://miguelpg.org)"})
@@ -94,12 +107,13 @@ def photo_of(url):
         m.found = {}
         m.feed(page)
     except Exception:
-        return None
+        return None, None
+    text = opening(m.found.get("og:description") or m.found.get("description") or "")
     for k in ("og:image:secure_url", "og:image", "twitter:image"):
         src = urljoin(url, m.found.get(k, ""))
         if m.found.get(k) and src.startswith("https://") and not re.search(r"logo|favicon|placeholder|default", urlparse(src).path, re.I):
-            return src
-    return None
+            return src, text
+    return None, text
 
 
 def wp_as_rss(raw):
@@ -267,7 +281,7 @@ def pick(cells, state, feeds, now, get):
     return None
 
 
-def run(cfg, sources, state, public, now, get=fetch, photo=lambda url: None):
+def run(cfg, sources, state, public, now, get=fetch, preview=lambda url: (None, None)):
     state.setdefault("cycle", {"queue": [], "done": []})
     for k in ("pub_queues", "backoff", "health", "used", "translations"):
         state.setdefault(k, {})
@@ -307,8 +321,13 @@ def run(cfg, sources, state, public, now, get=fetch, photo=lambda url: None):
         if a["translation_status"] == "unavailable" and parse_date(a["display_until"] or iso(horizon)) > now:
             a["english_headline"], a["translation_status"] = translate(a["original_headline"], a["original_language_code"], state, cfg, now)
     for a in have.values():  # looked up once per headline, including ones queued before photos existed
-        if "image_url" not in a and parse_date(a["display_until"] or iso(horizon)) > now:
-            a["image_url"] = photo(a["article_url"])
+        if parse_date(a["display_until"] or iso(horizon)) <= now:
+            continue
+        if "excerpt" not in a:
+            a["image_url"], a["excerpt"] = preview(a["article_url"])
+            a["english_excerpt"] = None
+        if a["excerpt"] and not a.get("english_excerpt") and a["original_language_code"] != "en":
+            a["english_excerpt"] = translate(a["excerpt"], a["original_language_code"], state, cfg, now)[0]
     old = lambda stamp, days: parse_date(stamp.split("#")[0]) < now - timedelta(days=days)
     state["used"] = {u: d for u, d in state["used"].items() if not old(d, 45)}
     state["translations"] = {k: v for k, v in state["translations"].items() if not old(v["used"], 45)}
@@ -337,7 +356,7 @@ if __name__ == "__main__":
     d, state_path, out_path = sys.argv[1:4]
     cfg = load(os.path.join(d, "config.json"), None)
     sources = load(os.path.join(d, "sources.json"), None)["sources"]
-    state, public = run(cfg, sources, load(state_path, {}), load(out_path, {}), datetime.now(UTC), photo=photo_of)
+    state, public = run(cfg, sources, load(state_path, {}), load(out_path, {}), datetime.now(UTC), preview=preview_of)
     if not public["slots"]:
         sys.exit("no headlines could be prepared; leaving the published data as it is")
     save(state_path, state)
