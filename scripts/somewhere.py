@@ -9,14 +9,15 @@ import hashlib, html, json, os, random, re, sys, time, urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, time as dtime, timedelta, timezone
 from email.utils import parsedate_to_datetime
-from urllib.parse import urlparse
+from html.parser import HTMLParser
+from urllib.parse import urljoin, urlparse
 from zoneinfo import ZoneInfo
 
 UTC = timezone.utc
 RNG = random.SystemRandom()
 ATOM = "{http://www.w3.org/2005/Atom}"
 LANGUAGES = {"en": "English", "es": "Spanish", "fr": "French", "pt": "Portuguese", "de": "German", "it": "Italian",
-             "ar": "Arabic", "he": "Hebrew", "ru": "Russian", "ja": "Japanese", "ka": "Georgian", "zh": "Chinese", "ca": "Catalan"}
+             "ar": "Arabic", "he": "Hebrew", "ru": "Russian", "ja": "Japanese", "ka": "Georgian", "zh": "Chinese", "ca": "Catalan", "mk": "Macedonian"}
 
 
 def slot_times(cfg, start, end):
@@ -74,6 +75,31 @@ def fetch(url):
             if attempt < 2:
                 time.sleep(2 ** (attempt + 1))
     raise last
+
+
+def photo_of(url):
+    """The share image a publisher sets on the article (og:image), or None."""
+    class Meta(HTMLParser):
+        found = {}
+        def handle_starttag(self, tag, attrs):
+            a = dict(attrs)
+            k = (a.get("property") or a.get("name") or "").lower()
+            if tag == "meta" and k in ("og:image", "og:image:secure_url", "twitter:image") and a.get("content"):
+                self.found.setdefault(k, a["content"].strip())
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "SomewhereToday/1.0 (+https://miguelpg.org)"})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            page = r.read(1_500_000).decode("utf-8", "replace")
+        m = Meta()
+        m.found = {}
+        m.feed(page)
+    except Exception:
+        return None
+    for k in ("og:image:secure_url", "og:image", "twitter:image"):
+        src = urljoin(url, m.found.get(k, ""))
+        if m.found.get(k) and src.startswith("https://") and not re.search(r"logo|favicon|placeholder|default", urlparse(src).path, re.I):
+            return src
+    return None
 
 
 def wp_as_rss(raw):
@@ -241,7 +267,7 @@ def pick(cells, state, feeds, now, get):
     return None
 
 
-def run(cfg, sources, state, public, now, get=fetch):
+def run(cfg, sources, state, public, now, get=fetch, photo=lambda url: None):
     state.setdefault("cycle", {"queue": [], "done": []})
     for k in ("pub_queues", "backoff", "health", "used", "translations"):
         state.setdefault(k, {})
@@ -280,6 +306,9 @@ def run(cfg, sources, state, public, now, get=fetch):
     for a in have.values():  # once a key is added, translate headlines that are already queued
         if a["translation_status"] == "unavailable" and parse_date(a["display_until"] or iso(horizon)) > now:
             a["english_headline"], a["translation_status"] = translate(a["original_headline"], a["original_language_code"], state, cfg, now)
+    for a in have.values():  # looked up once per headline, including ones queued before photos existed
+        if "image_url" not in a and parse_date(a["display_until"] or iso(horizon)) > now:
+            a["image_url"] = photo(a["article_url"])
     old = lambda stamp, days: parse_date(stamp.split("#")[0]) < now - timedelta(days=days)
     state["used"] = {u: d for u, d in state["used"].items() if not old(d, 45)}
     state["translations"] = {k: v for k, v in state["translations"].items() if not old(v["used"], 45)}
@@ -308,7 +337,7 @@ if __name__ == "__main__":
     d, state_path, out_path = sys.argv[1:4]
     cfg = load(os.path.join(d, "config.json"), None)
     sources = load(os.path.join(d, "sources.json"), None)["sources"]
-    state, public = run(cfg, sources, load(state_path, {}), load(out_path, {}), datetime.now(UTC))
+    state, public = run(cfg, sources, load(state_path, {}), load(out_path, {}), datetime.now(UTC), photo=photo_of)
     if not public["slots"]:
         sys.exit("no headlines could be prepared; leaving the published data as it is")
     save(state_path, state)

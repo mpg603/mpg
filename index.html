@@ -396,6 +396,14 @@ a.wx-cell:hover,a.wx-cell:focus-visible{background:#ffffff3d}
 <style>
 .nc{box-sizing:border-box;width:100%;position:relative;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 16px 14px;text-align:center}
 .nc[hidden]{display:none}
+#ipa{--card:#dccff2;--line:#bda8e3;--muted:#57457c}
+#ipa .ipa-btns button{text-decoration-color:#a58bd4}
+#ipa .ipa-btns a{color:#6c5a93}
+#sm{--card:#b9e2dc;--line:#8fc8bf;--muted:#2f5c56}
+#sm .sm-foot button{text-decoration-color:#5fa398}
+#an{--card:#cfe2a8;--line:#aec77a;--muted:#4b5c25}
+#an .an-q span{border-color:#8ba357}
+#an .an-src{color:#5d6e35}
 .nc-h{margin:0;font:800 14px/1.1 var(--ui);letter-spacing:.14em;text-transform:uppercase}
 .nc-foot{margin:14px 0 0;font:400 11px/1.35 var(--ui);color:var(--muted);text-wrap:balance}
 .hu-row{display:grid;grid-template-columns:1fr 1fr;margin-top:18px;container-type:inline-size}
@@ -403,13 +411,19 @@ a.wx-cell:hover,a.wx-cell:focus-visible{background:#ffffff3d}
 .hu-col+.hu-col{border-left:1px solid var(--line)}
 .hu-n{display:block;font:600 clamp(15px,6.1cqw,24px)/1.1 var(--text);font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.02em;white-space:nowrap}
 .hu-l{display:block;margin-top:7px;font:700 10.5px/1.2 var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.hu-p{margin:16px 0 0;font:italic 400 15px/1.35 var(--text);color:#403f3b}
+.hu-bar{display:flex;height:16px;margin-top:18px;border-radius:5px;overflow:hidden;background:#cbc8bd}
+.hu-bar i{margin-left:auto;background:#3f86c9;border-left:2px solid var(--card)}
+.hu-key{display:flex;justify-content:space-between;margin-top:6px;font:400 11px/1.2 var(--ui);color:var(--muted)}
+.hu-key span:last-child{color:#2c6aa6;font-weight:700}
+.hu-p{margin:14px 0 0;font:italic 400 15px/1.35 var(--text);color:#403f3b}
 </style>
 <h2 class="nc-h" id="hu-h">Humans</h2>
 <div class="hu-row">
 <div class="hu-col"><span class="hu-n" id="hu-ever"></span><span class="hu-l">Ever born</span></div>
 <div class="hu-col"><span class="hu-n" id="hu-now"></span><span class="hu-l">Alive today</span></div>
 </div>
+<div class="hu-bar" aria-hidden="true"><i id="hu-fill"></i></div>
+<div class="hu-key" aria-hidden="true"><span>No longer alive</span><span>Alive today</span></div>
 <p class="hu-p" id="hu-p"></p>
 <p class="nc-foot">Estimated from <a href="https://www.prb.org/articles/how-many-people-have-ever-lived-on-earth/" target="_blank" rel="noopener">PRB (2022)</a> and <a href="https://population.un.org/wpp/" target="_blank" rel="noopener">UN World Population Prospects (2024)</a></p>
 <script>
@@ -424,12 +438,17 @@ const alive=t=>{
   const y=Math.min(2099,Math.max(2024,new Date(t).getUTCFullYear())),f=Math.min(1,(t-T(y))/(T(y+1)-T(y)));
   return (D.p[y-2024]+(D.p[y-2023]-D.p[y-2024])*f)*1000};
 const $=i=>document.getElementById(i),fmt=n=>Math.floor(n).toLocaleString('en-US');
+// Both counters come from the same events: a birth adds 1 to each, a death takes 1 off "alive".
+// Deaths are births minus the projected change in population.
+const t0=T(2024),b0=born(t0),p0=Math.round(alive(t0));
 function tick(){
-  const t=Date.now(),e=117020448575+born(t),a=alive(t);
+  const t=Date.now(),b=born(t)-b0,d=b-(alive(t)-alive(t0));
+  const e=117020448575+Math.floor(b0)+Math.floor(b),a=p0+Math.floor(b)-Math.floor(d);
+  $('hu-fill').style.width=(a/e*100)+'%';
   $('hu-ever').textContent=fmt(e);$('hu-now').textContent=fmt(a);
   $('hu-p').textContent=(a/e*100).toFixed(1)+'% of everyone ever born is alive right now';
 }
-tick();setInterval(tick,100);
+tick();setInterval(tick,40);
 })();
 </script>
 </section>
@@ -465,43 +484,58 @@ tick();setInterval(tick,100);
 (()=>{
 // [symbol, name / Commons file, how, language, word, IPA, meaning, other languages]
 const S=[
-["ɬ", "Voiceless alveolar lateral fricative", "Put your tongue where you say L, then blow around its sides.", "Welsh", "llan", "ɬan", "parish", "Zulu and Navajo"],
-["ɮ", "Voiced alveolar lateral fricative", "An L with friction and your voice on.", "Zulu", "dlala", "ɮaːla", "play", "Mongolian"],
-["θ", "Voiceless dental fricative", "Tongue against your front teeth, and blow.", "English", "think", "θɪŋk", "", "Greek and Icelandic"],
-["ð", "Voiced dental fricative", "Tongue against your front teeth, with your voice on.", "English", "this", "ðɪs", "", "Greek and Icelandic"],
-["ç", "Voiceless palatal fricative", "Start saying “yes” and whisper the y hard.", "German", "ich", "ɪç", "I", "Irish and Greek"],
-["x", "Voiceless velar fricative", "Put your tongue where you say K, but let air through.", "Scots", "loch", "lɔx", "lake", "German and Russian"],
-["ɣ", "Voiced velar fricative", "A G that never quite closes.", "Greek", "γάλα", "ˈɣala", "milk", "Arabic"],
-["χ", "Voiceless uvular fricative", "Friction further back than K, against the uvula.", "Welsh", "chwech", "χweːχ", "six", "Hebrew"],
-["ħ", "Voiceless pharyngeal fricative", "Narrow your throat and breathe out, as if fogging glass.", "Arabic", "حارّ", "ħaːrr", "hot", "Maltese and Somali"],
-["ʕ", "Voiced pharyngeal fricative", "Squeeze your throat while voicing.", "Arabic", "عين", "ʕajn", "eye", "Somali"],
+["ɬ", "Voiceless alveolar lateral fricative", "Put your tongue where you say L, then blow around its sides.", "Welsh", "llan", "ɬan", "parish", "Zulu, Navajo, Xhosa and Greenlandic"],
+["ɮ", "Voiced alveolar lateral fricative", "An L with friction and your voice on.", "Zulu", "dlala", "ɮaːla", "play", "Mongolian and Xhosa"],
+["θ", "Voiceless dental fricative", "Tongue against your front teeth, and blow.", "English", "think", "θɪŋk", "", "Greek, Icelandic, Welsh and Castilian Spanish"],
+["ð", "Voiced dental fricative", "Tongue against your front teeth, with your voice on.", "English", "this", "ðɪs", "", "Greek, Icelandic, Welsh and Albanian"],
+["ç", "Voiceless palatal fricative", "Start saying “yes” and whisper the y hard.", "German", "ich", "ɪç", "I", "Irish, Greek, Norwegian and Icelandic"],
+["x", "Voiceless velar fricative", "Put your tongue where you say K, but let air through.", "Scots", "loch", "lɔx", "lake", "German, Russian, Polish and Greek"],
+["ɣ", "Voiced velar fricative", "A G that never quite closes.", "Greek", "γάλα", "ˈɣala", "milk", "Arabic, Irish and Icelandic"],
+["χ", "Voiceless uvular fricative", "Friction further back than K, against the uvula.", "Welsh", "chwech", "χweːχ", "six", "Hebrew, Lakota and Tlingit"],
+["ħ", "Voiceless pharyngeal fricative", "Narrow your throat and breathe out, as if fogging glass.", "Arabic", "حارّ", "ħaːrr", "hot", "Maltese, Somali and Kabyle"],
+["ʕ", "Voiced pharyngeal fricative", "Squeeze your throat while voicing.", "Arabic", "عين", "ʕajn", "eye", "Somali and Kabyle"],
 ["ɸ", "Voiceless bilabial fricative", "Blow through nearly closed lips, as if cooling soup.", "Japanese", "ふね", "ɸɯne", "boat", "Ewe"],
-["ʔ", "Glottal stop", "Shut your vocal folds for an instant.", "English", "uh-oh", "ˈʔʌʔoʊ", "", "Hawaiian and Arabic"],
-["q", "Voiceless uvular plosive", "A K made as far back as your tongue will go.", "Arabic", "قلب", "qalb", "heart", "Quechua and Inuktitut"],
-["ɲ", "Palatal nasal", "An N with the middle of your tongue on the roof of your mouth.", "Spanish", "año", "ˈaɲo", "year", "French and Italian"],
-["ŋ", "Velar nasal", "Close as for G and hum through your nose.", "English", "sing", "sɪŋ", "", "Vietnamese"],
-["r", "Alveolar trill", "Let the tip of your tongue flutter behind your teeth.", "Spanish", "perro", "ˈpero", "dog", "Italian and Finnish"],
-["ɾ", "Alveolar tap", "One quick flick of the tongue.", "Spanish", "pero", "ˈpeɾo", "but", "American English"],
-["ʀ", "Uvular trill", "The uvula flutters against the back of the tongue.", "German", "rot", "ʀoːt", "red", "some French accents"],
+["ʔ", "Glottal stop", "Shut your vocal folds for an instant.", "English", "uh-oh", "ˈʔʌʔoʊ", "", "Hawaiian, Arabic, Tongan and Samoan"],
+["q", "Voiceless uvular plosive", "A K made as far back as your tongue will go.", "Arabic", "قلب", "qalb", "heart", "Quechua, Inuktitut, Greenlandic and Kazakh"],
+["ɲ", "Palatal nasal", "An N with the middle of your tongue on the roof of your mouth.", "Spanish", "año", "ˈaɲo", "year", "French, Italian, Catalan and Hungarian"],
+["ŋ", "Velar nasal", "Close as for G and hum through your nose.", "English", "sing", "sɪŋ", "", "Vietnamese, Swahili, Cantonese and Māori"],
+["r", "Alveolar trill", "Let the tip of your tongue flutter behind your teeth.", "Spanish", "perro", "ˈpero", "dog", "Italian, Finnish, Hungarian and Arabic"],
+["ɾ", "Alveolar tap", "One quick flick of the tongue.", "Spanish", "pero", "ˈpeɾo", "but", "American English, Turkish, Japanese and Korean"],
+["ʀ", "Uvular trill", "The uvula flutters against the back of the tongue.", "German", "rot", "ʀoːt", "red", "some French and Dutch accents"],
 ["ʙ", "Bilabial trill", "Let your lips flutter, like saying “brrr” when you’re cold.", "", "", "", "", "Nias and Kele"],
-["ʎ", "Palatal lateral approximant", "An L made with the middle of the tongue.", "Italian", "figlio", "ˈfiʎːo", "son", "Portuguese"],
-["y", "Close front rounded vowel", "Say “ee”, then round your lips without moving your tongue.", "French", "lune", "lyn", "moon", "German and Turkish"],
-["ɯ", "Close back unrounded vowel", "Say “oo”, then spread your lips without moving your tongue.", "Turkish", "kız", "kɯz", "girl", ""],
-["ɨ", "Close central unrounded vowel", "Halfway between “ee” and “oo”, lips unrounded.", "Romanian", "mână", "ˈmɨnə", "hand", ""],
-["œ", "Open-mid front rounded vowel", "Say the e in “bet”, then round your lips.", "French", "sœur", "sœʁ", "sister", ""],
-["ǃ", "Postalveolar click", "Pull the tongue down from behind the gums for a hollow pop.", "Xhosa", "iqanda", "iˈǃanda", "egg", "Zulu"],
-["ǀ", "Dental click", "The sound written “tsk”.", "Zulu", "icici", "iˈǀiǀi", "earring", "Xhosa"],
-["ǁ", "Alveolar lateral click", "The click people use to urge on a horse.", "Zulu", "ixoxo", "iˈǁɔǁɔ", "frog", "Xhosa"],
-["kʼ", "Velar ejective plosive", "Close your vocal folds, say K, and pop it with the trapped air.", "Georgian", "კაცი", "kʼatsʰi", "man", "Navajo"],
-["ɓ", "Voiced bilabial implosive", "A B made while pulling your larynx down.", "Hausa", "ɓera", "ɓeːra", "mouse", "Sindhi"],
+["ʎ", "Palatal lateral approximant", "An L made with the middle of the tongue.", "Italian", "figlio", "ˈfiʎːo", "son", "Portuguese, Catalan, Quechua and Aymara"],
+["y", "Close front rounded vowel", "Say “ee”, then round your lips without moving your tongue.", "French", "lune", "lyn", "moon", "German, Turkish, Finnish and Mandarin"],
+["ɯ", "Close back unrounded vowel", "Say “oo”, then spread your lips without moving your tongue.", "Turkish", "kız", "kɯz", "girl", "Korean and Scottish Gaelic"],
+["ɨ", "Close central unrounded vowel", "Halfway between “ee” and “oo”, lips unrounded.", "Romanian", "mână", "ˈmɨnə", "hand", "Russian and Guaraní"],
+["œ", "Open-mid front rounded vowel", "Say the e in “bet”, then round your lips.", "French", "sœur", "sœʁ", "sister", "German and Turkish"],
+["ǃ", "Postalveolar click", "Pull the tongue down from behind the gums for a hollow pop.", "Xhosa", "iqanda", "iˈǃanda", "egg", "Zulu, Khoekhoe and Sandawe"],
+["ǀ", "Dental click", "The sound written “tsk”.", "Zulu", "icici", "iˈǀiǀi", "earring", "Xhosa, Khoekhoe and Sandawe"],
+["ǁ", "Alveolar lateral click", "The click people use to urge on a horse.", "Zulu", "ixoxo", "iˈǁɔǁɔ", "frog", "Xhosa, Khoekhoe and Sandawe"],
+["kʼ", "Velar ejective plosive", "Close your vocal folds, say K, and pop it with the trapped air.", "Georgian", "კაცი", "kʼatsʰi", "man", "Navajo, Amharic and Lakota"],
+["ɓ", "Voiced bilabial implosive", "A B made while pulling your larynx down.", "Hausa", "ɓera", "ɓeːra", "mouse", "Sindhi, Fula and Khmer"],
 ["ⱱ", "Labiodental flap", "Tuck your lower lip behind your top teeth and flick it out.", "", "", "", "", "Mono"],
-["ʂ", "Voiceless retroflex sibilant", "A “sh” with the tongue tip curled back.", "Mandarin", "山", "ʂan", "mountain", "Polish"],
-["ɕ", "Voiceless alveolo-palatal sibilant", "A “sh” with the tongue pushed up and forward.", "Polish", "śnieg", "ɕɲɛk", "snow", "Japanese and Mandarin"]];
+["ʂ", "Voiceless retroflex sibilant", "A “sh” with the tongue tip curled back.", "Mandarin", "山", "ʂan", "mountain", "Polish, Russian and Swedish"],
+["ɕ", "Voiceless alveolo-palatal sibilant", "A “sh” with the tongue pushed up and forward.", "Polish", "śnieg", "ɕɲɛk", "snow", "Japanese, Mandarin, Swedish and Korean"]];
 const M=['ea','6f','80','6a','ab','0f','47','c8','b2','cd','41','4d','19','46','39','ce','a0','cb','e7','d9','ea','e8','53','00','3c','1f','f4','a0','31','2c','b1','0b'];
 const $=i=>document.getElementById(i);
 const d=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}).format(new Date());
 const day=Math.round(Date.parse(d+'T00:00:00Z')/864e5);
-let i=(day*13+8)%S.length, audio=null;
+function mix(a,rand){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(rand()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+function seeded(t){return()=>{t=t+0x6D2B79F5|0;let r=Math.imul(t^t>>>15,1|t);r=r+Math.imul(r^r>>>7,61|r)^r;return((r^r>>>14)>>>0)/4294967296}}
+function order(c){
+  const all=S.map((_,k)=>k),o=mix(all,seeded(c)),last=mix(all,seeded(c-1))[S.length-1];
+  if(o[0]===last)[o[0],o[1]]=[o[1],o[0]];
+  return o;
+}
+let i=order(Math.floor(day/S.length))[day%S.length], audio=null;
+const today=i, BAG='mpg-ipa-bag';
+let bag=[];try{bag=JSON.parse(localStorage.getItem(BAG))||[]}catch(e){}
+function draw(){
+  bag=Array.isArray(bag)?bag.filter(k=>Number.isInteger(k)&&k>=0&&k<S.length&&k!==i):[];
+  if(!bag.length)bag=mix(S.map((_,k)=>k).filter(k=>k!==i&&k!==today),Math.random);
+  const k=bag.pop();try{localStorage.setItem(BAG,JSON.stringify(bag))}catch(e){}
+  return k;
+}
 function show(){
   const s=S[i],f=s[1].replace(/ /g,'_')+'.ogg',h=M[i],base='https://upload.wikimedia.org/wikipedia/commons/',p=h[0]+'/'+h+'/'+encodeURIComponent(f);
   $('ipa-sym').textContent=s[0];$('ipa-name').textContent=s[1];$('ipa-how').textContent=s[2];const ex=$('ipa-ex');ex.textContent='';
@@ -513,7 +547,7 @@ function show(){
   [[base+'transcoded/'+p+'/'+encodeURIComponent(f)+'.mp3','audio/mpeg'],[base+p,'audio/ogg']].forEach(x=>{const e=document.createElement('source');e.src=x[0];e.type=x[1];audio.appendChild(e)});
 }
 $('ipa-play').onclick=()=>{audio.currentTime=0;audio.play().catch(()=>{window.open($('ipa-src').href,'_blank','noopener')})};
-$('ipa-next').onclick=()=>{let j;do{j=Math.floor(Math.random()*S.length)}while(j===i);i=j;show();$('ipa-h').textContent='IPA Sound'};
+$('ipa-next').onclick=()=>{i=draw();show();$('ipa-h').textContent='IPA Sound'};
 show();
 })();
 </script>
@@ -523,6 +557,8 @@ show();
 <style>
 #sm{text-align:left;padding:16px 20px 14px}
 #sm .nc-h{text-align:center;font-size:16px}
+.sm-img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-top:14px;background:var(--line)}
+.sm-img[hidden]{display:none}
 .sm-place{margin:16px 0 0;font:400 15px/1.3 var(--text);color:var(--muted)}
 .sm-title{margin:5px 0 0;font:600 22px/1.25 var(--text);text-wrap:pretty;overflow-wrap:anywhere}
 .sm-title a{text-decoration:none}
@@ -534,6 +570,7 @@ show();
 .sm-none{margin-left:auto;font-size:11px}
 </style>
 <h2 class="nc-h" id="sm-h">Somewhere, Today</h2>
+<img class="sm-img" id="sm-img" alt="" referrerpolicy="no-referrer" hidden>
 <p class="sm-place" id="sm-place"></p>
 <h3 class="sm-title"><a id="sm-link" target="_blank" rel="noopener" dir="auto"></a></h3>
 <div class="sm-foot"><span id="sm-meta"></span><button type="button" id="sm-toggle" hidden></button><span class="sm-none" id="sm-none" hidden>English translation unavailable</span></div>
@@ -554,6 +591,8 @@ function show(){
   const a=current();
   if(!a||!/^https?:\/\//i.test(a.article_url))return;
   const t=a.translation_status==='translated'&&a.english_headline,o=!t||original;
+  const im=$('sm-img'),src=/^https:\/\//i.test(a.image_url||'')?a.image_url:'';
+  if(im.dataset.src!==src){im.dataset.src=src;im.hidden=!src;im.onerror=()=>{im.hidden=true};if(src)im.src=src;else im.removeAttribute('src')}
   $('sm-place').textContent=a.locality===a.country_or_territory?a.locality:a.locality+', '+(a.country_or_territory==='United States'&&a.administrative_region?a.administrative_region:a.country_or_territory);
   const l=$('sm-link');l.href=a.article_url;l.textContent=o?a.original_headline:t;l.lang=o?a.original_language_code:'en';
   $('sm-meta').textContent=a.publication_name+' · '+when(a.published_at);
@@ -574,29 +613,42 @@ load();setInterval(load,6e5);setInterval(show,3e4);
 </script>
 </section>
 
-<a class="nc an" id="an" hidden target="_blank" rel="noopener" aria-labelledby="an-h">
+<section class="nc an" id="an" hidden aria-labelledby="an-h">
 <style>
-.an{display:block;text-decoration:none}
+.an{position:relative}
+.an-link{display:block;text-decoration:none;color:inherit}
+.an-q{position:absolute;top:11px;right:12px;width:30px;height:30px;padding:0;background:none;border:0;cursor:pointer;display:grid;place-items:center}
+.an-q span{display:grid;place-items:center;width:20px;height:20px;box-sizing:border-box;border:1px solid #c9c3ad;border-radius:50%;font:700 11px/1 var(--ui);color:var(--muted)}
+.an-q:hover span,.an-q[aria-expanded=true] span{border-color:var(--ink);color:var(--ink)}
+.an-note{margin:12px 0 0;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font:400 14px/1.45 var(--text);color:#403f3b;text-align:left}
+.an-note[hidden]{display:none}
+.an-src{display:block;margin:10px 0 0;text-align:left;font:400 11px/1.3 var(--text);color:#9b998f}
+.an-src a{color:inherit}
 .an-img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:10px;margin:14px 0 0}
 .an-img[hidden]{display:none}
 .an-n{display:block;margin:13px 0 0;font:600 25px/1.15 var(--text);text-wrap:balance}
 .an-k{display:block;margin:7px 0 0;font:700 11px/1.3 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .an-x{display:block;margin:10px 0 0;font:400 15px/1.45 var(--text);color:#403f3b;text-align:left;text-wrap:pretty}
 .an-go{display:block;margin:13px 0 0;text-align:right;font:700 13px/1 var(--ui)}
-.an:hover .an-go{text-decoration:underline}
+.an-link:hover .an-go{text-decoration:underline}
 </style>
 <span class="nc-h" id="an-h" role="heading" aria-level="2" style="display:block">Newest Animal</span>
+<button class="an-q" id="an-q" type="button" aria-expanded="false" aria-controls="an-note" aria-label="How is this chosen?"><span>?</span></button>
+<p class="an-note" id="an-note" hidden>This is one of the newest English Wikipedia pages for a living species described in <span id="an-y">the past year</span> (pages with a photo come first). It may not be the newest species described: new species are named all the time, and a Wikipedia page can come months later, or never.</p>
+<a class="an-link" id="an-link" target="_blank" rel="noopener">
 <img class="an-img" id="an-img" alt="" hidden>
 <span class="an-n" id="an-n"></span>
 <span class="an-k" id="an-k"></span>
 <span class="an-x" id="an-x"></span>
 <span class="an-go">Meet it &rarr;</span>
+</a>
+<span class="an-src">Source: <a id="an-src" href="https://en.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a></span>
 <script>
 (()=>{
-const $=i=>document.getElementById(i),KEY='mpg-newest-animal-v2';
+const $=i=>document.getElementById(i),KEY='mpg-newest-animal-v3';
 function show(a){
   if(!/^https:\/\/en\.wikipedia\.org\//.test(a.url))return;
-  $('an').href=a.url;$('an-n').textContent=a.name;$('an-k').textContent=a.kind;$('an-x').textContent=a.text;
+  $('an-link').href=a.url;$('an-src').href=a.url;if(a.year)$('an-y').textContent=a.year;$('an-n').textContent=a.name;$('an-k').textContent=a.kind;$('an-x').textContent=a.text;
   const im=$('an-img');
   if(a.img){im.onerror=()=>{im.hidden=true};im.src=a.img;im.hidden=false}else{im.hidden=true;im.removeAttribute('src')}
   $('an').hidden=false;
@@ -612,8 +664,9 @@ async function newest(year){
   const ok=(d.query?.pages||[]).sort((a,b)=>a.index-b.index).filter(p=>
     /^(sub)?species of /i.test(p.description||'')&&!/extinct|fossil|prehistoric|dinosaur/i.test(p.description+' '+(p.extract||'')));
   const p=ok.find(p=>p.thumbnail)||ok[0];
-  return p&&{url:p.fullurl,name:p.title,kind:p.description,text:p.extract||'',img:p.thumbnail?.source||''};
+  return p&&{year,url:p.fullurl,name:p.title,kind:p.description,text:p.extract||'',img:p.thumbnail?.source||''};
 }
+$('an-q').onclick=()=>{const n=$('an-note');n.hidden=!n.hidden;$('an-q').setAttribute('aria-expanded',!n.hidden)};
 let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(saved?.a)show(saved.a);
 if(saved?.a&&Date.now()-saved.t<6*3600e3)return;
@@ -623,7 +676,7 @@ if(saved?.a&&Date.now()-saved.t<6*3600e3)return;
 })().catch(()=>{});
 })();
 </script>
-</a>
+</section>
 
 </div>
 </main>
@@ -949,4 +1002,4 @@ fetch('youtube-videos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.re
   show(pick());
 }).catch(()=>{});
 })();
-</script><script src="clocks/home.js?v=5"></script><script src="layout.js?v=4"></script></body></html>
+</script><script src="clocks/home.js?v=5"></script><script src="layout.js?v=5"></script></body></html>

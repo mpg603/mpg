@@ -22,7 +22,7 @@ const css=document.createElement('style');
 css.textContent='.pair.placed{display:block;position:relative}.pair.placed>*{position:absolute!important;margin:0!important;max-width:none!important;box-sizing:border-box}';
 document.head.appendChild(css);pair.classList.add('placed');
 // Heights seen on the last visit are used until a card has loaded, so there is little shifting.
-const KEY='mpg-card-heights-v1',DEF={wr:490,sw:360,cell:506,yt:360,fs:118,wx:340,clockcell:515,hu:215,ipa:470,an:450,sm:230};
+const KEY='mpg-card-heights-v1',DEF={wr:490,sw:360,cell:506,yt:360,fs:118,wx:340,clockcell:515,hu:215,ipa:470,an:450,sm:400};
 let saved={};try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 const start=Date.now();let mode=0,plan=null,width=0;
 const settling=()=>Date.now()-start<SETTLE;
