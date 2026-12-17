@@ -7,6 +7,7 @@ Translation is optional: set AZURE_TRANSLATOR_KEY (and AZURE_TRANSLATOR_REGION i
 """
 import hashlib, html, json, os, random, re, sys, time, urllib.request
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, time as dtime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
@@ -84,21 +85,46 @@ def opening(text):
     text = re.sub(r"\s*(\.\.\.\s*)?Read the latest breaking news on .*$", "…", text)
     if len(text) < 50 or re.search(r"newspaper of record", text, re.I):
         return None  # a tag or the site's slogan, not the story
-    out = ""
-    for s in re.split(r"(?<=[.!?。])\s+", text)[:2]:
-        if out and len(out) + len(s) > 280:
-            break
-        out = (out + " " + s).strip()
-    if len(out) > 280:
-        out = out[:280].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+    parts = re.split(r"(?<!\bMr\.)(?<!\bMs\.)(?<!\bDr\.)(?<!\bSt\.)(?<!\bMrs\.)(?<!\b[A-Z]\.)(?<=[.!?。])\s+", text)
+    out = parts[0]
+    if len(parts) > 1 and len(out) + len(parts[1]) <= 420:
+        out += " " + parts[1]
+    if len(out) > 700:
+        out = out[:700].rsplit(" ", 1)[0].rstrip(",;:") + "…"
     return out or None
+
+
+def fuller(desc, paragraphs):
+    """Papers often cut their own preview text short. If so, take the sentence from the article itself."""
+    d = clean(desc)
+    if d and re.search(r"[.!?。][\"”’)]?$", d) and not d.endswith("..."):
+        return d
+    head = re.sub(r"^By\s+.{0,80}?[\w.+-]+@[\w-]+(\.[a-z]{2,3})+\s*", "", d)[:40]
+    if len(head) >= 25:
+        for para in paragraphs:
+            para = clean(para)
+            i = para.find(head)
+            if i >= 0:
+                return para[i:]
+    return d
 
 
 def preview_of(url):
     """(photo, opening lines) from the link preview a publisher sets on the article. Either can be None."""
     class Meta(HTMLParser):
         found = {}
+        paragraphs = []
+        inp = False
+        def handle_endtag(self, tag):
+            if tag == "p":
+                self.inp = False
+        def handle_data(self, data):
+            if self.inp:
+                self.paragraphs[-1] += data
         def handle_starttag(self, tag, attrs):
+            if tag == "p":
+                self.inp = True
+                self.paragraphs.append("")
             a = dict(attrs)
             k = (a.get("property") or a.get("name") or "").lower()
             if tag == "meta" and k in ("og:image", "og:image:secure_url", "twitter:image", "og:description", "description") and a.get("content"):
@@ -109,10 +135,11 @@ def preview_of(url):
             page = r.read(1_500_000).decode("utf-8", "replace")
         m = Meta()
         m.found = {}
+        m.paragraphs = []
         m.feed(page)
     except Exception:
         return None, None
-    text = opening(m.found.get("og:description") or m.found.get("description") or "")
+    text = opening(fuller(m.found.get("og:description") or m.found.get("description") or "", m.paragraphs))
     for k in ("og:image:secure_url", "og:image", "twitter:image"):
         src = urljoin(url, m.found.get(k, ""))
         if m.found.get(k) and src.startswith("https://") and not re.search(r"logo|favicon|placeholder|default", urlparse(src).path, re.I):
@@ -201,6 +228,44 @@ def shuffled(items):
     return items
 
 
+def quick(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "SomewhereToday/1.0 (+https://miguelpg.org)"})
+    with urllib.request.urlopen(req, timeout=12) as r:
+        return r.read(8_000_000)
+
+
+def probe(sources, state, now, get=quick):
+    """Try candidate publications; only the ones that return recent stories from their own site join the rotation."""
+    seen = state.setdefault("probes", {})
+    due = [s for s in sources if s.get("probe") and (s["source_id"] not in seen or
+           (not seen[s["source_id"]]["ok"] and parse_date(seen[s["source_id"]]["checked"]) < now - timedelta(days=7)))]
+
+    def check(s):
+        host = urlparse(s["homepage_url"]).netloc.removeprefix("www.")
+        for url, kind in ((s["feed_url"], "wp"), (s["homepage_url"] + "/feed/", "rss"), (s["homepage_url"] + "/rss", "rss")):
+            try:
+                found = articles({**s, "feed_type": kind}, get(url), now)
+            except Exception:
+                continue
+            if any(urlparse(a["url"]).netloc.removeprefix("www.").endswith(host) for a in found):
+                return s["source_id"], {"ok": True, "feed_url": url, "feed_type": kind, "checked": iso(now)}
+        return s["source_id"], {"ok": False, "checked": iso(now)}
+
+    with ThreadPoolExecutor(max_workers=24) as pool:
+        for sid, result in pool.map(check, due):
+            seen[sid] = result
+    out = []
+    for s in sources:
+        if not s.get("probe"):
+            out.append(s)
+        elif seen.get(s["source_id"], {}).get("ok"):
+            p = seen[s["source_id"]]
+            out.append({**s, "feed_url": p["feed_url"], "feed_type": p["feed_type"]})
+    if due:
+        print(f"checked {len(due)} candidates; {sum(1 for s in out if s['active'])} publications in rotation")
+    return out
+
+
 def eligible_cells(sources, cfg):
     cells = {}
     for s in sources:
@@ -285,12 +350,12 @@ def pick(cells, state, feeds, now, get):
     return None
 
 
-def run(cfg, sources, state, public, now, get=fetch, preview=lambda url: (None, None)):
+def run(cfg, sources, state, public, now, get=fetch, preview=lambda url: (None, None), probe_get=quick):
     state.setdefault("cycle", {"queue": [], "done": []})
     for k in ("pub_queues", "backoff", "health", "used", "translations"):
         state.setdefault(k, {})
     state.setdefault("stats", {"cycles": 0, "headlines": 0, "failed_retrievals": 0})
-    cells = eligible_cells(sources, cfg)
+    cells = eligible_cells(probe(sources, state, now, probe_get), cfg)
     horizon = now + timedelta(hours=cfg["prepare_hours_ahead"])
     slots = slot_times(cfg, now - timedelta(hours=3), horizon)
     past = [t for t in slots if t <= now]
@@ -327,9 +392,12 @@ def run(cfg, sources, state, public, now, get=fetch, preview=lambda url: (None, 
     for a in have.values():  # looked up once per headline, including ones queued before photos existed
         if parse_date(a["display_until"] or iso(horizon)) <= now:
             continue
-        if "excerpt" not in a:
-            a["image_url"], a["excerpt"] = preview(a["article_url"])
+        if a.get("preview_v") != 2:
+            photo, text = preview(a["article_url"])
+            a["image_url"] = photo or a.get("image_url")
+            a["excerpt"] = text or a.get("excerpt")
             a["english_excerpt"] = None
+            a["preview_v"] = 2
         a["excerpt"] = opening(a["excerpt"] or "")
         if a["excerpt"] and not a.get("english_excerpt") and a["original_language_code"] != "en":
             a["english_excerpt"] = translate(a["excerpt"], a["original_language_code"], state, cfg, now)[0]
