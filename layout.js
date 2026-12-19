@@ -25,7 +25,7 @@ const css=document.createElement('style');
 css.textContent='.pair.placed{display:block;position:relative}.pair.placed>*{position:absolute!important;margin:0!important;max-width:none!important;box-sizing:border-box}';
 document.head.appendChild(css);pair.classList.add('placed');
 // Typical heights. Columns are chosen from these and never from what happened to load this time.
-const DEF={wr:490,sw:390,cell:560,yt:430,fs:142,wx:430,clockcell:420,hu:282,ipa:290,an:142,sm:620,iss:400,eq:600};
+const DEF={wr:490,sw:390,cell:560,yt:430,fs:142,wx:430,clockcell:420,hu:282,ipa:290,an:205,sm:620,iss:400,eq:600};
 const start=Date.now();let mode=0,plan=null,width=0,shown=false;
 const tall=e=>DEF[e.id];
 // Try every way of sharing the free cards between n columns; keep the most even.

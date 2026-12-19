@@ -779,7 +779,7 @@ load();setInterval(load,6e5);setInterval(show,3e4);
 <section class="nc an" id="an" hidden aria-labelledby="an-h">
 <style>
 #an{padding:10px 10px 10px 14px;text-align:left;--card:#cfe2a8;--line:#aec77a;--muted:#4b5c25}
-.an-row{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:14px;align-items:center;text-decoration:none;color:inherit;-webkit-tap-highlight-color:transparent}
+.an-row{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:14px;align-items:start;text-decoration:none;color:inherit;-webkit-tap-highlight-color:transparent}
 .an-row:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:10px}
 .an-body{min-width:0}
 .an-h{margin:0 0 3px;font:800 12px/1.1 var(--ui);letter-spacing:.14em;text-transform:uppercase}
@@ -787,10 +787,12 @@ load();setInterval(load,6e5);setInterval(show,3e4);
 .an-n{margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:700 16.5px/1.15 var(--ui);overflow-wrap:anywhere}
 .an-row:hover .an-n{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.16em}
 .an-k{margin:2px 0 0;font:400 13.5px/1.25 var(--ui);color:#403f3b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.an-x{margin:6px 0 0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;font:400 13px/1.4 var(--text);color:#403f3b;text-wrap:pretty}
+.an-x:empty{display:none}
 .an-m{white-space:nowrap;display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:5px 0 0;font:400 11.5px/1.3 var(--ui);color:var(--muted)}
 .an-go{flex:none;font:700 12.5px/1 var(--ui);color:var(--ink)}
 .an-row:hover .an-go{text-decoration:underline}
-.an-img{display:block;width:84px;height:84px;object-fit:cover;background:#fff;border-radius:7px;box-shadow:0 4px 12px rgba(40,50,20,.22)}
+.an-img{display:block;width:116px;height:116px;object-fit:contain;background:#fff;border-radius:9px;margin-top:2px;box-shadow:0 4px 12px rgba(40,50,20,.22)}
 .an-img[hidden]{display:none}
 #an{transition:background-color .4s,border-color .4s}
 @media(max-width:359px){.an-row{gap:8px}.an-m{font-size:10.5px}.an-go{font-size:11.5px}}
@@ -801,7 +803,7 @@ load();setInterval(load,6e5);setInterval(show,3e4);
 <p class="an-sub">Newest species with a photo on Wikipedia</p>
 <p class="an-n" id="an-n"></p>
 <p class="an-k" id="an-k"></p>
-<span id="an-x" hidden></span>
+<p class="an-x" id="an-x"></p>
 <p class="an-m"><span>Source: <span id="an-src">Wikipedia</span></span><span class="an-go">Meet it &rarr;</span></p>
 </div>
 <img class="an-img" id="an-img" alt="" hidden>
