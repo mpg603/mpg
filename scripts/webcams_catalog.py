@@ -9,7 +9,7 @@ CHECKED = "2026-12-19"
 FI = dict(country="Finland", country_es="Finlandia", countryCode="FI", timezone="Europe/Helsinki", provider="digitraffic",
           source="Fintraffic (digitraffic.fi)", sourceUrl="https://www.digitraffic.fi/en/road-traffic/", refresh=300,
           url="https://weathercam.digitraffic.fi/{id}.jpg")
-NZ = dict(country="New Zealand", country_es="Nueva Zelanda", countryCode="NZ", timezone="Pacific/Auckland", provider="nzta",
+NZ = dict(country="Aotearoa New Zealand", country_es="Aotearoa Nueva Zelanda", countryCode="NZ", timezone="Pacific/Auckland", provider="nzta",
           source="NZ Transport Agency Waka Kotahi", sourceUrl="https://www.journeys.nzta.govt.nz/traffic-cameras", refresh=120,
           url="https://www.trafficnz.info/camera/{id}.jpg")
 # (provider defaults, camera id at the provider, nearest settlement, region, region in Spanish, view name, view in Spanish, lat, lon)

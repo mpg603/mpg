@@ -1091,7 +1091,7 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 @keyframes srin{from{opacity:.2}to{opacity:1}}
 </style>
 <h2 class="nc-h" id="sr-h">Somewhere, Right Now</h2>
-<button class="hint" id="sr-q" type="button" aria-expanded="false" aria-label="About this" data-tip="A window onto ordinary life somewhere else on Earth. The planet is divided into about 3,000 equal-area cells. The card picks a cell first, then a camera inside it, so a place with one camera is shown as often as a place with a hundred. It prefers cameras where it is light, and every camera comes from a public open-data feed. It changes every 15 minutes, and the shuffle button picks another.">?</button>
+<button class="hint" id="sr-q" type="button" aria-expanded="false" aria-label="About this" data-tip="A camera somewhere in the world. It changes every 15 minutes, or press Shuffle.">?</button>
 <div class="sr-frame" id="sr-frame">
 <img id="sr-img" alt="" referrerpolicy="no-referrer" decoding="async">
 <span class="sr-pill" id="sr-pill"><i></i><span id="sr-pilltxt"></span></span>
@@ -1506,7 +1506,27 @@ const notes=new Map();
 function set(b,open){
   let n=notes.get(b);
   if(!n){n=document.createElement('p');n.className='hint-note';n.textContent=b.dataset.tip;(b.closest('.chead,.cap')||b).after(n);notes.set(b,n)}
-  n.hidden=!open;b.setAttribute('aria-expanded',open);
+  b.setAttribute('aria-expanded',open);
+  if(n._t){clearTimeout(n._t);n._t=0}
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(calm){n.hidden=!open;return}
+  const pr=document.querySelector('.pair');window.__hintUntil=Date.now()+450;
+  if(pr){pr.classList.add('nogl');clearTimeout(window.__hintT);window.__hintT=setTimeout(()=>pr.classList.remove('nogl'),520)}
+  const cs=getComputedStyle(n),E='height .32s ease,opacity .26s ease,margin-top .32s ease,padding-top .32s ease,padding-bottom .32s ease';
+  const keep={mt:cs.marginTop,pt:cs.paddingTop,pb:cs.paddingBottom};
+  const clear=()=>{n.style.cssText=''};
+  if(open){
+    n.hidden=false;const full=n.getBoundingClientRect().height,k={mt:getComputedStyle(n).marginTop,pt:getComputedStyle(n).paddingTop,pb:getComputedStyle(n).paddingBottom};
+    n.style.cssText='overflow:hidden;height:0;opacity:0;margin-top:0;padding-top:0;padding-bottom:0';
+    n.getBoundingClientRect();
+    n.style.transition=E;n.style.height=full+'px';n.style.opacity='1';n.style.marginTop=k.mt;n.style.paddingTop=k.pt;n.style.paddingBottom=k.pb;
+    n._t=setTimeout(()=>{clear();n._t=0},360);
+  }else if(!n.hidden){
+    n.style.cssText='overflow:hidden;height:'+n.getBoundingClientRect().height+'px';
+    n.getBoundingClientRect();
+    n.style.transition=E;n.style.height='0';n.style.opacity='0';n.style.marginTop='0';n.style.paddingTop='0';n.style.paddingBottom='0';
+    n._t=setTimeout(()=>{n.hidden=true;clear();n._t=0},340);
+  }
 }
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.hint');if(!b)return;e.preventDefault();e.stopPropagation();set(b,b.getAttribute('aria-expanded')!=='true')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')notes.forEach((n,b)=>set(b,false))});
@@ -1823,4 +1843,4 @@ fetch('youtube-videos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.re
   show(pick());
 }).catch(()=>{});
 })();
-</script><script src="clocks/home.js?v=5"></script><script src="layout.js?v=18"></script></body></html>
+</script><script src="clocks/home.js?v=5"></script><script src="layout.js?v=21"></script></body></html>
