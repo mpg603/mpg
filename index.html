@@ -150,7 +150,7 @@ a{color:inherit}
 .pair>.stack.one{justify-self:stretch;max-width:none}
 </style><style>.pair{opacity:0;transition:opacity .3s}.pair.ready{opacity:1}.pair.glide>*{transition:top .35s ease,background-color .4s,border-color .4s}</style>
 <noscript><style>.pair{opacity:1}</style></noscript>
-<script>setTimeout(()=>document.querySelector('.pair')?.classList.add('ready'),4200)</script><script src="es.js?v=2"></script></head><body>
+<script>setTimeout(()=>document.querySelector('.pair')?.classList.add('ready'),4200)</script><script src="es.js?v=3"></script></head><body>
 <div class="xp-top" id="xp-top" aria-hidden="true"></div>
 <div class="xp" id="xp" aria-hidden="true"><canvas id="xp-c"></canvas></div>
 <button class="xp-next" id="xp-next" type="button" hidden aria-label="Next wallpaper" title="Next wallpaper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
@@ -666,7 +666,9 @@ show();
 <section class="nc" id="sm" hidden aria-labelledby="sm-h">
 <style>
 #sm{text-align:left;padding:16px 20px 14px}
-#sm .nc-h{text-align:center;font-size:16px}
+#sm .nc-h{text-align:center;font-size:16px;padding:0 24px}
+#sm .hint{position:absolute;z-index:3;top:13px;right:14px;color:var(--muted)}
+#sm .hint-note{margin:10px 0 0;text-align:center}
 .sm-img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-top:14px;background:var(--line)}
 .sm-img[hidden]{display:none}
 .sm-place a{position:relative;z-index:1;color:inherit;text-decoration:none}.sm-place a:hover,.sm-place a:focus-visible{text-decoration:underline;text-underline-offset:.18em}.sm-place{margin:16px 0 0;font:400 15px/1.3 var(--text);color:var(--muted)}
@@ -687,7 +689,8 @@ show();
 #sm-toggle span.on{background:#111;color:#fff}
 .sm-none{margin-left:auto;font-size:11px}
 </style>
-<h2 class="nc-h" id="sm-h">Somewhere, Today</h2>
+<h2 class="nc-h" id="sm-h">Local News, Somewhere</h2>
+<button class="hint" id="sm-q" type="button" aria-expanded="false" aria-label="About this" data-tip="A recent story from a local newspaper somewhere in the world, picked from a map grid that covers the whole planet. Switch between the original language and English.">?</button>
 <img class="sm-img" id="sm-img" alt="" referrerpolicy="no-referrer" hidden>
 <p class="sm-place" id="sm-place"></p>
 <h3 class="sm-title"><a id="sm-link" target="_blank" rel="noopener" dir="auto"></a></h3>
@@ -778,35 +781,40 @@ load();setInterval(load,6e5);setInterval(show,3e4);
 
 <section class="nc an" id="an" hidden aria-labelledby="an-h">
 <style>
-#an{padding:10px 10px 10px 14px;text-align:left;--card:#cfe2a8;--line:#aec77a;--muted:#4b5c25}
-.an-row{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:14px;align-items:start;text-decoration:none;color:inherit;-webkit-tap-highlight-color:transparent}
-.an-row:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:10px}
+#an{text-align:left;--card:#cfe2a8;--line:#aec77a;--muted:#4b5c25}
+#an .nc-h{text-align:center;font-size:16px;padding:0 24px}
+#an .hint{position:absolute;z-index:3;top:13px;right:14px;color:var(--muted)}
+#an .hint-note{margin:10px 0 0;text-align:center}
+.an-row{display:block;margin-top:16px;text-decoration:none;color:inherit;-webkit-tap-highlight-color:transparent}
+.an-row:focus-visible{outline:2px solid var(--blue);outline-offset:4px;border-radius:10px}
+.an-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}
 .an-body{min-width:0}
-.an-h{margin:0 0 3px;font:800 12px/1.1 var(--ui);letter-spacing:.14em;text-transform:uppercase}
-.an-sub{margin:0 0 6px;font:400 11.5px/1.25 var(--ui);color:var(--muted);text-wrap:balance}
-.an-n{margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:700 16.5px/1.15 var(--ui);overflow-wrap:anywhere}
+.an-n{margin:0;font:600 25px/1.12 var(--text);overflow-wrap:anywhere;text-wrap:balance}
+.an-n.sci{font-style:italic}
 .an-row:hover .an-n{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.16em}
-.an-k{margin:2px 0 0;font:400 13.5px/1.25 var(--ui);color:#403f3b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.an-x{margin:6px 0 0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;font:400 13px/1.4 var(--text);color:#403f3b;text-wrap:pretty}
-.an-x:empty{display:none}
-.an-m{white-space:nowrap;display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:5px 0 0;font:400 11.5px/1.3 var(--ui);color:var(--muted)}
-.an-go{flex:none;font:700 12.5px/1 var(--ui);color:var(--ink)}
-.an-row:hover .an-go{text-decoration:underline}
-.an-img{display:block;width:116px;height:116px;object-fit:contain;background:#fff;border-radius:9px;margin-top:2px;box-shadow:0 4px 12px rgba(40,50,20,.22)}
+.an-k{margin:9px 0 0;font:700 11px/1.3 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);overflow-wrap:anywhere}
+.an-k:empty,.an-x:empty{display:none}
+.an-x{margin:10px 0 0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden;font:400 14px/1.45 var(--text);color:#403f3b;text-wrap:pretty}
+.an-img{display:block;width:100%;height:auto;max-height:300px;object-fit:contain;background:#fff;border-radius:10px;box-shadow:0 5px 16px rgba(40,50,20,.22)}
 .an-img[hidden]{display:none}
+.an-foot{margin-top:16px;padding-top:11px;border-top:1px solid var(--line);display:flex;align-items:baseline;justify-content:space-between;gap:8px;font:400 11px/1.35 var(--ui);color:var(--muted)}
+.an-go{flex:none;font:700 13px/1 var(--ui);color:var(--ink)}
+.an-row:hover .an-go{text-decoration:underline}
 #an{transition:background-color .4s,border-color .4s}
-@media(max-width:359px){.an-row{gap:8px}.an-m{font-size:10.5px}.an-go{font-size:11.5px}}
+@media(max-width:420px){.an-n{font-size:22px}.an-main{gap:14px}}
 </style>
+<h2 class="nc-h" id="an-h">Newest Animals</h2>
+<button class="hint" id="an-q" type="button" aria-expanded="false" aria-label="About this" data-tip="The most recently described animal species that has a free photo on Wikipedia. It updates as new species are added. Tap the card to meet it.">?</button>
 <a class="an-row" id="an-link" target="_blank" rel="noopener">
+<div class="an-main">
 <div class="an-body">
-<h2 class="an-h" id="an-h">Newest Animals</h2>
-<p class="an-sub">Newest species with a photo on Wikipedia</p>
 <p class="an-n" id="an-n"></p>
 <p class="an-k" id="an-k"></p>
 <p class="an-x" id="an-x"></p>
-<p class="an-m"><span>Source: <span id="an-src">Wikipedia</span></span><span class="an-go">Meet it &rarr;</span></p>
 </div>
 <img class="an-img" id="an-img" alt="" hidden>
+</div>
+<div class="an-foot"><span>Source: <span id="an-src">Wikipedia</span></span><span class="an-go">Meet it &rarr;</span></div>
 </a>
 <script>
 (()=>{
@@ -836,9 +844,21 @@ function tint(src){
   }catch(e){}};
   im.src=src;
 }
+// Description without repeating the category: drop everything up to "species of <category>", keep what follows (family, range...).
+function blurb(t,cat){
+  t=String(t||'').replace(/\s+/g,' ').trim();if(!t)return'';
+  const esc=cat.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const r=cat?t.replace(new RegExp('^.*?\\b(?:sub)?species of '+esc+'\\b[,;]?\\s*','i'),''):t;
+  let o=r!==t?r:t.split(/(?<=[.!?])\s+(?=[A-Z])/).slice(1).join(' ');
+  o=o.trim();if(!o)return'';
+  o=o.charAt(0).toUpperCase()+o.slice(1);return /[.!?]$/.test(o)?o:o+'.';
+}
 function show(a){
   if(!/^https:\/\/en\.wikipedia\.org\//.test(a.url))return;
-  $('an-link').href=a.url;$('an-src').href=a.url;tint(a.img);$('an-n').textContent=a.name;$('an-k').textContent=a.kind;$('an-x').textContent=a.text;
+  $('an-link').href=a.url;tint(a.img);$('an-n').textContent=a.name;
+  $('an-n').classList.toggle('sci',/^[A-Z][a-z]+(?: [a-z-]+){1,2}$/.test(a.name));
+  const cat=String(a.kind||'').replace(/^(sub)?species of /i,'').trim();
+  $('an-k').textContent=cat;$('an-x').textContent=blurb(a.text,cat);
   const im=$('an-img');
   if(a.img){im.onerror=()=>{im.hidden=true};im.src=a.img;im.hidden=false}else{im.hidden=true;im.removeAttribute('src')}
   $('an').hidden=false;
@@ -1035,6 +1055,177 @@ poll();setInterval(poll,10000);setInterval(text,30000);
 let visible=true;new IntersectionObserver(e=>{visible=e[0].isIntersecting}).observe(sec);
 (function loop(){if(visible&&!document.hidden)draw(Date.now());requestAnimationFrame(loop)})();
 new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+})();
+</script>
+</section>
+<section class="nc" id="sr" hidden aria-labelledby="sr-h">
+<style>
+#sr{--card:#e9e2d0;--line:#cdc4a9;--muted:#5b5440;text-align:center}
+#sr .nc-h{padding:0 24px}
+#sr .hint{position:absolute;z-index:3;top:13px;right:14px;color:var(--muted)}
+#sr .hint-note{margin:10px 0 0;text-align:center}
+.sr-frame{position:relative;aspect-ratio:16/9;margin-top:14px;border-radius:10px;overflow:hidden;background:#1d1b16}
+.sr-frame img,.sr-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;display:block}
+.sr-pill{position:absolute;left:9px;top:9px;display:inline-flex;align-items:center;gap:6px;padding:4px 9px 4px 7px;border-radius:999px;background:rgba(20,18,14,.66);color:#fff;font:700 10.5px/1 var(--ui);letter-spacing:.06em;text-transform:uppercase;pointer-events:none}
+.sr-pill i{width:7px;height:7px;border-radius:50%;background:#e7b84a;flex:none}
+.sr-pill.live i{background:#e23b2e}
+.sr-shuf{all:unset;box-sizing:border-box;position:absolute;right:9px;bottom:9px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.92);color:#1b1a16;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.sr-shuf:hover{background:#fff}.sr-shuf:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.sr-shuf svg{width:18px;height:18px}
+.sr-place{margin:14px 0 0;font:600 25px/1.15 var(--text);text-wrap:balance}
+.sr-spot{margin:5px 0 0;font:400 14px/1.35 var(--ui);color:var(--muted)}
+.sr-time{margin:9px 0 0;font:700 11px/1.3 var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.sr-foot{margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line);font:400 11px/1.35 var(--ui);color:var(--muted)}
+.sr-foot a{color:inherit}
+#sr{transition:background-color .4s}
+@media(prefers-reduced-motion:no-preference){.sr-frame img{animation:srin .5s ease}}
+@keyframes srin{from{opacity:.2}to{opacity:1}}
+</style>
+<h2 class="nc-h" id="sr-h">Somewhere, Right Now</h2>
+<button class="hint" id="sr-q" type="button" aria-expanded="false" aria-label="About this" data-tip="A window onto ordinary life somewhere else on Earth. The planet is divided into about 3,000 equal-area cells. The card picks a cell first, then a camera inside it, so a place with one camera is shown as often as a place with a hundred. It prefers cameras where it is light, and every camera comes from a public open-data feed. It changes every 15 minutes, and the shuffle button picks another.">?</button>
+<div class="sr-frame" id="sr-frame">
+<img id="sr-img" alt="" referrerpolicy="no-referrer" decoding="async">
+<span class="sr-pill" id="sr-pill"><i></i><span id="sr-pilltxt"></span></span>
+<button class="sr-shuf" id="sr-shuf" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
+</div>
+<p class="sr-place" id="sr-place"></p>
+<p class="sr-spot" id="sr-spot"></p>
+<p class="sr-time" id="sr-time"></p>
+<p class="sr-foot" id="sr-foot"></p>
+<script>
+(()=>{
+const $=i=>document.getElementById(i),sec=$('sr');
+const SLOT=15*60e3;            /* how long each camera stays, for everyone, in ms */
+const OFFSET=7*60e3;           /* changes at :07, :22, :37 and :52 past the hour */
+const slotOf=ms=>Math.floor((ms-OFFSET)/SLOT),slotAt=n=>n*SLOT+OFFSET;
+const NEAR=650,COOL=10,BAD=6*3600e3;
+const es=()=>document.documentElement.lang==='es';
+const T={en:{still:'Photo, updates every',min:'min',live:'Live',time:'local time',day:'daytime',tw:'twilight',night:'night',src:'Source',shuf:'Show another place',loc:'Camera view'},
+         es:{still:'Foto, se actualiza cada',min:'min',live:'En directo',time:'hora local',day:'de día',tw:'crepúsculo',night:'de noche',src:'Fuente',shuf:'Mostrar otro lugar',loc:'Vista'}};
+const t=k=>T[es()?'es':'en'][k];
+const R=Math.PI/180;
+let CAMS=[],BYCELL=new Map(),cur=null,seq=0,refreshT=0,onScreen=true,lastUser=0,fails=0,slotNow=0;
+function elev(lat,lon,ms){            /* sun height above the horizon, in degrees (good to about a degree) */
+  const d=ms/864e5+2440587.5-2451545;
+  const g=(357.529+.98560028*d)*R,q=280.459+.98564736*d,L=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*R,e=(23.439-4e-7*d)*R;
+  const dec=Math.asin(Math.sin(e)*Math.sin(L)),ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L));
+  const ha=((18.697374558+24.06570982441908*d)*15+lon)*R-ra;
+  return Math.asin(Math.sin(lat*R)*Math.sin(dec)+Math.cos(lat*R)*Math.cos(dec)*Math.cos(ha))/R;
+}
+const km=(a,b)=>{const p=(b.latitude-a.latitude)*R,l=(b.longitude-a.longitude)*R,x=Math.sin(p/2)**2+Math.cos(a.latitude*R)*Math.cos(b.latitude*R)*Math.sin(l/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+function seeded(a){return()=>{a=a+0x6D2B79F5|0;let x=Math.imul(a^a>>>15,1|a);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const bad=()=>{const b=store.get('mpg-sr-bad',{}),n=Date.now();for(const k in b)if(b[k]<n)delete b[k];return b};
+const lit=(c,ms)=>c.night||elev(c.latitude,c.longitude,ms)>-3;
+/* Pick one camera. Cell first (every cell with a usable camera is equally likely), then a camera inside it.
+   Rules are relaxed one step at a time, never to an error: not the same cell or a neighbour of the last one, not a recent camera. */
+function choose(rnd,ms,prev,recent,skip){
+  const ok=c=>!skip.has(c.id)&&lit(c,ms);
+  const run=(noRecent,noNear,noSame)=>{
+    const cells=[];
+    for(const [cell,list] of BYCELL){
+      const l=list.filter(c=>ok(c)&&!(noRecent&&recent.includes(c.id))&&!(prev&&c.id===prev.id));
+      if(!l.length)continue;
+      if(prev&&noSame&&cell===prev.cellId)continue;
+      if(prev&&noNear&&l.every(c=>km(prev,c)<NEAR))continue;
+      cells.push(l);
+    }
+    return cells;
+  };
+  const steps=[[1,1,1],[1,0,1],[0,1,1],[0,0,1],[0,0,0]];
+  let cells=[];for(const s of steps){cells=run(...s);if(cells.length)break}
+  if(!cells.length)return null;
+  const l=cells[Math.floor(rnd()*cells.length)];
+  const bright=l.filter(c=>c.night||elev(c.latitude,c.longitude,ms)>10);
+  const pool=bright.length?bright:l;
+  return pool[Math.floor(rnd()*pool.length)];
+}
+const BLOCK=48;                      /* picks are chained inside 12-hour blocks so that each one can avoid the one before it */
+let chain={start:-1,picks:[]};
+function seededPick(slot){          /* the same camera for everyone during one 15-minute slot */
+  const start=slot-slot%BLOCK;
+  if(chain.start!==start)chain={start,picks:[]};
+  for(let s=start+chain.picks.length;s<=slot;s++){
+    const prev=chain.picks.length?chain.picks[chain.picks.length-1]:null,recent=chain.picks.slice(-6).map(c=>c.id);
+    chain.picks.push(choose(seeded(s*7919+13),slotAt(s),prev,recent,new Set())||prev);
+  }
+  return chain.picks[slot-start];
+}
+function shuffled(){
+  const hist=store.get('mpg-sr-hist',[]),ids=hist.map(h=>h.id).slice(-COOL),b=bad();
+  const prevId=hist.length?hist[hist.length-1].id:null,prev=prevId&&CAMS.find(c=>c.id===prevId)||cur;
+  return choose(Math.random,Date.now(),prev,ids,new Set(Object.keys(b).concat(cur?[cur.id]:[])));
+}
+function remember(c){const h=store.get('mpg-sr-hist',[]);h.push({id:c.id,t:Date.now()});store.set('mpg-sr-hist',h.slice(-40))}
+function when(c){
+  const ms=Date.now(),e=elev(c.latitude,c.longitude,ms);
+  const clock=new Intl.DateTimeFormat(es()?'es':'en-US',{timeZone:c.timezone,hour:'numeric',minute:'2-digit'}).format(ms);
+  return es()?`${t('time')} ${clock} · ${e>0?t('day'):e>-6?t('tw'):t('night')}`:`${clock} ${t('time')} · ${e>0?t('day'):e>-6?t('tw'):t('night')}`;
+}
+function text(){
+  const c=cur;if(!c)return;
+  $('sr-place').textContent=`${c.locality}, ${es()?c.country_es||c.country:c.country}`;
+  $('sr-spot').textContent=`${es()?c.name_es||c.name:c.name} · ${es()?c.region_es||c.region:c.region}`;
+  $('sr-time').textContent=when(c);
+  $('sr-pilltxt').textContent=c.mediaType==='live_video'?t('live'):`${t('still')} ${Math.round(c.refreshSeconds/60)} ${t('min')}`;
+  $('sr-pill').classList.toggle('live',c.mediaType==='live_video');
+  const f=$('sr-foot');f.textContent=`${t('src')}: `;
+  const a=document.createElement('a');a.href=c.sourceUrl;a.target='_blank';a.rel='noopener';a.textContent=c.attribution;f.append(a);
+  $('sr-shuf').setAttribute('aria-label',t('shuf'));$('sr-shuf').title=t('shuf');
+  $('sr-img').alt=`${c.locality}, ${c.country}`;
+}
+const stamp=u=>u+(u.includes('?')?'&':'?')+'t='+Date.now();
+function load(c,done,fail){
+  const im=new Image();im.referrerPolicy='no-referrer';
+  const to=setTimeout(()=>{im.onload=im.onerror=null;fail()},15000);
+  im.onload=()=>{clearTimeout(to);if(im.naturalWidth<80)return fail();done(im)};
+  im.onerror=()=>{clearTimeout(to);fail()};
+  im.src=stamp(c.embedUrl);
+}
+function quarantine(c){const b=bad();b[c.id]=Date.now()+BAD;store.set('mpg-sr-bad',b)}
+function show(c,mine){
+  const my=++seq;
+  load(c,im=>{
+    if(my!==seq)return;
+    cur=c;fails=0;remember(c);
+    const el=$('sr-img');el.src=im.src;
+    text();
+    if(sec.hidden){sec.hidden=false;delete sec.dataset.gone}
+    dispatchEvent(new Event('mpg:layout'));
+    clearTimeout(refreshT);refreshT=setTimeout(refresh,c.refreshSeconds*1000);
+  },()=>{
+    if(my!==seq)return;
+    quarantine(c);
+    const n=shuffled2(c);
+    if(n)show(n);else{ if(!cur){sec.hidden=true;sec.dataset.gone='1';dispatchEvent(new Event('mpg:layout'))} }
+  });
+}
+function shuffled2(c){const b=bad();b[c.id]=1;return choose(Math.random,Date.now(),c,[],new Set(Object.keys(b)))}
+function refresh(){
+  if(!cur)return;
+  if(document.hidden||!onScreen){refreshT=setTimeout(refresh,30000);return}
+  const c=cur,my=seq;
+  load(c,im=>{if(my!==seq)return;fails=0;$('sr-img').src=im.src;refreshT=setTimeout(refresh,c.refreshSeconds*1000)},
+    ()=>{if(my!==seq)return;if(++fails>=3){quarantine(c);const n=shuffled2(c);if(n)show(n);}else refreshT=setTimeout(refresh,60000)});
+}
+function tick(){
+  if(cur)$('sr-time').textContent=when(cur);
+  const s=slotOf(Date.now());
+  if(s!==slotNow){slotNow=s;
+    if(Date.now()-lastUser>60000&&onScreen&&!document.hidden||!cur){const n=seededPick(s);if(n&&(!cur||n.id!==cur.id))show(n)}}
+}
+$('sr-shuf').addEventListener('click',()=>{lastUser=Date.now();const n=shuffled();if(n)show(n,true)});
+new MutationObserver(()=>text()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+if('IntersectionObserver' in window)new IntersectionObserver(e=>{const was=onScreen;onScreen=e[e.length-1].isIntersecting;if(onScreen&&!was&&cur){clearTimeout(refreshT);refreshT=setTimeout(refresh,500)}},{rootMargin:'300px'}).observe(sec);
+fetch('webcams/cameras.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+  CAMS=(d.cameras||[]).filter(c=>c.status==='ok'&&c.embeddingPermitted&&/^https:\/\//.test(c.embedUrl));
+  for(const c of CAMS){if(!BYCELL.has(c.cellId))BYCELL.set(c.cellId,[]);BYCELL.get(c.cellId).push(c)}
+  slotNow=slotOf(Date.now());
+  const b=bad(),first=seededPick(slotNow),pick=first&&!b[first.id]?first:shuffled();
+  if(pick)show(pick);
+  setInterval(tick,10000);
+  window.__sr={cams:()=>CAMS,seededPick,choose,elev,pick:shuffled,cur:()=>cur};
+}).catch(()=>{});
 })();
 </script>
 </section>
@@ -1557,4 +1748,4 @@ fetch('youtube-videos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.re
   show(pick());
 }).catch(()=>{});
 })();
-</script><script src="clocks/home.js?v=5"></script><script src="layout.js?v=14"></script></body></html>
+</script><script src="clocks/home.js?v=5"></script><script src="layout.js?v=15"></script></body></html>

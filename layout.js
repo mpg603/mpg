@@ -1,6 +1,6 @@
 // Home page card placement.
 // Writing and subway never move. The other cards reshuffle at 4am, noon and 8pm New York time (same order for
-// every visitor), then are shared between the columns using a fixed typical height for each card, so a reload never moves anything. Cards are positioned, not moved in the page, so videos and clocks never reload.
+// every visitor), then are shared between the columns by their real heights at the moment the page appears. Cards are positioned, not moved in the page, so videos and clocks never reload.
 (()=>{
 // FOUR COLUMNS: on screens at least 1400px wide the cards go into four columns (a bit narrower). To go back to the
 // three-column page everywhere, change true to false on the next line. Nothing else needs to change.
@@ -13,7 +13,7 @@ function period(){
   return Math.floor((Date.UTC(p.year,p.month-1,p.day,p.hour)/36e5-4)/8);
 }
 function seeded(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const base_=['cell','yt','fs','wx','hu','ipa','sm','an','iss','eq','clockcell'].map($).filter(Boolean);
+const base_=['cell','yt','fs','wx','hu','ipa','sm','an','iss','eq','sr','clockcell'].map($).filter(Boolean);
 let slot=period();
 function order(){
   const r=seeded(slot),a=base_.slice();
@@ -25,9 +25,10 @@ const css=document.createElement('style');
 css.textContent='.pair.placed{display:block;position:relative}.pair.placed>*{position:absolute!important;margin:0!important;max-width:none!important;box-sizing:border-box}';
 document.head.appendChild(css);pair.classList.add('placed');
 // Typical heights. Columns are chosen from these and never from what happened to load this time.
-const DEF={wr:490,sw:390,cell:560,yt:430,fs:142,wx:430,clockcell:420,hu:282,ipa:290,an:205,sm:620,iss:400,eq:600};
+const DEF={wr:490,sw:390,cell:560,yt:430,fs:142,wx:430,clockcell:420,hu:282,ipa:290,an:300,sm:620,iss:400,eq:600,sr:420};
 const start=Date.now();let mode=0,plan=null,width=0,shown=false;
-const tall=e=>DEF[e.id];
+let real=false;// until the page is revealed, typical heights; after that, the heights the cards really have
+const tall=e=>real?e.offsetHeight:DEF[e.id];
 // Try every way of sharing the free cards between n columns; keep the most even.
 function best(n,base){
   const k=free.length,total=n**k,score=new Float32Array(total),hs=new Array(n);let low=Infinity;
@@ -73,7 +74,7 @@ let queued=0,moved=Date.now();const later=()=>{moved=Date.now();if(!queued)queue
 // Stay invisible until the cards have stopped resizing and their data and pictures are in (or 3.2s at most), then fade in. After that, columns are fixed and late changes glide.
 let fonts=false;(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{fonts=true;later()});
 function settled(){
-  if(['yt','an','sm','iss','eq'].some(i=>$(i)&&$(i).hidden&&!$(i).dataset.gone))return false;
+  if(['yt','an','sm','iss','eq','sr'].some(i=>$(i)&&$(i).hidden&&!$(i).dataset.gone))return false;
   if($('fs-t')&&!$('fs-t').textContent)return false;
   if([wr,sw,$('wx')].some(e=>e&&(e.dataset.state==='loading'||/Loading|Cargando/.test(e.innerText))))return false;
   if([...pair.querySelectorAll('img')].some(i=>i.offsetHeight&&i.getAttribute('src')&&i.loading!=='lazy'&&!i.complete))return false;
@@ -82,7 +83,7 @@ function settled(){
 function reveal(){
   const t=Date.now()-start;
   if(t<3200&&!(fonts&&t>450&&Date.now()-moved>250&&settled()))return setTimeout(reveal,60);
-  layout();shown=true;pair.classList.add('ready');
+  real=true;plan=null;layout();shown=true;pair.classList.add('ready');
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setTimeout(()=>pair.classList.add('glide'),350);
 }
 reveal();
