@@ -891,20 +891,21 @@ if(saved?.a&&Date.now()-saved.t<6*3600e3)return;
 #iss .hint{position:absolute;top:13px;right:14px;color:var(--muted)}
 #iss .hint:hover,#iss .hint[aria-expanded=true]{color:var(--ink)}
 #iss-map{display:block;width:100%;aspect-ratio:12/5;margin:14px 0 0}
-.iss-over{display:block;margin:14px 0 0;font:600 25px/1.15 var(--text);text-wrap:balance}
+.iss-where{margin:14px 0 0;min-height:calc(2.3em * 25 / 16 + 1.25em + 4px);display:flex;flex-direction:column;justify-content:center}
+.iss-over{display:block;margin:0;font:600 25px/1.15 var(--text);text-wrap:balance}
 .iss-reg{display:block;margin:4px 0 0;font:italic 400 16px/1.25 var(--text);color:#d8d3c4;text-wrap:balance}
 .iss-reg:empty{display:none}
 .iss-k{display:block;margin:7px 0 0;font:700 11px/1.3 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 #iss .hu-row{margin-top:16px}
 #iss .hu-col+.hu-col{border-left-color:var(--line)}
-#iss .iss-sun{margin:14px 0 0;font:italic 400 15px/1.35 var(--text);color:#d8d3c4}
+#iss .iss-sun{margin:14px 0 0;min-height:calc(2 * 1.35 * 15px);font:italic 400 15px/1.35 var(--text);color:#d8d3c4}
 #iss .nc-foot a{color:inherit}
 </style>
 <span class="nc-h" id="iss-h" role="heading" aria-level="2" style="display:block">Space Station</span>
 <button class="hint" id="iss-q" type="button" aria-expanded="false" aria-label="About this" data-tip="The International Space Station circles Earth about every 93 minutes. The bright dots on the map are where it is daytime. The dotted line is where it will pass next.">?</button>
 <canvas id="iss-map" role="img" aria-label="Map showing where the International Space Station is now"></canvas>
-<span class="iss-over" id="iss-over">&nbsp;</span>
-<span class="iss-reg" id="iss-reg"></span>
+<div class="iss-where"><span class="iss-over" id="iss-over">&nbsp;</span>
+<span class="iss-reg" id="iss-reg"></span></div>
 <span class="iss-k" id="iss-k">Right now</span>
 <div class="hu-row"><div class="hu-col"><span class="hu-n" id="iss-alt">&ndash;</span><span class="hu-l">Altitude</span></div><div class="hu-col"><span class="hu-n" id="iss-spd">&ndash;</span><span class="hu-l">Speed</span></div></div>
 <p class="iss-sun" id="iss-sun"></p>
@@ -1068,7 +1069,11 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 .sr-pill{position:absolute;left:9px;top:9px;display:inline-flex;align-items:center;gap:6px;padding:4px 9px 4px 7px;border-radius:999px;background:rgba(20,18,14,.66);color:#fff;font:700 10.5px/1 var(--ui);letter-spacing:.06em;text-transform:uppercase;pointer-events:none}
 .sr-pill i{width:7px;height:7px;border-radius:50%;background:#e7b84a;flex:none}
 .sr-pill.live i{background:#e23b2e}
-.sr-ctl{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:16px}
+.sr-ctl{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:14px}
+.sr-info{margin-top:16px;display:flex;flex-direction:column;justify-content:center}
+.sr-frame img{transition:opacity .2s}.sr-frame.busy img{opacity:.45}
+.sr-frame.busy::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:srspin .8s linear infinite}
+@keyframes srspin{to{transform:rotate(360deg)}}
 .sr-nav,.sr-shuf{all:unset;box-sizing:border-box;height:36px;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;font:700 13px/1 var(--ui);-webkit-tap-highlight-color:transparent}
 .sr-nav{width:36px;border-radius:50%;border:1.5px solid var(--muted);color:var(--ink)}
 .sr-shuf{padding:0 18px;border-radius:999px;background:var(--ink);color:#fff}
@@ -1076,7 +1081,8 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 .sr-nav:focus-visible,.sr-shuf:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .sr-nav:disabled{opacity:.3;cursor:default}
 .sr-nav svg,.sr-shuf svg{width:17px;height:17px;flex:none}
-.sr-place{margin:14px 0 0;font:600 25px/1.15 var(--text);text-wrap:balance}
+.sr-place{margin:0;font:600 25px/1.15 var(--text);text-wrap:balance}
+.sr-place a{color:inherit;text-decoration:none}.sr-place a:hover{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}
 .sr-spot{margin:5px 0 0;font:400 14px/1.35 var(--ui);color:var(--muted)}
 .sr-time{margin:9px 0 0;font:700 11px/1.3 var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .sr-foot{margin:16px 0 0;padding-top:11px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 14px;font:400 11px/1.35 var(--ui);color:var(--muted);text-align:left}
@@ -1090,13 +1096,15 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 <img id="sr-img" alt="" referrerpolicy="no-referrer" decoding="async">
 <span class="sr-pill" id="sr-pill"><i></i><span id="sr-pilltxt"></span></span>
 </div>
-<p class="sr-place" id="sr-place"></p>
-<p class="sr-spot" id="sr-spot"></p>
-<p class="sr-time" id="sr-time"></p>
 <div class="sr-ctl">
 <button class="sr-nav" id="sr-prev" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
 <button class="sr-shuf" id="sr-shuf" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span id="sr-shuftxt"></span></button>
 <button class="sr-nav" id="sr-next" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+</div>
+<div class="sr-info" id="sr-info">
+<p class="sr-place" id="sr-place"></p>
+<p class="sr-spot" id="sr-spot"></p>
+<p class="sr-time" id="sr-time"></p>
 </div>
 <div class="sr-foot" id="sr-foot"></div>
 <script>
@@ -1127,7 +1135,7 @@ const lit=(c,ms)=>c.night||elev(c.latitude,c.longitude,ms)>-3;
 /* Pick one camera. Cell first (every cell with a usable camera is equally likely), then a camera inside it.
    Rules are relaxed one step at a time, never to an error: not the same cell or a neighbour of the last one, not a recent camera. */
 function choose(rnd,ms,prev,recent,skip){
-  const ok=c=>!skip.has(c.id)&&lit(c,ms);
+  const ok=c=>!skip.has(c.id);
   const run=(noRecent,noNear,noSame)=>{
     const cells=[];
     for(const [cell,list] of BYCELL){
@@ -1139,12 +1147,18 @@ function choose(rnd,ms,prev,recent,skip){
     }
     return cells;
   };
+  const isLit=l=>l.some(c=>lit(c,ms));
   const steps=[[1,1,1],[1,0,1],[0,1,1],[0,0,1],[0,0,0]];
   let cells=[];for(const s of steps){cells=run(...s);if(cells.length)break}
   if(!cells.length)return null;
-  const l=cells[Math.floor(rnd()*cells.length)];
-  const bright=l.filter(c=>c.night||elev(c.latitude,c.longitude,ms)>10);
-  const pool=bright.length?bright:l;
+  /* Light is a preference. Cells in daylight count three times as much as cells in the dark, and while fewer than 10 cells are in daylight the dark ones stay in. */
+  const dayN=cells.filter(isLit).length;
+  if(dayN>=10)cells=cells.filter(isLit);
+  const w=cells.map(l=>isLit(l)?3:1);let r=rnd()*w.reduce((a,b)=>a+b,0),i=0;
+  while(i<cells.length-1&&r>=w[i]){r-=w[i];i++}
+  const l=cells[i],day=l.filter(c=>lit(c,ms)),base=day.length?day:l;
+  const bright=base.filter(c=>c.night||elev(c.latitude,c.longitude,ms)>10);
+  const pool=bright.length?bright:base;
   return pool[Math.floor(rnd()*pool.length)];
 }
 const BLOCK=48;                      /* picks are chained inside 12-hour blocks so that each one can avoid the one before it */
@@ -1171,7 +1185,8 @@ function when(c){
 }
 function text(){
   const c=cur;if(!c)return;
-  $('sr-place').textContent=`${c.locality}, ${es()?c.country_es||c.country:c.country}`;
+  const pl=document.createElement('a');pl.href=`https://www.google.com/maps/search/?api=1&query=${c.latitude},${c.longitude}`;pl.target='_blank';pl.rel='noopener';pl.title=t('maplbl');
+  pl.textContent=`${c.locality}, ${es()?c.country_es||c.country:c.country}`;$('sr-place').replaceChildren(pl);
   $('sr-spot').textContent=`${es()?c.name_es||c.name:c.name} · ${es()?c.region_es||c.region:c.region}`;
   $('sr-time').textContent=when(c);
   $('sr-pilltxt').textContent=c.mediaType==='live_video'?t('live'):`${t('still')} ${Math.round(c.refreshSeconds/60)} ${t('min')}`;
@@ -1184,11 +1199,30 @@ function text(){
   f.replaceChildren(src,links);
   $('sr-shuftxt').textContent=t('shuf');$('sr-prev').setAttribute('aria-label',t('back'));$('sr-prev').title=t('back');$('sr-next').setAttribute('aria-label',t('fwd'));$('sr-next').title=t('fwd');
   $('sr-img').alt=`${c.locality}, ${c.country}`;
+  fit();
+}
+/* The card keeps one height whichever camera is showing: the text area and the footer are as tall as the longest ones need at this width. */
+let fitKey='';
+function fit(){
+  const info=$('sr-info'),foot=$('sr-foot'),w=info.clientWidth;
+  if(!w||!CAMS.length)return;
+  const key=w+(es()?'e':'n');if(key===fitKey)return;fitKey=key;
+  const nm=c=>`${c.locality}, ${es()?c.country_es||c.country:c.country}`,sp=c=>`${es()?c.name_es||c.name:c.name} · ${es()?c.region_es||c.region:c.region}`;
+  const top=CAMS.slice().sort((a,b)=>(nm(b).length+sp(b).length)-(nm(a).length+sp(a).length)).slice(0,4);
+  const box=document.createElement('div');box.setAttribute('aria-hidden','true');box.style.cssText=`position:absolute;visibility:hidden;left:-9999px;top:0;width:${w}px;text-align:center`;
+  const rows=top.map(c=>{const d=document.createElement('div');d.className='sr-info';d.style.margin='0';d.innerHTML='<p class="sr-place"></p><p class="sr-spot"></p><p class="sr-time"></p>';
+    d.children[0].textContent=nm(c);d.children[1].textContent=sp(c);d.children[2].textContent='12:00 PM local time · twilight';box.append(d);return d});
+  const atts=[...new Set(CAMS.map(c=>c.attribution))].sort((a,b)=>b.length-a.length).slice(0,2);
+  const fw=foot.clientWidth||w,frows=atts.map(a=>{const d=document.createElement('div');d.className='sr-foot';d.style.cssText=`margin:0;width:${fw}px`;d.innerHTML='<span>Source: <a></a></span><span class="sr-links"><a>Map ↗</a><a>Camera ↗</a></span>';d.querySelector('a').textContent=a;box.append(d);return d});
+  document.body.append(box);
+  info.style.minHeight=Math.ceil(Math.max(...rows.map(d=>d.offsetHeight)))+'px';
+  foot.style.minHeight=Math.ceil(Math.max(...frows.map(d=>d.offsetHeight)))+'px';
+  box.remove();
 }
 const stamp=u=>u+(u.includes('?')?'&':'?')+'t='+Date.now();
 function load(c,done,fail){
   const im=new Image();im.referrerPolicy='no-referrer';
-  const to=setTimeout(()=>{im.onload=im.onerror=null;fail()},15000);
+  const to=setTimeout(()=>{im.onload=im.onerror=null;fail()},10000);
   im.onload=()=>{clearTimeout(to);if(im.naturalWidth<80)return fail();done(im)};
   im.onerror=()=>{clearTimeout(to);fail()};
   im.src=stamp(c.embedUrl);
@@ -1196,20 +1230,42 @@ function load(c,done,fail){
 function quarantine(c){const b=bad();b[c.id]=Date.now()+BAD;store.set('mpg-sr-bad',b)}
 const HIST=[];let pos=-1;           /* places seen so far, so the arrows can go back and forth */
 function navState(){$('sr-prev').disabled=pos<=0;$('sr-next').disabled=pos>=HIST.length-1}
-function show(c,at){                 /* at: index in HIST when walking back or forward; empty for a new place */
+const frame=$('sr-frame');
+let NEXT=null;                       /* the next shuffle, picked and downloaded ahead of time so the button answers at once */
+function prefetch(){
+  if(NEXT||!CAMS.length||document.hidden||!onScreen)return;
+  const c=shuffled();if(!c)return;
+  const o={c,im:null,t:0,want:null};NEXT=o;
+  load(c,im=>{o.im=im;o.t=Date.now();if(o.want)o.want(im)},()=>{quarantine(c);if(NEXT===o)NEXT=null;if(o.want)o.want(null);else setTimeout(prefetch,600)});
+}
+function shuffleNow(){
+  lastUser=Date.now();
+  let o=NEXT;
+  if(o&&cur&&o.c.id===cur.id){NEXT=null;o=null}
+  if(o&&o.im&&Date.now()-o.t<120000){NEXT=null;show(o.c,undefined,o.im);return}
+  if(o&&!o.im){frame.classList.add('busy');o.want=im=>{if(NEXT===o)NEXT=null;if(im)show(o.c,undefined,im);else{frame.classList.remove('busy');shuffleNow()}};return}
+  NEXT=null;const n=shuffled();if(n)show(n);
+}
+function show(c,at,pre){             /* at: index in HIST when walking back or forward; empty for a new place */
   const my=++seq;
-  load(c,im=>{
+  frame.classList.add('busy');
+  const go=(ok,fail)=>pre?ok(pre):load(c,ok,fail);
+  go(im=>{
     if(my!==seq)return;
+    frame.classList.remove('busy');
     cur=c;fails=0;
     if(at===undefined){HIST.length=pos+1;HIST.push(c);pos=HIST.length-1;remember(c)}else pos=at;
     navState();
     const el=$('sr-img');el.src=im.src;
     text();
     if(sec.hidden){sec.hidden=false;delete sec.dataset.gone}
+    fit();
     dispatchEvent(new Event('mpg:layout'));
     clearTimeout(refreshT);refreshT=setTimeout(refresh,c.refreshSeconds*1000);
+    setTimeout(prefetch,700);
   },()=>{
     if(my!==seq)return;
+    frame.classList.remove('busy');
     quarantine(c);
     if(at!==undefined){HIST.splice(at,1);if(at<pos)pos--;navState()}
     const n=shuffled2(c);
@@ -1230,7 +1286,7 @@ function tick(){
   if(s!==slotNow){slotNow=s;
     if(Date.now()-lastUser>60000&&onScreen&&!document.hidden||!cur){const n=seededPick(s);if(n&&(!cur||n.id!==cur.id))show(n)}}
 }
-$('sr-shuf').addEventListener('click',()=>{lastUser=Date.now();const n=shuffled();if(n)show(n)});
+$('sr-shuf').addEventListener('click',shuffleNow);
 $('sr-prev').addEventListener('click',()=>{if(pos>0){lastUser=Date.now();show(HIST[pos-1],pos-1)}});
 $('sr-next').addEventListener('click',()=>{if(pos<HIST.length-1){lastUser=Date.now();show(HIST[pos+1],pos+1)}});
 new MutationObserver(()=>text()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
@@ -1242,6 +1298,7 @@ fetch('webcams/cameras.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d
   const b=bad(),first=seededPick(slotNow),pick=first&&!b[first.id]?first:shuffled();
   if(pick)show(pick);
   setInterval(tick,10000);
+  if('ResizeObserver' in window)new ResizeObserver(()=>fit()).observe($('sr-info'));
   window.__sr={hist:()=>HIST.map(c=>c.id),pos:()=>pos,cams:()=>CAMS,seededPick,choose,elev,pick:shuffled,cur:()=>cur};
 }).catch(()=>{});
 })();
@@ -1766,4 +1823,4 @@ fetch('youtube-videos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.re
   show(pick());
 }).catch(()=>{});
 })();
-</script><script src="clocks/home.js?v=5"></script><script src="layout.js?v=17"></script></body></html>
+</script><script src="clocks/home.js?v=5"></script><script src="layout.js?v=18"></script></body></html>

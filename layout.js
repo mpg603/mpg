@@ -37,10 +37,10 @@ const tall=e=>real&&ready(e)?hOf(e):DEF[e.id];
 const H=new Map(),hOf=e=>H.has(e)?H.get(e):e.offsetHeight;
 // Try every way of sharing the free cards between n columns; keep the most even.
 function best(n,base){
-  const k=free.length,total=n**k,score=new Float32Array(total),hs=new Array(n);let low=Infinity;
+  const k=free.length,total=n**k,score=new Float32Array(total),hs=new Array(n),ht=free.map(e=>tall(e)+GAP);let low=Infinity;
   for(let code=0;code<total;code++){
     for(let i=0;i<n;i++)hs[i]=base[i];
-    let c=code;for(let i=0;i<k;i++){const q=c%n;c=(c-q)/n;hs[q]+=tall(free[i])+GAP}
+    let c=code;for(let i=0;i<k;i++){const q=c%n;c=(c-q)/n;hs[q]+=ht[i]}
     let max=-Infinity,min=Infinity;for(let i=0;i<n;i++){if(hs[i]>max)max=hs[i];if(hs[i]<min)min=hs[i]}
     const s=max+(max-min);score[code]=s;if(s<low)low=s;
   }
@@ -52,8 +52,8 @@ function best(n,base){
 }
 // Four columns: too many combinations to try them all, so give each card (in this period's shuffled order) to the shortest column.
 function shortest(base){
-  const hs=base.slice(),cols=[];
-  for(const e of free){let q=0;for(let i=1;i<hs.length;i++)if(hs[i]<hs[q]-1)q=i;cols.push(q);hs[q]+=tall(e)+GAP}
+  const hs=base.slice(),cols=[],ht=free.map(e=>tall(e)+GAP);
+  free.forEach((e,j)=>{let q=0;for(let i=1;i<hs.length;i++)if(hs[i]<hs[q]-1)q=i;cols.push(q);hs[q]+=ht[j]})
   return cols;
 }
 function layout(){
@@ -82,7 +82,7 @@ let fonts=false;(document.fonts?document.fonts.ready:Promise.resolve()).then(()=
 // A card is ready when its data and pictures are in.
 function ready(e){
   if(e.hidden||!e.offsetHeight)return false;
-  if((e===wr||e===sw||e.id==='wx')&&(e.dataset.state==='loading'||/Loading|Cargando/.test(e.innerText)))return false;
+  if((e===wr||e===sw||e.id==='wx')&&(e.dataset.state==='loading'||/Loading|Cargando/.test(e.textContent)))return false;
   if(e.id==='fs'&&$('fs-t')&&!$('fs-t').textContent)return false;
   if([...e.querySelectorAll('img')].some(i=>i.offsetHeight&&i.getAttribute('src')&&i.loading!=='lazy'&&!i.complete))return false;
   return [...e.querySelectorAll('iframe')].every(f=>{if(!f.offsetHeight||f.closest('#yt')||f.loading==='lazy')return true;try{const d=f.contentDocument;return !!d&&d.URL!=='about:blank'&&d.readyState==='complete'}catch(x){return true}});
@@ -97,7 +97,7 @@ function reveal(){
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setTimeout(()=>pair.classList.add('glide'),350);
   }
   for(const e of all)if(!e.classList.contains('in')&&e.offsetHeight&&(t>3200||ready(e)))e.classList.add('in');
-  if(t<6000)setTimeout(reveal,80);else looping=false;
+  if(t<6000)setTimeout(reveal,150);else looping=false;
 }
 reveal();
 layout();
