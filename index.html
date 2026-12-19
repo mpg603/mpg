@@ -1179,18 +1179,22 @@ function shuffled(){
   const prevId=hist.length?hist[hist.length-1].id:null,prev=prevId&&CAMS.find(c=>c.id===prevId)||cur;
   return choose(Math.random,Date.now(),prev,ids,new Set(Object.keys(b).concat(cur?[cur.id]:[])));
 }
-function remember(c){const h=store.get('mpg-sr-hist',[]);h.push({id:c.id,t:Date.now()});store.set('mpg-sr-hist',h.slice(-40))}
+function remember(c){const h=store.get('mpg-sr-hist',[]);h.push({id:c.id,t:Date.now()});store.set('mpg-sr-hist',h.slice(-40));store.set('mpg-sr-slot',{slot:slotNow,id:c.id})}
 function when(c){
   const ms=Date.now(),e=elev(c.latitude,c.longitude,ms);
   const clock=new Intl.DateTimeFormat(es()?'es':'en-US',{timeZone:c.timezone,hour:'numeric',minute:'2-digit'}).format(ms);
   return es()?`${t('time')} ${clock} · ${e>0?t('day'):e>-6?t('tw'):t('night')}`:`${clock} ${t('time')} · ${e>0?t('day'):e>-6?t('tw'):t('night')}`;
 }
 function shrink(el,base,min){el.style.fontSize='';const cw=el.clientWidth,sw=el.scrollWidth;if(cw&&sw>cw)el.style.fontSize=Math.max(min,Math.floor(base*cw/sw*10)/10)+'px'}
+/* In the United States the state names the place (Hollywood, Florida); everywhere else the country does. */
+const usa=c=>c.countryCode==='US'&&c.region;
+const placeOf=c=>usa(c)?`${c.locality}, ${es()?c.region_es||c.region:c.region}`:`${c.locality}, ${es()?c.country_es||c.country:c.country}`;
+const spotOf=c=>`${es()?c.name_es||c.name:c.name} · ${usa(c)?(es()?c.country_es||c.country:c.country):(es()?c.region_es||c.region:c.region)}`;
 function text(){
   const c=cur;if(!c)return;
   const pl=document.createElement('a');pl.href=`https://www.google.com/maps/place/${c.latitude},${c.longitude}/@${c.latitude},${c.longitude},10z`;pl.target='_blank';pl.rel='noopener';pl.title=t('maplbl');
-  pl.textContent=`${c.locality}, ${es()?c.country_es||c.country:c.country}`;$('sr-place').replaceChildren(pl);
-  $('sr-spot').textContent=`${es()?c.name_es||c.name:c.name} · ${es()?c.region_es||c.region:c.region}`;
+  pl.textContent=placeOf(c);$('sr-place').replaceChildren(pl);
+  $('sr-spot').textContent=spotOf(c);
   $('sr-time').textContent=when(c);
   shrink($('sr-place'),22,15);shrink($('sr-spot'),14,11);
   $('sr-pilltxt').textContent=c.mediaType==='live_video'?t('live'):`${t('still')} ${Math.round(c.refreshSeconds/60)} ${t('min')}`;
@@ -1211,7 +1215,7 @@ function fit(){
   const info=$('sr-info'),foot=$('sr-foot'),w=info.clientWidth;
   if(!w||!CAMS.length)return;
   const key=w+(es()?'e':'n');if(key===fitKey)return;fitKey=key;
-  const nm=c=>`${c.locality}, ${es()?c.country_es||c.country:c.country}`,sp=c=>`${es()?c.name_es||c.name:c.name} · ${es()?c.region_es||c.region:c.region}`;
+  const nm=placeOf,sp=spotOf;
   const top=CAMS.slice().sort((a,b)=>(nm(b).length+sp(b).length)-(nm(a).length+sp(a).length)).slice(0,4);
   const box=document.createElement('div');box.setAttribute('aria-hidden','true');box.style.cssText=`position:absolute;visibility:hidden;left:-9999px;top:0;width:${w}px;text-align:center`;
   const rows=top.map(c=>{const d=document.createElement('div');d.className='sr-info';d.style.margin='0';d.innerHTML='<p class="sr-place"></p><p class="sr-spot"></p><p class="sr-time"></p>';
@@ -1258,8 +1262,8 @@ function loadLive(c,done,fail){
         onStateChange:e=>{
           if(over&&LIVE&&LIVE.player===e.target){          /* already on screen: hide the picture the instant it pauses, so the pause icon is never seen */
             const h=LIVE.holder;
-            if(e.data===2||e.data===5||e.data===-1){h.style.transition='none';h.style.opacity=0;try{e.target.playVideo()}catch(x){}}
-            else if(e.data===1){h.style.transition='opacity .4s';requestAnimationFrame(()=>{h.style.opacity=1})}
+            if(e.data!==1){clearTimeout(h._t);h.style.transition='none';h.style.opacity=0;if(e.data===2||e.data===5)try{e.target.playVideo()}catch(x){}}
+            else{clearTimeout(h._t);h._t=setTimeout(()=>{h.style.transition='opacity .4s';h.style.opacity=1},2500)}
             return}
           if(over||e.data!==1)return;
           let live=false;try{const d=e.target.getVideoData();live=!!(d&&d.isLive===true)||(e.target.getDuration&&e.target.getDuration()===0)}catch(x){live=true}
@@ -1340,12 +1344,12 @@ $('sr-shuf').addEventListener('click',shuffleNow);
 $('sr-prev').addEventListener('click',()=>{if(pos>0){lastUser=Date.now();show(HIST[pos-1],pos-1)}});
 $('sr-next').addEventListener('click',()=>{if(pos<HIST.length-1){lastUser=Date.now();show(HIST[pos+1],pos+1)}});
 new MutationObserver(()=>text()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-if('IntersectionObserver' in window)new IntersectionObserver(e=>{const was=onScreen;onScreen=e[e.length-1].isIntersecting;if(LIVE){try{onScreen?LIVE.player.playVideo():LIVE.player.pauseVideo()}catch(x){}}if(onScreen&&!was&&cur&&cur.mediaType!=='live_video'){clearTimeout(refreshT);refreshT=setTimeout(refresh,500)}},{rootMargin:'300px'}).observe(sec);
+if('IntersectionObserver' in window)new IntersectionObserver(e=>{const was=onScreen;onScreen=e[e.length-1].isIntersecting;if(onScreen&&!was&&cur&&cur.mediaType!=='live_video'){clearTimeout(refreshT);refreshT=setTimeout(refresh,500)}},{rootMargin:'300px'}).observe(sec);
 fetch('webcams/cameras.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   CAMS=(d.cameras||[]).filter(c=>c.status==='ok'&&c.embeddingPermitted&&/^https:\/\//.test(c.embedUrl));
   for(const c of CAMS){if(!BYCELL.has(c.cellId))BYCELL.set(c.cellId,[]);BYCELL.get(c.cellId).push(c)}
   slotNow=slotOf(Date.now());
-  const b=bad(),first=seededPick(slotNow),pick=first&&!b[first.id]?first:shuffled();
+  const b=bad(),sv=store.get('mpg-sr-slot',null),kept=sv&&sv.slot===slotNow&&CAMS.find(c=>c.id===sv.id),first=seededPick(slotNow),pick=kept&&!b[kept.id]?kept:first&&!b[first.id]?first:shuffled();   /* a reload keeps the camera of this slot */
   if(pick){early=true;cur=pick;text();sec.hidden=false;delete sec.dataset.gone;fit();dispatchEvent(new Event('mpg:layout'));show(pick)}   /* the card appears at once; the picture fades in when ready */
   setInterval(tick,10000);
   if('ResizeObserver' in window)new ResizeObserver(()=>fit()).observe($('sr-info'));
@@ -1377,9 +1381,6 @@ a.eq-pl:hover{text-decoration:underline}
 .eq-sim svg circle{transform-origin:12px 12px}
 .eq-big .eq-m{font-size:34px;color:#ffb199}
 .eq-big .eq-pl{font-size:18px}
-#eq-toast{position:fixed;left:50%;bottom:18px;z-index:60;max-width:min(92vw,460px);transform:translate(-50%,0);opacity:0;pointer-events:none;transition:opacity .25s;background:#4d2a24;color:#f6eee2;border:1px solid #8a5547;border-radius:12px;padding:11px 16px;font:600 14px/1.35 var(--ui);box-shadow:0 10px 30px rgba(0,0,0,.35);text-decoration:none;text-align:left}
-#eq-toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-#eq-toast b{color:#ffb199;margin-right:6px}
 </style>
 <span class="nc-h" id="eq-h" role="heading" aria-level="2" style="display:block">Earthquakes</span>
 <button class="hint" id="eq-q" type="button" aria-expanded="false" aria-label="About this" data-tip="Live earthquakes of magnitude 2.5 and up from the USGS. When a new one is reported while this page is open, this card shakes. Bigger quake, bigger shake.">?</button>
@@ -1390,7 +1391,6 @@ a.eq-pl:hover{text-decoration:underline}
 <span class="eq-k">Biggest</span>
 <span id="eq-big"></span>
 <p class="nc-foot">Source: <a href="https://earthquake.usgs.gov/earthquakes/map/" target="_blank" rel="noopener">USGS</a></p>
-<a id="eq-toast" target="_blank" rel="noopener" role="status" aria-live="polite"></a>
 <script>
 (()=>{
 const sec=document.getElementById('eq'),cv=document.getElementById('eq-map'),g=cv.getContext('2d'),$=i=>document.getElementById(i);
@@ -1409,7 +1409,7 @@ function row(q,big){
   const b=document.createElement('button');b.type='button';b.className='eq-sim';b.innerHTML=SIM;
   b.title=es()?'Repetir esta sacudida':'Replay this shake';b.setAttribute('aria-label',(es()?'Repetir la sacudida de M':'Replay the shake of M')+mag(q)+' '+q.place);
   b.addEventListener('click',()=>{
-    const dur=shake(q.mag);toast(q,0);
+    const dur=shake(q.mag);
     d.classList.add('on');b.classList.add('on');
     setTimeout(()=>{d.classList.remove('on');b.classList.remove('on')},Math.max(1500,dur*1000));
   });
@@ -1518,12 +1518,6 @@ function shake(m){
   if(navigator.vibrate)try{navigator.vibrate(Math.min(600,80+m*50))}catch(e){}
   return end+1;
 }
-function toast(q,more){
-  const t=$('eq-toast');t.href=q.url;
-  t.replaceChildren();const b=document.createElement('b');b.textContent='M'+mag(q);
-  t.append(b,(es()?'Sismo · ':'Earthquake · ')+q.place+(more?(es()?'  (+'+more+' más)':'  (+'+more+' more)'):''));
-  t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),7000);
-}
 function ingest(j){
   const L=j.features.filter(f=>f.properties.mag!=null&&f.geometry).map(f=>({id:f.id,mag:f.properties.mag,place:f.properties.place||'',time:f.properties.time,url:f.properties.url,lon:f.geometry.coordinates[0],lat:f.geometry.coordinates[1]})).sort((a,b)=>b.time-a.time);
   if(!L.length)throw 0;
@@ -1531,7 +1525,7 @@ function ingest(j){
   Q=L;seen=new Set(L.map(q=>q.id));
   sec.hidden=false;sec.dataset.gone='';render();
   window.dispatchEvent(new Event('resize'));
-  if(fresh.length){const top=fresh.reduce((a,b)=>b.mag>a.mag?b:a);latestNew=top;shake(top.mag);toast(top,fresh.length-1)}
+  if(fresh.length){const top=fresh.reduce((a,b)=>b.mag>a.mag?b:a);latestNew=top;shake(top.mag)}
 }
 async function poll(){
   try{const r=await fetch(FEED,{cache:'no-store'});if(!r.ok)throw 0;ingest(await r.json());tried=0}
