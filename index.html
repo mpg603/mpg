@@ -1227,6 +1227,45 @@ function load(c,done,fail){
   im.onerror=()=>{clearTimeout(to);fail()};
   im.src=stamp(c.embedUrl);
 }
+/* Live cameras are YouTube streams in the official player. The player script is only loaded when a live camera comes up. */
+let ytP=null,LIVE=null;
+function ytApi(){
+  if(window.YT&&window.YT.Player)return Promise.resolve();
+  if(ytP)return ytP;
+  ytP=new Promise((res,rej)=>{
+    const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{try{prev&&prev()}catch(e){}res()};
+    const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{ytP=null;rej()};document.head.appendChild(s);
+    setTimeout(()=>{ytP=null;rej()},10000);
+  });
+  return ytP;
+}
+function loadLive(c,done,fail){
+  let over=false,p=null;
+  const holder=document.createElement('div'),inner=document.createElement('div');
+  holder.className='sr-live';holder.style.cssText='position:absolute;inset:0;opacity:0;transition:opacity .4s';holder.append(inner);frame.append(holder);
+  const bail=()=>{if(over)return;over=true;clearTimeout(to);try{p&&p.destroy()}catch(e){}holder.remove();fail()};
+  const to=setTimeout(bail,15000);
+  ytApi().then(()=>{
+    if(over)return;
+    p=new YT.Player(inner,{videoId:c.providerCameraId,host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',
+      playerVars:{autoplay:1,mute:1,controls:1,playsinline:1,rel:0,modestbranding:1,iv_load_policy:3,origin:location.origin},
+      events:{
+        onReady:e=>{try{e.target.mute();e.target.playVideo()}catch(x){}},
+        onStateChange:e=>{
+          if(over||e.data!==1)return;
+          let live=false;try{const d=e.target.getVideoData();live=!!(d&&d.isLive===true)||(e.target.getDuration&&e.target.getDuration()===0)}catch(x){live=true}
+          if(!live)return bail();                      /* a recording is not a live camera */
+          over=true;clearTimeout(to);done({live:true,holder,player:e.target});
+        },
+        onError:()=>bail()}});
+  }).catch(bail);
+}
+function dropLive(l){if(!l)return;try{l.player.destroy()}catch(e){}l.holder.remove()}
+function showMedia(c,im){
+  const img=$('sr-img');
+  if(im&&im.live){dropLive(LIVE);LIVE=im;img.hidden=true;requestAnimationFrame(()=>{im.holder.style.opacity=1})}
+  else{dropLive(LIVE);LIVE=null;img.hidden=false;img.src=im.src}
+}
 function quarantine(c){const b=bad();b[c.id]=Date.now()+BAD;store.set('mpg-sr-bad',b)}
 const HIST=[];let pos=-1;           /* places seen so far, so the arrows can go back and forth */
 function navState(){$('sr-prev').disabled=pos<=0;$('sr-next').disabled=pos>=HIST.length-1}
@@ -1236,6 +1275,7 @@ function prefetch(){
   if(NEXT||!CAMS.length||document.hidden||!onScreen)return;
   const c=shuffled();if(!c)return;
   const o={c,im:null,t:0,want:null};NEXT=o;
+  if(c.mediaType==='live_video'){o.im='live';o.t=Date.now();return}
   load(c,im=>{o.im=im;o.t=Date.now();if(o.want)o.want(im)},()=>{quarantine(c);if(NEXT===o)NEXT=null;if(o.want)o.want(null);else setTimeout(prefetch,600)});
 }
 function shuffleNow(){
@@ -1249,19 +1289,19 @@ function shuffleNow(){
 function show(c,at,pre){             /* at: index in HIST when walking back or forward; empty for a new place */
   const my=++seq;
   frame.classList.add('busy');
-  const go=(ok,fail)=>pre?ok(pre):load(c,ok,fail);
+  const go=(ok,fail)=>c.mediaType==='live_video'?loadLive(c,ok,fail):(pre&&pre!=='live'?ok(pre):load(c,ok,fail));
   go(im=>{
-    if(my!==seq)return;
+    if(my!==seq){if(im&&im.live)dropLive(im);return}
     frame.classList.remove('busy');
     cur=c;fails=0;
     if(at===undefined){HIST.length=pos+1;HIST.push(c);pos=HIST.length-1;remember(c)}else pos=at;
     navState();
-    const el=$('sr-img');el.src=im.src;
+    showMedia(c,im);
     text();
     if(sec.hidden){sec.hidden=false;delete sec.dataset.gone}
     fit();
     dispatchEvent(new Event('mpg:layout'));
-    clearTimeout(refreshT);refreshT=setTimeout(refresh,c.refreshSeconds*1000);
+    clearTimeout(refreshT);if(c.refreshSeconds>0)refreshT=setTimeout(refresh,c.refreshSeconds*1000);
     setTimeout(prefetch,700);
   },()=>{
     if(my!==seq)return;
@@ -1274,7 +1314,7 @@ function show(c,at,pre){             /* at: index in HIST when walking back or f
 }
 function shuffled2(c){const b=bad();b[c.id]=1;return choose(Math.random,Date.now(),c,[],new Set(Object.keys(b)))}
 function refresh(){
-  if(!cur)return;
+  if(!cur||cur.mediaType==='live_video')return;
   if(document.hidden||!onScreen){refreshT=setTimeout(refresh,30000);return}
   const c=cur,my=seq;
   load(c,im=>{if(my!==seq)return;fails=0;$('sr-img').src=im.src;refreshT=setTimeout(refresh,c.refreshSeconds*1000)},
@@ -1290,7 +1330,7 @@ $('sr-shuf').addEventListener('click',shuffleNow);
 $('sr-prev').addEventListener('click',()=>{if(pos>0){lastUser=Date.now();show(HIST[pos-1],pos-1)}});
 $('sr-next').addEventListener('click',()=>{if(pos<HIST.length-1){lastUser=Date.now();show(HIST[pos+1],pos+1)}});
 new MutationObserver(()=>text()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-if('IntersectionObserver' in window)new IntersectionObserver(e=>{const was=onScreen;onScreen=e[e.length-1].isIntersecting;if(onScreen&&!was&&cur){clearTimeout(refreshT);refreshT=setTimeout(refresh,500)}},{rootMargin:'300px'}).observe(sec);
+if('IntersectionObserver' in window)new IntersectionObserver(e=>{const was=onScreen;onScreen=e[e.length-1].isIntersecting;if(LIVE){try{onScreen?LIVE.player.playVideo():LIVE.player.pauseVideo()}catch(x){}}if(onScreen&&!was&&cur&&cur.mediaType!=='live_video'){clearTimeout(refreshT);refreshT=setTimeout(refresh,500)}},{rootMargin:'300px'}).observe(sec);
 fetch('webcams/cameras.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   CAMS=(d.cameras||[]).filter(c=>c.status==='ok'&&c.embeddingPermitted&&/^https:\/\//.test(c.embedUrl));
   for(const c of CAMS){if(!BYCELL.has(c.cellId))BYCELL.set(c.cellId,[]);BYCELL.get(c.cellId).push(c)}
@@ -1299,7 +1339,7 @@ fetch('webcams/cameras.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d
   if(pick)show(pick);
   setInterval(tick,10000);
   if('ResizeObserver' in window)new ResizeObserver(()=>fit()).observe($('sr-info'));
-  window.__sr={hist:()=>HIST.map(c=>c.id),pos:()=>pos,cams:()=>CAMS,seededPick,choose,elev,pick:shuffled,cur:()=>cur};
+  window.__sr={show:(id)=>{const c=CAMS.find(x=>x.id===id);if(c)show(c)},hist:()=>HIST.map(c=>c.id),pos:()=>pos,cams:()=>CAMS,seededPick,choose,elev,pick:shuffled,cur:()=>cur};
 }).catch(()=>{});
 })();
 </script>

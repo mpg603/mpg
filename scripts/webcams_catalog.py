@@ -30,7 +30,23 @@ ROWS = [
  (NZ, "654", "Auckland", "Auckland", "Auckland", "State Highway 16, Carrington Road", "Carretera estatal 16, Carrington Road", -36.87173, 174.71018),
  (NZ, "651", "Millwater, Silverdale", "Auckland", "Auckland", "State Highway 1", "Carretera estatal 1", -36.603273, 174.661741),
 ]
+# YouTube live streams: each one was opened and showed "N watching now" on its watch page, and its embed answered YouTube's oEmbed check.
+# (country, country_es, code, timezone, video id, locality, region, region_es, view, view_es, lat, lon, channel name, channel url)
+YT = [
+ ("Belgium", "Bélgica", "BE", "Europe/Brussels", "TTrzSdVej30", "Oudenaarde", "East Flanders", "Flandes Oriental", "View from the Leeshuis library", "Vista desde la biblioteca Leeshuis", 50.8427, 3.6020, "Stad Oudenaarde", "https://www.youtube.com/@oudenaardestad"),
+ ("Norway", "Noruega", "NO", "Europe/Oslo", "_h_ICRmlXgg", "Måløy", "Vestland", "Vestland", "Town view", "Vista del pueblo", 61.9303, 5.1108, "Live Norway", "https://www.youtube.com/@LiveNorway"),
+ ("Canada", "Canadá", "CA", "America/Moncton", "ykmhNHI6EiM", "Saint John", "New Brunswick", "Nuevo Brunswick", "Peninsula Princess ferry", "Ferri Peninsula Princess", 45.3215, -66.0926, "Tom Fournier", "https://www.youtube.com/@Tomfoolery1972"),
+]
 out = []
+for country, country_es, code, tz, vid, loc, reg, reg_es, name, name_es, lat, lon, chan, chan_url in YT:
+    out.append({
+        "id": f"youtube-{vid}".lower(), "name": name, "name_es": name_es, "locality": loc, "region": reg, "region_es": reg_es,
+        "country": country, "country_es": country_es, "countryCode": code,
+        "latitude": lat, "longitude": lon, "locationKind": "approximate", "timezone": tz, "cellId": cell_of(lat, lon),
+        "category": "town", "night": True, "provider": "youtube", "providerCameraId": vid, "mediaType": "live_video",
+        "refreshSeconds": 0, "embedUrl": f"https://www.youtube-nocookie.com/embed/{vid}", "cameraUrl": f"https://www.youtube.com/watch?v={vid}",
+        "sourceUrl": chan_url, "attribution": f"{chan} (YouTube)",
+        "embeddingPermitted": True, "status": "ok", "lastChecked": CHECKED, "lastSuccessfulCheck": CHECKED})
 for P, cid, loc, reg, reg_es, name, name_es, lat, lon in ROWS:
     out.append({
         "id": f"{P['provider']}-{cid}".lower(), "name": name, "name_es": name_es, "locality": loc, "region": reg, "region_es": reg_es,
