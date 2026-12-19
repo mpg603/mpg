@@ -1011,6 +1011,7 @@ function show(){
   const P=S.code?(S.pl||{}):{},parts=[P.town,P.region,n||P.country].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i);
   document.getElementById('iss-over').textContent=parts[0]||ocean(S.lat,S.lon);
   document.getElementById('iss-reg').textContent=parts.slice(1).join(', ');
+  if(!S.cached)try{localStorage.setItem('mpg-iss',JSON.stringify({at:S.at,lat:S.lat,lon:S.lon,alt:S.alt,vel:S.vel,dir:S.dir,code:S.code||'',pl:S.pl||null}))}catch(e){}
 }
 const clean=x=>typeof x==='string'&&x.trim()&&x.length<60?x.trim():'';
 async function place(lat,lon){
@@ -1025,20 +1026,21 @@ let busy=0,lastCode=0,lastLat=0,lastLon=0;
 async function poll(){
   if(busy)return;busy=1;
   try{
+    const first=!S||S.cached;   /* the first live fix asks for an earlier position at the same time, so the card waits for one round trip, not two */
+    const P2=first?fetch('https://api.wheretheiss.at/v1/satellites/25544/positions?timestamps='+(Math.floor(Date.now()/1000)-20)+'&units=kilometers').then(q=>q.json()).catch(()=>null):null;
     const r=await fetch('https://api.wheretheiss.at/v1/satellites/25544',{cache:'no-store'});
     if(!r.ok)throw 0;const j=await r.json();
     const now=Date.now(),lat=+j.latitude,lon=+j.longitude;
     if(!isFinite(lat)||!isFinite(lon))throw 0;
     /* direction of travel from the previous fix, or from the model on the first one */
     let dir=1;
-    if(S&&Math.abs(lat-S.lat)>.001)dir=lat>S.lat?1:-1;else if(S)dir=S.dir;
-    else{ /* first fix: ask for a position a few seconds earlier */
-      try{const q=await fetch('https://api.wheretheiss.at/v1/satellites/25544/positions?timestamps='+(Math.floor(now/1000)-20)+'&units=kilometers');const a=(await q.json())[0];dir=lat>=+a.latitude?1:-1}catch(e){}
-    }
+    if(!first&&Math.abs(lat-S.lat)>.001)dir=lat>S.lat?1:-1;else if(!first)dir=S.dir;
+    else{try{const a=(await P2)[0];dir=lat>=+a.latitude?1:-1}catch(e){if(S)dir=S.dir}}
     const u=phase(lat,dir),li=Math.atan2(Math.cos(INC)*Math.sin(u),Math.cos(u))/RAD;
     const keep=S&&S.code,keepPl=S&&S.pl;
     S={at:now,lat,lon,alt:+j.altitude,vel:+j.velocity,dir,u,li,code:keep,pl:keepPl};
     sec.hidden=false;sec.dataset.gone='';tried=0;
+    show();text();window.dispatchEvent(new Event('resize'));   /* paint first, name the place after */
     if(!lastCode||now-lastCode>20000||Math.hypot(lat-lastLat,lon-lastLon)>8){
       lastCode=now;lastLat=lat;lastLon=lon;
       let code='';try{const c=await fetch('https://api.wheretheiss.at/v1/coordinates/'+lat.toFixed(4)+','+lon.toFixed(4));const cj=await c.json();code=cj.country_code}catch(e){}
@@ -1052,6 +1054,13 @@ async function poll(){
   busy=0;
 }
 function frame(ts){draw(Date.now());requestAnimationFrame(frame)}
+try{   /* the last known position paints the card at once; the first live fix replaces it */
+  const c=JSON.parse(localStorage.getItem('mpg-iss')||'null');
+  if(c&&Date.now()-c.at<40*60000&&isFinite(c.lat)&&isFinite(c.lon)){
+    const u=phase(c.lat,c.dir);
+    S={at:c.at,lat:c.lat,lon:c.lon,alt:c.alt,vel:c.vel,dir:c.dir,u,li:Math.atan2(Math.cos(INC)*Math.sin(u),Math.cos(u))/RAD,code:c.code||'',pl:c.pl||null,cached:1};
+    sec.hidden=false;sec.dataset.gone='';show();text();window.dispatchEvent(new Event('resize'))}
+}catch(e){}
 poll();setInterval(poll,10000);setInterval(text,30000);
 let visible=true;new IntersectionObserver(e=>{visible=e[0].isIntersecting}).observe(sec);
 (function loop(){if(visible&&!document.hidden)draw(Date.now());requestAnimationFrame(loop)})();
