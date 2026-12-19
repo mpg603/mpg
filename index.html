@@ -754,7 +754,7 @@ function show(){
   const pl=document.createElement('a');pl.target='_blank';pl.rel='noopener';
   pl.href=Number.isFinite(a.latitude)&&Number.isFinite(a.longitude)?'https://www.google.com/maps/place/'+a.latitude+','+a.longitude+'/@'+a.latitude+','+a.longitude+',4z':'https://www.google.com/maps/search/'+encodeURIComponent(a.locality+', '+a.country_or_territory);
   $('sm-place').textContent='';$('sm-place').append(pl);
-  pl.textContent=a.locality===a.country_or_territory?a.locality:a.locality+', '+(a.country_or_territory==='United States'&&a.administrative_region?a.administrative_region:a.country_or_territory);
+  pl.textContent=a.locality===a.country_or_territory?a.locality:a.locality+', '+(a.country_or_territory==='United States'&&a.administrative_region?a.administrative_region:a.country_or_territory==='New Zealand'?'Aotearoa New Zealand':a.country_or_territory);
   const l=$('sm-link');l.href=a.article_url;l.textContent=o?a.original_headline:T.h;l.lang=o?src0:L;
   const x=$('sm-x'),e0=o?clean(a.excerpt):T.x,e=junk(e0)?'':e0;x.textContent=e||'';x.hidden=!e;x.lang=l.lang;
   $('sm-meta').textContent=a.publication_name+' · '+when(a.published_at);
@@ -1007,7 +1007,7 @@ function where(code,pl){
 /* biggest name first: town, then region, then country (the town and region come from a free reverse-geocoding lookup and are English or Spanish) */
 function show(){
   if(!S)return;let n='';
-  if(S.code){try{n=new Intl.DisplayNames([es()?'es':'en'],{type:'region'}).of(S.code)}catch(e){n=''}}
+  if(S.code){try{n=new Intl.DisplayNames([es()?'es':'en'],{type:'region'}).of(S.code)}catch(e){n=''};if(S.code==='NZ')n=es()?'Aotearoa Nueva Zelanda':'Aotearoa New Zealand'}
   const P=S.pl||{},parts=[P.town,P.region,n||P.country].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i);
   document.getElementById('iss-over').textContent=parts[0]||ocean(S.lat,S.lon);
   document.getElementById('iss-reg').textContent=parts.slice(1).join(', ');
@@ -1071,7 +1071,7 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 .sr-pill.live i{background:#e23b2e}
 .sr-ctl{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:14px}
 .sr-info{margin-top:16px;display:flex;flex-direction:column;justify-content:center}
-.sr-frame img{transition:opacity .2s}.sr-frame.busy img{opacity:.45}
+.sr-frame img{transition:opacity .2s;cursor:pointer}.sr-frame.busy img{opacity:.45}
 .sr-frame.busy::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:srspin .8s linear infinite}
 @keyframes srspin{to{transform:rotate(360deg)}}
 .sr-nav,.sr-shuf{all:unset;box-sizing:border-box;height:36px;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;font:700 13px/1 var(--ui);-webkit-tap-highlight-color:transparent}
@@ -1270,6 +1270,7 @@ function quarantine(c){const b=bad();b[c.id]=Date.now()+BAD;store.set('mpg-sr-ba
 const HIST=[];let pos=-1;           /* places seen so far, so the arrows can go back and forth */
 function navState(){$('sr-prev').disabled=pos<=0;$('sr-next').disabled=pos>=HIST.length-1}
 const frame=$('sr-frame');
+$('sr-img').addEventListener('click',()=>{if(cur&&(cur.cameraUrl||cur.embedUrl))window.open(cur.cameraUrl||cur.embedUrl,'_blank','noopener')});
 let NEXT=null;                       /* the next shuffle, picked and downloaded ahead of time so the button answers at once */
 function prefetch(){
   if(NEXT||!CAMS.length||document.hidden||!onScreen)return;

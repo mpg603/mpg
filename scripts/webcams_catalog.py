@@ -36,6 +36,8 @@ YT = [
  ("Belgium", "Bélgica", "BE", "Europe/Brussels", "TTrzSdVej30", "Oudenaarde", "East Flanders", "Flandes Oriental", "View from the Leeshuis library", "Vista desde la biblioteca Leeshuis", 50.8427, 3.6020, "Stad Oudenaarde", "https://www.youtube.com/@oudenaardestad"),
  ("Norway", "Noruega", "NO", "Europe/Oslo", "_h_ICRmlXgg", "Måløy", "Vestland", "Vestland", "Town view", "Vista del pueblo", 61.9303, 5.1108, "Live Norway", "https://www.youtube.com/@LiveNorway"),
  ("Canada", "Canadá", "CA", "America/Moncton", "ykmhNHI6EiM", "Saint John", "New Brunswick", "Nuevo Brunswick", "Peninsula Princess ferry", "Ferri Peninsula Princess", 45.3215, -66.0926, "Tom Fournier", "https://www.youtube.com/@Tomfoolery1972"),
+ ("Czech Republic", "República Checa", "CZ", "Europe/Prague", "mpwfjhmyEzw", "Lanškroun", "Pardubice Region", "Región de Pardubice", "Town square", "Plaza del pueblo", 49.9117, 16.6091, "Nordic Telecom Lanškroun", "https://www.youtube.com/@OMEGAtechsro"),
+ ("Sweden", "Suecia", "SE", "Europe/Stockholm", "v7wWIO7brSM", "Kristianstad", "Skåne County", "Condado de Escania", "Stora Torg square", "Plaza Stora Torg", 56.0314, 14.1534, "Bredband i Kristianstad AB", "https://www.youtube.com/@bredbandikristianstad"),
 ]
 out = []
 for country, country_es, code, tz, vid, loc, reg, reg_es, name, name_es, lat, lon, chan, chan_url in YT:
