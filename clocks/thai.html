@@ -29,15 +29,7 @@ function tell(h){
 const B=[['Morning','#e6c465'],['Afternoon','#d1834b'],['Night','#924b84'],['Late night','#23367b']];
 const pt=(r,a)=>`${r*Math.sin(a)} ${-r*Math.cos(a)}`,make=(p,m)=>$(p).insertAdjacentHTML('beforeend',m);
 const arc=(a,b)=>b-a<.001?'':`M${pt(100,a)}A100 100 0 ${b-a>Math.PI?1:0} 1 ${pt(100,b)}L${pt(88,b)}A88 88 0 ${b-a>Math.PI?1:0} 0 ${pt(88,a)}Z`;
-[[-1,-1],[1,-1],[1,1],[-1,1]];
-// each name curves around its own quarter; the lower two run the other way so they stay upright
-['Morning','Afternoon','Night','Late night'].forEach((name,i)=>{
-  const low=i===1||i===2,r=low?97:91.2,from=i*Math.PI/2,to=from+Math.PI/2;
-  make('curves',`<path id="curve${i}" fill="none" d="M${pt(r,low?to:from)}A${r} ${r} 0 0 ${low?0:1} ${pt(r,low?from:to)}"/>`);
-  make('ring',`<text fill="#171717" stroke="#fff" stroke-width="2" paint-order="stroke" style="font:700 8px Lato;letter-spacing:.5px"><textPath href="#curve${i}" startOffset="50%" text-anchor="middle">${name}</textPath></text>`)});
-const labels=[...$('ring').querySelectorAll('text')];
 B.forEach((c,i)=>{const a=i*Math.PI/2;make('ring',`<path d="${arc(a,a+Math.PI/2)}" fill="${c[1]}" opacity=".1"/><path id="f${i}" fill="${c[1]}"/>`)});
-labels.forEach(t=>$('ring').appendChild(t));
 for(let i=0;i<4;i++){const a=i*Math.PI/2;make('ring',`<path d="M${pt(101,a)}L${pt(87,a)}" stroke="#FAF7ED" stroke-width="2.5"/>`)}
 for(let i=0;i<36;i++){const big=i%6===0;make('marks',`<path d="M0 -81V${big?-72:-78}" stroke="#111" stroke-width="${big?1.8:.9}" transform="rotate(${i*10})"/>`)}
 for(let n=1;n<=6;n++){const [x,y]=pt(59,n*Math.PI/3).split(' ');make('marks',`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" style="font:700 17px Lato">${n}</text>`)}

@@ -10,7 +10,7 @@ function period(){
   return Math.floor((Date.UTC(p.year,p.month-1,p.day,p.hour)/36e5-4)/8);
 }
 function seeded(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const base_=['cell','yt','fs','wx','hu','ipa','sm','an','clockcell'].map($).filter(Boolean);
+const base_=['cell','yt','fs','wx','hu','ipa','sm','an','iss','sp','eq','clockcell'].map($).filter(Boolean);
 let slot=period();
 function order(){
   const r=seeded(slot),a=base_.slice();
@@ -22,19 +22,23 @@ const css=document.createElement('style');
 css.textContent='.pair.placed{display:block;position:relative}.pair.placed>*{position:absolute!important;margin:0!important;max-width:none!important;box-sizing:border-box}';
 document.head.appendChild(css);pair.classList.add('placed');
 // Typical heights. Columns are chosen from these and never from what happened to load this time.
-const DEF={wr:490,sw:390,cell:560,yt:430,fs:142,wx:430,clockcell:540,hu:282,ipa:290,an:590,sm:620};
+const DEF={wr:490,sw:390,cell:560,yt:430,fs:142,wx:430,clockcell:540,hu:282,ipa:290,an:590,sm:620,iss:400,sp:560,eq:600};
 const start=Date.now();let mode=0,plan=null,width=0,shown=false;
 const tall=e=>DEF[e.id];
 // Try every way of sharing the free cards between n columns; keep the most even.
 function best(n,base){
-  const options=[];
-  for(let code=0;code<n**free.length;code++){
-    const h=base.slice(),cols=[];let c=code;
-    for(const e of free){const k=c%n;c=Math.floor(c/n);cols.push(k);h[k]+=tall(e)+GAP}
-    const max=Math.max(...h);options.push({cols,score:max+(max-Math.min(...h))})
+  const k=free.length,total=n**k,score=new Float32Array(total),hs=new Array(n);let low=Infinity;
+  for(let code=0;code<total;code++){
+    for(let i=0;i<n;i++)hs[i]=base[i];
+    let c=code;for(let i=0;i<k;i++){const q=c%n;c=(c-q)/n;hs[q]+=tall(free[i])+GAP}
+    let max=-Infinity,min=Infinity;for(let i=0;i<n;i++){if(hs[i]>max)max=hs[i];if(hs[i]<min)min=hs[i]}
+    const s=max+(max-min);score[code]=s;if(s<low)low=s;
   }
-  const low=Math.min(...options.map(o=>o.score)),good=options.filter(o=>o.score<=low+40);
-  return good[Math.floor(seeded(slot)()*good.length)];
+  let count=0;for(let code=0;code<total;code++)if(score[code]<=low+40)count++;
+  let pick=Math.floor(seeded(slot)()*count),chosen=0;
+  for(let code=0;code<total;code++)if(score[code]<=low+40){if(pick--===0){chosen=code;break}}
+  const cols=[];let c=chosen;for(let i=0;i<k;i++){const q=c%n;c=(c-q)/n;cols.push(q)}
+  return{cols};
 }
 function layout(){
   const W=pair.clientWidth,w=innerWidth,m=w>=1080?3:w>=760?2:1;
@@ -60,7 +64,7 @@ let queued=0,moved=Date.now();const later=()=>{moved=Date.now();if(!queued)queue
 // Stay invisible until the cards have stopped resizing and their data and pictures are in (or 3.2s at most), then fade in. After that, columns are fixed and late changes glide.
 let fonts=false;(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{fonts=true;later()});
 function settled(){
-  if(['yt','an','sm'].some(i=>$(i)&&$(i).hidden))return false;
+  if(['yt','an','sm','iss','sp','eq'].some(i=>$(i)&&$(i).hidden&&!$(i).dataset.gone))return false;
   if($('fs-t')&&!$('fs-t').textContent)return false;
   if([wr,sw,$('wx')].some(e=>e&&(e.dataset.state==='loading'||/Loading|Cargando/.test(e.innerText))))return false;
   if([...pair.querySelectorAll('img')].some(i=>i.offsetHeight&&i.getAttribute('src')&&i.loading!=='lazy'&&!i.complete))return false;

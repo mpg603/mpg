@@ -1,7 +1,8 @@
-"""Finds a paper for every part of the globe that doesn't have one yet.
+"""Finds papers for every inhabited part of the globe.
 
-Once a month it asks Wikidata for newspapers that have a website, keeps the ones located in a grid cell with no
-working source, and hands them to the normal probe, which only lets in papers whose feed actually works.
+Once a month (and once more whenever REVISION goes up) it asks Wikidata for newspapers that have a website. Papers in grid
+cells with fewer than three working sources come first; after that, cells that have some are topped up toward CELL_GOAL,
+emptiest first. Everything goes to the normal probe, which only lets in papers whose feed actually works.
 """
 import json
 import math
@@ -21,7 +22,11 @@ QUERY = """SELECT ?site ?coord ?cc ?lang ?pLabel WHERE {
  OPTIONAL { ?p wdt:P407 ?l. ?l wdt:P218 ?lang. }
  OPTIONAL { ?p rdfs:label ?pLabel. FILTER(LANG(?pLabel) = "en") }
 }"""
-PER_CELL = 5
+WANT = 3         # working papers every cell should have first
+PER_CELL = 10    # candidates tried per cell that is still short, since roughly half won't have a usable feed
+CELL_GOAL = 12   # after that, cells that already have some are topped up to this many
+BULK_LIMIT = 3000  # most extra candidates added in one search (about 1 in 3 turns out to have a working feed)
+REVISION = 2     # raise this to make the next run search again straight away
 GOVERNMENT = re.compile(r"(^|\.)(gov|gob|gouv|govt|go|mil)(\.|$)")
 NOT_PAPERS = re.compile(r"(^|\.)(facebook|instagram|twitter|x|youtube|linkedin|wikipedia|wikimedia|archive|blogspot|wordpress|wixsite|google|issuu|t)\.(com|org|me|co)$")
 
@@ -84,27 +89,36 @@ def nearest_town():
 
 
 def ask():
-    rows, failed = [], 0
-    for t in TYPES:
-        for prop in PLACED_BY:
-            req = urllib.request.Request("https://query.wikidata.org/sparql?format=json&query=" + quote(QUERY % (t, prop)),
-                                         headers={"User-Agent": "SomewhereToday/1.0 (+https://miguelpg.org)"})
-            try:
-                with urllib.request.urlopen(req, timeout=90) as r:
-                    rows += json.load(r)["results"]["bindings"]
-            except Exception as e:
-                failed += 1
-                print(f"::warning::paper search {t}/{prop}: {type(e).__name__}")
+    from concurrent.futures import ThreadPoolExecutor
+    jobs = [(t, prop) for t in TYPES for prop in PLACED_BY]
+
+    def one(job):
+        t, prop = job
+        req = urllib.request.Request("https://query.wikidata.org/sparql?format=json&query=" + quote(QUERY % (t, prop)),
+                                     headers={"User-Agent": "SomewhereToday/1.0 (+https://miguelpg.org)"})
+        try:
+            with urllib.request.urlopen(req, timeout=90) as r:
+                return json.load(r)["results"]["bindings"]
+        except Exception as e:
+            print(f"::warning::paper search {t}/{prop}: {type(e).__name__}")
+            return None
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = list(pool.map(one, jobs))
+    rows = [r for res in results if res for r in res]
     if not rows:
-        raise RuntimeError(f"all {failed} searches failed")
+        raise RuntimeError(f"all {len(jobs)} searches failed")
     return rows
 
 
 def candidates(rows, sources, probes, town):
     host = lambda u: urlparse(u).netloc.lower().removeprefix("www.")
-    covered = {s["healpix_cell_id"] for s in sources if s["active"] and (not s.get("probe") or probes.get(s["source_id"], {}).get("ok"))}
+    working = {}
+    for s in sources:
+        if s["active"] and (not s.get("probe") or probes.get(s["source_id"], {}).get("ok")):
+            working[s["healpix_cell_id"]] = working.get(s["healpix_cell_id"], 0) + 1
     have = {host(s["homepage_url"]) for s in sources}
-    per, out = {}, []
+    found = []
     for row in rows:
         try:
             v = {k: x["value"] for k, x in row.items()}
@@ -115,13 +129,12 @@ def candidates(rows, sources, probes, town):
             continue
         if not h or "." not in h or h in have or NOT_PAPERS.search(h) or GOVERNMENT.search(h) or re.fullmatch(r"Q\d+", name):
             continue
-        cell = cell_of(lat, lon)
-        if cell in covered or per.get(cell, 0) >= PER_CELL:
-            continue
-        per[cell] = per.get(cell, 0) + 1
         have.add(h)
+        found.append((cell_of(lat, lon), h, name, lang, v, lat, lon))
+
+    def entry(cell, h, name, lang, v, lat, lon):
         home = "https://" + urlparse(v["site"]).netloc
-        out.append({
+        return {
             "source_id": "wd-" + re.sub(r"[^a-z0-9]+", "-", h), "publication_name": name, "homepage_url": home,
             "feed_url": home + "/wp-json/wp/v2/posts?per_page=20&_fields=date_gmt,link,title,class_list", "feed_type": "wp",
             "primary_language": lang, "primary_locality": town(lat, lon, country_name(v.get("cc", ""))),
@@ -129,13 +142,33 @@ def candidates(rows, sources, probes, town):
             "latitude": round(lat, 3), "longitude": round(lon, 3), "healpix_cell_id": cell,
             "max_age_hours": 120, "active": True, "mandatory_representation_tags": [], "probe": True,
             "filters": {"exclude_url": "obituar|classified|public-notice|legal-notice|horoscope|weather-forecast|opinion|/sponsored"},
-        })
+        }
+
+    per, out, rest = {}, [], []
+    for item in found:  # first, cells that don't have WANT working papers yet
+        cell = item[0]
+        if working.get(cell, 0) < WANT and per.get(cell, 0) < PER_CELL:
+            per[cell] = per.get(cell, 0) + 1
+            out.append(entry(*item))
+        else:
+            rest.append(item)
+    out.sort(key=lambda s: working.get(s["healpix_cell_id"], 0))  # places with nothing are tested first
+    # then top up cells that already have some, emptiest first, so the globe fills evenly
+    rest.sort(key=lambda it: working.get(it[0], 0) + per.get(it[0], 0))
+    for item in rest:
+        if len(out) >= BULK_LIMIT:
+            break
+        cell = item[0]
+        if working.get(cell, 0) + per.get(cell, 0) >= CELL_GOAL:
+            continue
+        per[cell] = per.get(cell, 0) + 1
+        out.append(entry(*item))
     return out
 
 
 def refresh(sources, state, now, get=ask):
     last = state.get("discover_at")
-    if not last or last < (now - timedelta(days=30)).strftime("%Y-%m-%d"):
+    if not last or last < (now - timedelta(days=30)).strftime("%Y-%m-%d") or state.get("discover_rev") != REVISION:
         try:
             rows = get()
         except Exception as e:
@@ -145,5 +178,6 @@ def refresh(sources, state, now, get=ask):
             new = candidates(rows, sources + old, state.get("probes", {}), nearest_town())
             state["discovered"] = old + new
             state["discover_at"] = now.strftime("%Y-%m-%d")
-            print(f"paper search: {len(new)} new candidates in {len({s['healpix_cell_id'] for s in new})} empty cells")
+            state["discover_rev"] = REVISION
+            print(f"paper search: {len(new)} new candidates in {len({s['healpix_cell_id'] for s in new})} cells")
     return sources + state.get("discovered", [])

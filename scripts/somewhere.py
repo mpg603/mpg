@@ -120,6 +120,25 @@ def fuller(desc, paragraphs):
     return d
 
 
+LATIN = set("en es fr pt it de nl ca gl eu da no sv fo is fi et lv lt pl cs sk sl hr ro hu sq id tr az uz sw".split())
+
+
+def language_of_text(text, declared):
+    """Wikidata and feeds often name the wrong language (an English edition of a Spanish paper, say), so check the words themselves.
+    Only for Latin-script text: the detector has no Georgian, Mongolian and so on."""
+    letters = re.sub(r"[\W\d_]+", "", text or "")
+    if declared not in LATIN or len(letters) < 40 or len(re.findall(r"[A-Za-zÀ-ɏ]", letters)) < 0.9 * len(letters):
+        return declared
+    try:
+        from langdetect import DetectorFactory, detect_langs
+        DetectorFactory.seed = 0
+        top = detect_langs(text)[0]
+    except Exception:
+        return declared
+    code = top.lang.split("-")[0]
+    return code if top.prob >= 0.95 and code in LANGUAGES and code in LATIN else declared
+
+
 def preview_of(url):
     """(photo, opening lines) from the link preview a publisher sets on the article. Either can be None."""
     class Meta(HTMLParser):
@@ -204,6 +223,55 @@ OPINION_TITLE = re.compile(rf"^\W*(?:{OPINION_WORDS})\s*(?:[:：|｜–—\]】�
 OPINION_URL = re.compile(r"/(?:opinions?|opinion-[^/]*|opini[oó]n(?:es)?|opiniao|opinioni?|opinie|opinii|opinia|opini|op-?eds?|commentary|editorials?|editoriale|edito|columns?|columnists?|columnas?|columnistas|colunas?|colunistas|letters(?:-to-the-editor)?|tribune?a?|chroniques?|courrier-des-lecteurs|meinung(?:en)?|kommentare?|kolumn[ae]|leserbriefe?|commenti|lettere|debatt?|meninger|leder|ledare|kronikk?|kronika|insandare|asikter|skodun|skodanir|mielipide|mielipiteet|paakirjoitus|kolumni|felieton|nazory?|komentare?|velemeny|misljenje|komentari?|mnenie|mneniya|kolonk[ai]|apopseis|gorus|yorum|kose-yazilari|yazarlar|nuomones|iritzia|мнение|мнения|колумни|колумне|رأي|الرأي|آراء|社説|コラム|사설|칼럼|오피니언)/", re.I)
 
 
+def _word_filter():
+    """The private blocked-word list: secrets SOMEWHERE_BLOCKED_WORDS (JSON) and the optional SOMEWHERE_BLOCKED_WORDS_2 (more languages),
+    or somewhere/blocked-words.json when testing locally. The lists are merged."""
+    import unicodedata
+    lists = []
+    try:
+        raw = os.environ.get("SOMEWHERE_BLOCKED_WORDS", "").strip()
+        if raw:
+            lists.append(json.loads(raw))
+        else:
+            path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "somewhere", "blocked-words.json")
+            with open(path, encoding="utf8") as f:
+                lists.append(json.load(f))
+    except (OSError, ValueError):
+        return None
+    raw2 = os.environ.get("SOMEWHERE_BLOCKED_WORDS_2", "").strip()
+    if raw2:
+        try:
+            lists.append(json.loads(raw2))
+        except ValueError:
+            print("::warning::SOMEWHERE_BLOCKED_WORDS_2 is not valid JSON and was ignored")
+    lists = [d for d in lists if isinstance(d, dict)]
+    words = [w for d in lists for w in d.get("words", [])]
+    subs = [x for d in lists for x in d.get("substrings", [])]
+    if not words and not subs:
+        return None
+    parts = []
+    for w in words:
+        parts.append(r"\s+".join(re.escape(x).replace(r"\*", r"\w*") for x in unicodedata.normalize("NFC", w.lower()).split()))
+    rx = re.compile(r"(?<!\w)(?:" + "|".join(parts) + r")(?!\w)", re.I) if parts else None
+    return rx, [unicodedata.normalize("NFC", x.lower()) for x in subs]
+
+
+_BLOCKED = _word_filter()
+
+
+def is_blocked(*texts):
+    """True when a headline or excerpt contains a word from the private blocked-word list (original language or English)."""
+    if not _BLOCKED:
+        return False
+    import unicodedata
+    rx, subs = _BLOCKED
+    for t in texts:
+        t = unicodedata.normalize("NFC", (t or "")).lower()
+        if t and ((rx and rx.search(t)) or any(x in t for x in subs)):
+            return True
+    return False
+
+
 def is_opinion(title, link, cats=()):
     return bool(OPINION_TITLE.search(title or "") or OPINION_URL.search(unquote(urlparse(link or "").path))
                 or any(re.fullmatch(OPINION_WORDS, (c or "").strip(), re.I) for c in cats))
@@ -253,7 +321,7 @@ def articles(source, raw, now):
             continue
         if re.search(r"sponsored|patrocinad|publirreportaje|advertorial|classifieds", " ".join(cats), re.I):
             continue
-        if is_opinion(title, link, cats):
+        if is_opinion(title, link, cats) or is_blocked(title):
             continue
         out.append({"title": title, "url": link, "published": when})
     return sorted(out, key=lambda a: a["published"], reverse=True)
@@ -431,7 +499,8 @@ def run(cfg, sources, state, public, now, get=fetch, preview=lambda url: (None, 
     slots = slot_times(cfg, now - timedelta(hours=3), horizon)
     past = [t for t in slots if t <= now]
     wanted = past[-1:] + [t for t in slots if t > now]
-    have = {a["slot_id"]: a for a in public.get("slots", []) if not is_opinion(a.get("original_headline"), a.get("article_url"))}
+    have = {a["slot_id"]: a for a in public.get("slots", []) if not is_opinion(a.get("original_headline"), a.get("article_url"))
+            and not is_blocked(a.get("original_headline"), a.get("english_headline"), a.get("excerpt"), a.get("english_excerpt"))}
     feeds = {}
     for t in wanted:
         sid = iso(t)
@@ -463,6 +532,13 @@ def run(cfg, sources, state, public, now, get=fetch, preview=lambda url: (None, 
     for a in have.values():  # looked up once per headline, including ones queued before photos existed
         if parse_date(a["display_until"] or iso(horizon)) <= now:
             continue
+        if a.get("lang_v") != 1 and a.get("excerpt"):
+            a["lang_v"] = 1
+            lang = language_of_text(a["original_headline"] + ". " + a["excerpt"], a["original_language_code"])
+            if lang != a["original_language_code"]:
+                a["original_language_code"], a["original_language_name"] = lang, LANGUAGES.get(lang, lang)
+                a["english_excerpt"] = None
+                a["english_headline"], a["translation_status"] = translate(a["original_headline"], lang, state, cfg, now)
         if a.get("preview_v") != 4:
             photo, text = preview(a["article_url"])
             a["image_url"] = photo or a.get("image_url")
@@ -472,6 +548,8 @@ def run(cfg, sources, state, public, now, get=fetch, preview=lambda url: (None, 
         a["excerpt"] = opening(a["excerpt"] or "")
         if a["excerpt"] and not a.get("english_excerpt") and a["original_language_code"] != "en":
             a["english_excerpt"] = translate(a["excerpt"], a["original_language_code"], state, cfg, now)[0]
+    for k in [k for k, a in have.items() if is_blocked(a.get("original_headline"), a.get("english_headline"), a.get("excerpt"), a.get("english_excerpt"))]:
+        del have[k]  # blocked once its text or translation is known; the slot is picked again next run
     old = lambda stamp, days: parse_date(stamp.split("#")[0]) < now - timedelta(days=days)
     state["used"] = {u: d for u, d in state["used"].items() if not old(d, 45)}
     state["translations"] = {k: v for k, v in state["translations"].items() if not old(v["used"], 45)}
@@ -497,6 +575,9 @@ def save(path, data):
 
 
 if __name__ == "__main__":
+    if _BLOCKED is None:
+        sys.exit("The blocked-word list is missing or unreadable. Add it as the SOMEWHERE_BLOCKED_WORDS secret "
+                 "(Settings > Secrets and variables > Actions). Nothing was changed, so the published headlines stay as they are.")
     d, state_path, out_path = sys.argv[1:4]
     cfg = load(os.path.join(d, "config.json"), None)
     sources = load(os.path.join(d, "sources.json"), None)["sources"]

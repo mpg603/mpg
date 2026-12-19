@@ -1,0 +1,3 @@
+# private files that must never be committed
+*PRIVATE*
+somewhere/blocked-words.json

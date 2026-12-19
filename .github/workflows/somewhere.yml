@@ -47,11 +47,13 @@ jobs:
             echo "Could not tell whether saved state exists; stopping so it isn't overwritten."
             exit 1
           fi
-      - run: pip install -q geonamescache
+      - run: pip install -q geonamescache langdetect
       - name: Prepare headlines
         env:
           AZURE_TRANSLATOR_KEY: ${{ secrets.AZURE_TRANSLATOR_KEY }}
           AZURE_TRANSLATOR_REGION: ${{ secrets.AZURE_TRANSLATOR_REGION }}
+          SOMEWHERE_BLOCKED_WORDS: ${{ secrets.SOMEWHERE_BLOCKED_WORDS }}
+          SOMEWHERE_BLOCKED_WORDS_2: ${{ secrets.SOMEWHERE_BLOCKED_WORDS_2 }}
         run: python scripts/somewhere.py somewhere "$RUNNER_TEMP/sw/state.json" "$RUNNER_TEMP/sw/headlines.json"
       - name: Publish
         env:

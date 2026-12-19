@@ -390,7 +390,7 @@ a.wx-cell:hover,a.wx-cell:focus-visible{background:#ffffff3d}
 
   function carousel(track) {
     const nav = root.querySelector('.wx-nav'), ring = nav.querySelector('.wx-ring'), fill = nav.querySelector('.wx-fill');
-    const pages = track.children.length, WAIT = 9000;
+    const pages = track.children.length, WAIT = 12000;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let page = Math.floor(Math.random() * pages), spent = 0, last = null, held = false;
     const dots = Array.from({ length: pages }, (_, i) => {
@@ -578,36 +578,36 @@ tick();setInterval(tick,40);
 const S=[
 ["ɬ", "Voiceless alveolar lateral fricative", "Put your tongue where you say L, then blow around its sides.", "Welsh", "llan", "ɬan", "parish", "Zulu, Navajo, Xhosa and Greenlandic"],
 ["ɮ", "Voiced alveolar lateral fricative", "An L with friction and your voice on.", "Zulu", "dlala", "ɮaːla", "play", "Mongolian and Xhosa"],
-["θ", "Voiceless dental fricative", "Tongue against your front teeth, and blow.", "English", "think", "θɪŋk", "", "Greek, Icelandic, Welsh and Castilian Spanish"],
-["ð", "Voiced dental fricative", "Tongue against your front teeth, with your voice on.", "English", "this", "ðɪs", "", "Greek, Icelandic, Welsh and Albanian"],
-["ç", "Voiceless palatal fricative", "Start saying “yes” and whisper the y hard.", "German", "ich", "ɪç", "I", "Irish, Greek, Norwegian and Icelandic"],
-["x", "Voiceless velar fricative", "Put your tongue where you say K, but let air through.", "Scots", "loch", "lɔx", "lake", "German, Russian, Polish and Greek"],
-["ɣ", "Voiced velar fricative", "A G that never quite closes.", "Greek", "γάλα", "ˈɣala", "milk", "Arabic, Irish and Icelandic"],
-["χ", "Voiceless uvular fricative", "Friction further back than K, against the uvula.", "Welsh", "chwech", "χweːχ", "six", "Hebrew, Lakota and Tlingit"],
+["θ", "Voiceless dental fricative", "Tongue against your front teeth, and blow.", "English", "think", "θɪŋk", "", "Greek, Arabic, Icelandic, Welsh and Castilian Spanish"],
+["ð", "Voiced dental fricative", "Tongue against your front teeth, with your voice on.", "English", "this", "ðɪs", "", "Greek, Arabic, Spanish, Danish, Icelandic, Welsh and Albanian"],
+["ç", "Voiceless palatal fricative", "Start saying “yes” and whisper the y hard.", "German", "ich", "ɪç", "I", "Irish, Greek, Japanese, Norwegian and Icelandic"],
+["x", "Voiceless velar fricative", "Put your tongue where you say K, but let air through.", "Scots", "loch", "lɔx", "lake", "German, Russian, Spanish, Mandarin, Arabic, Polish and Greek"],
+["ɣ", "Voiced velar fricative", "A G that never quite closes.", "Greek", "γάλα", "ˈɣala", "milk", "Arabic, Spanish, Irish and Icelandic"],
+["χ", "Voiceless uvular fricative", "Friction further back than K, against the uvula.", "Welsh", "chwech", "χweːχ", "six", "Hebrew, Arabic, Lakota and Tlingit"],
 ["ħ", "Voiceless pharyngeal fricative", "Narrow your throat and breathe out, as if fogging glass.", "Arabic", "حارّ", "ħaːrr", "hot", "Maltese, Somali and Kabyle"],
 ["ʕ", "Voiced pharyngeal fricative", "Squeeze your throat while voicing.", "Arabic", "عين", "ʕajn", "eye", "Somali and Kabyle"],
 ["ɸ", "Voiceless bilabial fricative", "Blow through nearly closed lips, as if cooling soup.", "Japanese", "ふね", "ɸɯne", "boat", "Ewe"],
-["ʔ", "Glottal stop", "Shut your vocal folds for an instant.", "English", "uh-oh", "ˈʔʌʔoʊ", "", "Hawaiian, Arabic, Tongan and Samoan"],
+["ʔ", "Glottal stop", "Shut your vocal folds for an instant.", "English", "uh-oh", "ˈʔʌʔoʊ", "", "Hawaiian, Arabic, German, Thai, Tongan and Samoan"],
 ["q", "Voiceless uvular plosive", "A K made as far back as your tongue will go.", "Arabic", "قلب", "qalb", "heart", "Quechua, Inuktitut, Greenlandic and Kazakh"],
-["ɲ", "Palatal nasal", "An N with the middle of your tongue on the roof of your mouth.", "Spanish", "año", "ˈaɲo", "year", "French, Italian, Catalan and Hungarian"],
-["ŋ", "Velar nasal", "Close as for G and hum through your nose.", "English", "sing", "sɪŋ", "", "Vietnamese, Swahili, Cantonese and Māori"],
-["r", "Alveolar trill", "Let the tip of your tongue flutter behind your teeth.", "Spanish", "perro", "ˈpero", "dog", "Italian, Finnish, Hungarian and Arabic"],
-["ɾ", "Alveolar tap", "One quick flick of the tongue.", "Spanish", "pero", "ˈpeɾo", "but", "American English, Turkish, Japanese and Korean"],
+["ɲ", "Palatal nasal", "An N with the middle of your tongue on the roof of your mouth.", "Spanish", "año", "ˈaɲo", "year", "French, Italian, Portuguese, Polish, Catalan, Hungarian and Vietnamese"],
+["ŋ", "Velar nasal", "Close as for G and hum through your nose.", "English", "sing", "sɪŋ", "", "German, Mandarin, Cantonese, Korean, Thai, Indonesian, Vietnamese, Swahili and Māori"],
+["r", "Alveolar trill", "Let the tip of your tongue flutter behind your teeth.", "Spanish", "perro", "ˈpero", "dog", "Italian, Russian, Polish, Finnish, Hungarian and Arabic"],
+["ɾ", "Alveolar tap", "One quick flick of the tongue.", "Spanish", "pero", "ˈpeɾo", "but", "Portuguese, American English, Turkish, Japanese and Korean"],
 ["ʀ", "Uvular trill", "The uvula flutters against the back of the tongue.", "German", "rot", "ʀoːt", "red", "some French and Dutch accents"],
 ["ʙ", "Bilabial trill", "Let your lips flutter, like saying “brrr” when you’re cold.", "", "", "", "", "Nias and Kele"],
 ["ʎ", "Palatal lateral approximant", "An L made with the middle of the tongue.", "Italian", "figlio", "ˈfiʎːo", "son", "Portuguese, Catalan, Quechua and Aymara"],
-["y", "Close front rounded vowel", "Say “ee”, then round your lips without moving your tongue.", "French", "lune", "lyn", "moon", "German, Turkish, Finnish and Mandarin"],
-["ɯ", "Close back unrounded vowel", "Say “oo”, then spread your lips without moving your tongue.", "Turkish", "kız", "kɯz", "girl", "Korean and Scottish Gaelic"],
-["ɨ", "Close central unrounded vowel", "Halfway between “ee” and “oo”, lips unrounded.", "Romanian", "mână", "ˈmɨnə", "hand", "Russian and Guaraní"],
-["œ", "Open-mid front rounded vowel", "Say the e in “bet”, then round your lips.", "French", "sœur", "sœʁ", "sister", "German and Turkish"],
+["y", "Close front rounded vowel", "Say “ee”, then round your lips without moving your tongue.", "French", "lune", "lyn", "moon", "German, Turkish, Finnish, Mandarin, Hungarian, Swedish and Dutch"],
+["ɯ", "Close back unrounded vowel", "Say “oo”, then spread your lips without moving your tongue.", "Turkish", "kız", "kɯz", "girl", "Korean, Japanese, Vietnamese, Thai and Scottish Gaelic"],
+["ɨ", "Close central unrounded vowel", "Halfway between “ee” and “oo”, lips unrounded.", "Romanian", "mână", "ˈmɨnə", "hand", "Russian, Polish and Guaraní"],
+["œ", "Open-mid front rounded vowel", "Say the e in “bet”, then round your lips.", "French", "sœur", "sœʁ", "sister", "German, Turkish, Swedish and Norwegian"],
 ["ǃ", "Postalveolar click", "Pull the tongue down from behind the gums for a hollow pop.", "Xhosa", "iqanda", "iˈǃanda", "egg", "Zulu, Khoekhoe and Sandawe"],
 ["ǀ", "Dental click", "The sound written “tsk”.", "Zulu", "icici", "iˈǀiǀi", "earring", "Xhosa, Khoekhoe and Sandawe"],
 ["ǁ", "Alveolar lateral click", "The click people use to urge on a horse.", "Zulu", "ixoxo", "iˈǁɔǁɔ", "frog", "Xhosa, Khoekhoe and Sandawe"],
-["kʼ", "Velar ejective plosive", "Close your vocal folds, say K, and pop it with the trapped air.", "Georgian", "კაცი", "kʼatsʰi", "man", "Navajo, Amharic and Lakota"],
-["ɓ", "Voiced bilabial implosive", "A B made while pulling your larynx down.", "Hausa", "ɓera", "ɓeːra", "mouse", "Sindhi, Fula and Khmer"],
+["kʼ", "Velar ejective plosive", "Close your vocal folds, say K, and pop it with the trapped air.", "Georgian", "კაცი", "kʼatsʰi", "man", "Navajo, Amharic, Quechua and Lakota"],
+["ɓ", "Voiced bilabial implosive", "A B made while pulling your larynx down.", "Hausa", "ɓera", "ɓeːra", "mouse", "Sindhi, Fula, Khmer, Vietnamese and Zulu"],
 ["ⱱ", "Labiodental flap", "Tuck your lower lip behind your top teeth and flick it out.", "", "", "", "", "Mono"],
 ["ʂ", "Voiceless retroflex sibilant", "A “sh” with the tongue tip curled back.", "Mandarin", "山", "ʂan", "mountain", "Polish, Russian and Swedish"],
-["ɕ", "Voiceless alveolo-palatal sibilant", "A “sh” with the tongue pushed up and forward.", "Polish", "śnieg", "ɕɲɛk", "snow", "Japanese, Mandarin, Swedish and Korean"]];
+["ɕ", "Voiceless alveolo-palatal sibilant", "A “sh” with the tongue pushed up and forward.", "Polish", "śnieg", "ɕɲɛk", "snow", "Japanese, Mandarin, Russian, Swedish and Korean"]];
 const M=['ea','6f','80','6a','ab','0f','47','c8','b2','cd','41','4d','19','46','39','ce','a0','cb','e7','d9','ea','e8','53','00','3c','1f','f4','a0','31','2c','b1','0b'];
 const $=i=>document.getElementById(i);
 const d=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}).format(new Date());
@@ -852,6 +852,390 @@ if(saved?.a&&Date.now()-saved.t<6*3600e3)return;
   const y=new Date().getFullYear(),a=await newest(y)||await newest(y-1);
   if(!a)return;show(a);try{localStorage.setItem(KEY,JSON.stringify({t:Date.now(),a}))}catch(e){}
 })().catch(()=>{});
+})();
+</script>
+</section>
+<section class="nc" id="iss" hidden aria-labelledby="iss-h">
+<style>
+#iss{--card:#14223f;--line:#2b3f66;--muted:#9fb0cf;--ink:#f3efe2}
+#iss .hint{position:absolute;top:13px;right:14px;color:var(--muted)}
+#iss .hint:hover,#iss .hint[aria-expanded=true]{color:var(--ink)}
+#iss-map{display:block;width:100%;aspect-ratio:12/5;margin:14px 0 0}
+.iss-over{display:block;margin:14px 0 0;font:600 25px/1.15 var(--text);text-wrap:balance}
+.iss-k{display:block;margin:7px 0 0;font:700 11px/1.3 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+#iss .hu-row{margin-top:16px}
+#iss .hu-col+.hu-col{border-left-color:var(--line)}
+#iss .iss-sun{margin:14px 0 0;font:italic 400 15px/1.35 var(--text);color:#d8d3c4}
+#iss .nc-foot a{color:inherit}
+</style>
+<span class="nc-h" id="iss-h" role="heading" aria-level="2" style="display:block">Space Station</span>
+<button class="hint" id="iss-q" type="button" aria-expanded="false" aria-label="About this" data-tip="The International Space Station circles Earth about every 93 minutes. The bright dots on the map are where it is daytime. The dotted line is where it will pass next.">?</button>
+<canvas id="iss-map" role="img" aria-label="Map showing where the International Space Station is now"></canvas>
+<span class="iss-over" id="iss-over">&nbsp;</span>
+<span class="iss-k" id="iss-k">Right now</span>
+<div class="hu-row"><div class="hu-col"><span class="hu-n" id="iss-alt">&ndash;</span><span class="hu-l">Altitude</span></div><div class="hu-col"><span class="hu-n" id="iss-spd">&ndash;</span><span class="hu-l">Speed</span></div></div>
+<p class="iss-sun" id="iss-sun"></p>
+<p class="nc-foot">Source: <a href="https://wheretheiss.at" target="_blank" rel="noopener">wheretheiss.at</a></p>
+<script>
+(()=>{
+const sec=document.getElementById('iss'),cv=document.getElementById('iss-map'),g=cv.getContext('2d');
+const MASK="000003e4af807fff0000000600ffffe00000,80f0037eeff03ffe000030061fffffffff00,03fffffeff783ffc0000f8009bffffffff4e,07fffffffe3e3fc1c0000000000000000000,03ffffffff5c1f01c01fffffffffffffffff,03ffffffe0700e00003e7ffffffffffffffc,01e0ffffe07e0000003e7ffffffffffff180,00801ffffc7f0000021efffffffffffe0380,00001ffffeffc0000f3fffffffffffff8300,000007ffffffc0000bffffffffffffffc000,000003fffffee00003ffffffffffffff4000,000003ffffff000001fffffffffffffe8000,000003fffff8000007fff1effffffffcc000,000003ffffe000000f97fff7fffffff08000,000003ffffc000000f04fff7ffffff308000,000001ffffc0000007f01fffffffffb78000,000000ffff80000007f803ffffffff0e0000,0000007fff0000000ffeffffffffff880000,0000003fc10000001fffffffffffff800000,0000001f810000003ffffff3ffffff000000,00000007810000007ffffdff1ffffe800000,0000000388c000007ffffeff0ff7f8000000,00000003f81000007ffffefe07c7f0000000,00000000fc0000007fffff7c0783f0800000,000000001e0000007fffffe00301f0c00000,00000000063800003ffffff0030170400000,0000000003ff00003ffffff0018100600000,00000000007fc0001ffffff0008082200000,00000000007ff000001fffe00003c6000000,0000000000fff000000fffc00001ced00000,0000000001fffc00001fff800000ce840000,0000000001ffff80000fff0000006e87c000,0000000000ffffc00007ff0000003801e000,0000000000ffffc00007ff0000000d81f000,00000000007fff800007ff00000000040000,00000000007fff800007ff900000000ec000,00000000003fff80000fff300000007ec000,00000000000fff000007fe70000000ffe000,00000000000fff000007fc70000003fff000,00000000000ffe000007fc60000007fff800,00000000001ff8000003f800000007fff800,00000000001ff8000003f800000003fffc00,00000000001ff0000001f000000003fff800,00000000001fe0000001e000000003c3f800,00000000001f80000000000000000000f004,00000000003f800000000000000000006002,00000000003e000000000000000000002006,00000000003c000000000000000000000018,000000000038000000000000000000000010,000000000038000000000000000000000000,000000000038000000000000000000000000,000000000018000000000000000000000000,000000000000000000000000000000000000,000000000000000000000000000000000000,000000000000000000000000000000000000,000000000000000000000000000000000000,00000000000600000000000e0000fe7fc000,0000000000060000000006fff1fffffffe00,00000001803e00000fffffffeffffffffff0,00003fe1ffff00007ffffffffffffffffff0".split(',').map(h=>{let s='';for(const c of h)s+=parseInt(c,16).toString(2).padStart(4,'0');return s});
+window.mpgLand=MASK;
+const COLS=144,ROWS=60,STEP=2.5,INC=51.64*Math.PI/180,PERIOD=92.9*60,R=6371,RAD=Math.PI/180;
+const OMEGA=360/86164.1; /* Earth turns this many degrees per second */
+const es=()=>document.documentElement.lang==='es';
+const T={en:{now:'Right now',ocean:'Open ocean',pac:'Pacific Ocean',atl:'Atlantic Ocean',ind:'Indian Ocean',arc:'Arctic Ocean',sou:'Southern Ocean',rise:'Sun rises for the crew in',set:'Sun sets for the crew in',min:'min',alt:'mi',spd:'mph',full:'In sunlight for its whole next orbit'},
+es:{now:'Ahora mismo',ocean:'Mar abierto',pac:'Océano Pacífico',atl:'Océano Atlántico',ind:'Océano Índico',arc:'Océano Ártico',sou:'Océano Austral',rise:'Sale el sol para la tripulación en',set:'Se pone el sol para la tripulación en',min:'min',alt:'km',spd:'km/h',full:'Al sol durante toda su próxima órbita'}};
+const t=k=>T[es()?'es':'en'][k];
+let S=null,tried=0; /* S: last real fix {at, lat, lon, alt, vel, dir} */
+function ocean(lat,lon){
+  if(lat>66)return t('arc');if(lat<-50)return t('sou');
+  if(lon>20&&lon<120&&lat<30)return t('ind');
+  if(lon>=-70&&lon<=20)return t('atl');
+  return t('pac');
+}
+/* Circular-orbit model: phase u from latitude and direction of travel. Good for about an hour either side. */
+function phase(lat,dir){const s=Math.max(-1,Math.min(1,Math.sin(lat*RAD)/Math.sin(INC)));let u=Math.asin(s);return dir>=0?u:Math.PI-u}
+function at(ts){ /* position at time ts (ms) from the model */
+  const dt=(ts-S.at)/1000,u=S.u+2*Math.PI*dt/PERIOD;
+  const lat=Math.asin(Math.sin(INC)*Math.sin(u))/RAD;
+  const li=Math.atan2(Math.cos(INC)*Math.sin(u),Math.cos(u))/RAD,li0=S.li;
+  let d=li-li0;d=((d%360)+540)%360-180; /* unwrap relative to the fix */
+  let lon=S.lon+d-OMEGA*dt;
+  lon=((lon+540)%360)-180;
+  return{lat,lon,u};
+}
+function sunAt(ts){
+  const d=new Date(ts),doy=(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-Date.UTC(d.getUTCFullYear(),0,0))/864e5;
+  const B=2*Math.PI*(doy-81)/364,eot=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B);
+  const dec=23.44*Math.sin(2*Math.PI*(doy-80)/365.25);
+  const h=d.getUTCHours()+d.getUTCMinutes()/60+d.getUTCSeconds()/3600;
+  return{dec,lon:-((h-12)*15+eot/4)};
+}
+function elev(lat,lon,sun){
+  const a=lat*RAD,b=sun.dec*RAD,h=(lon-sun.lon)*RAD;
+  return Math.asin(Math.sin(a)*Math.sin(b)+Math.cos(a)*Math.cos(b)*Math.cos(h))/RAD;
+}
+const dip=Math.acos(R/(R+420))/RAD; /* sun stays in view above the horizon of a craft this high until about 20 degrees below ours */
+function lit(ts){const p=at(ts);return elev(p.lat,p.lon,sunAt(ts))>-dip}
+let W=0,H=0,dpr=1;
+function size(){
+  const r=cv.getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);
+  W=Math.round(r.width*dpr);H=Math.round(r.height*dpr);
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+}
+const X=lon=>(lon+180)/360*W,Y=lat=>(75-lat)/150*H;
+let shade=null,shadeAt=0;
+function makeShade(ts){
+  const sun=sunAt(ts);shade=[];
+  for(let r=0;r<ROWS;r++){const lat=75-(r+.5)*STEP,row=[];for(let c=0;c<COLS;c++)row.push(elev(lat,-180+(c+.5)*STEP,sun)>0);shade.push(row)}
+  shadeAt=ts;
+}
+function draw(ts){
+  if(!S)return;size();if(!W)return;
+  if(!shade||ts-shadeAt>60000)makeShade(ts);
+  g.clearRect(0,0,W,H);
+  const cw=W/COLS,ch=H/ROWS,rad=Math.min(cw,ch)*.4;
+  for(let r=0;r<ROWS;r++){const row=MASK[r];for(let c=0;c<COLS;c++){
+    if(row[c]!=='1')continue;
+    g.fillStyle=shade[r][c]?'#7f9fd0':'#33476f';
+    g.beginPath();g.arc((c+.5)*cw,(r+.5)*ch,rad,0,6.2832);g.fill();
+  }}
+  /* dotted track: fifty minutes behind, ninety ahead */
+  let prev=null;
+  for(let m=-50;m<=90;m+=1){
+    const p=at(ts+m*60000);
+    if(prev&&Math.abs(p.lon-prev.lon)>180){prev=p;continue}
+    prev=p;if(m%2)continue;
+    g.fillStyle=m<0?'rgba(255,209,102,.28)':'rgba(255,209,102,.8)';
+    g.beginPath();g.arc(X(p.lon),Y(p.lat),Math.max(1,rad*.75),0,6.2832);g.fill();
+  }
+  const p=at(ts),x=X(p.lon),y=Y(p.lat),pulse=(ts%2400)/2400;
+  g.strokeStyle='rgba(255,209,102,'+(.7*(1-pulse))+')';g.lineWidth=1.5*dpr;
+  g.beginPath();g.arc(x,y,(4+pulse*9)*dpr,0,6.2832);g.stroke();
+  g.fillStyle='#fff';g.beginPath();g.arc(x,y,3.4*dpr,0,6.2832);g.fill();
+  g.fillStyle='#ffd166';g.beginPath();g.arc(x,y,2*dpr,0,6.2832);g.fill();
+}
+const num=v=>Math.round(v).toLocaleString(es()?'es-ES':'en-US');
+function text(){
+  if(!S)return;
+  const mi=!es();
+  document.getElementById('iss-alt').textContent=num(S.alt*(mi?.621371:1))+' '+t('alt');
+  document.getElementById('iss-spd').textContent=num(S.vel*(mi?.621371:1))+' '+t('spd');
+  document.getElementById('iss-k').textContent=t('now');
+  const now=Date.now();let mins=0,state=lit(now);
+  for(let m=1;m<=100;m++){if(lit(now+m*60000)!==state){mins=m;break}}
+  document.getElementById('iss-sun').textContent=mins?(state?t('set'):t('rise'))+' '+mins+' '+t('min'):(state?t('full'):'');
+}
+function where(code){
+  S.code=code&&/^[A-Z]{2}$/.test(code)?code:'';show()
+}
+function show(){
+  if(!S)return;let n='';
+  if(S.code){try{n=new Intl.DisplayNames([es()?'es':'en'],{type:'region'}).of(S.code)}catch(e){n=''}}
+  document.getElementById('iss-over').textContent=n||ocean(S.lat,S.lon);
+}
+let busy=0,lastCode=0,lastLat=0,lastLon=0;
+async function poll(){
+  if(busy)return;busy=1;
+  try{
+    const r=await fetch('https://api.wheretheiss.at/v1/satellites/25544',{cache:'no-store'});
+    if(!r.ok)throw 0;const j=await r.json();
+    const now=Date.now(),lat=+j.latitude,lon=+j.longitude;
+    if(!isFinite(lat)||!isFinite(lon))throw 0;
+    /* direction of travel from the previous fix, or from the model on the first one */
+    let dir=1;
+    if(S&&Math.abs(lat-S.lat)>.001)dir=lat>S.lat?1:-1;else if(S)dir=S.dir;
+    else{ /* first fix: ask for a position a few seconds earlier */
+      try{const q=await fetch('https://api.wheretheiss.at/v1/satellites/25544/positions?timestamps='+(Math.floor(now/1000)-20)+'&units=kilometers');const a=(await q.json())[0];dir=lat>=+a.latitude?1:-1}catch(e){}
+    }
+    const u=phase(lat,dir),li=Math.atan2(Math.cos(INC)*Math.sin(u),Math.cos(u))/RAD;
+    const keep=S&&S.code;
+    S={at:now,lat,lon,alt:+j.altitude,vel:+j.velocity,dir,u,li,code:keep};
+    sec.hidden=false;sec.dataset.gone='';tried=0;
+    if(!lastCode||now-lastCode>20000||Math.hypot(lat-lastLat,lon-lastLon)>8){
+      lastCode=now;lastLat=lat;lastLon=lon;
+      try{const c=await fetch('https://api.wheretheiss.at/v1/coordinates/'+lat.toFixed(4)+','+lon.toFixed(4));const cj=await c.json();where(cj.country_code)}catch(e){where('')}
+    }else show();
+    text();window.dispatchEvent(new Event('resize'));
+  }catch(e){
+    if(!S&&++tried>=2){sec.dataset.gone="1"}
+  }
+  busy=0;
+}
+function frame(ts){draw(Date.now());requestAnimationFrame(frame)}
+poll();setInterval(poll,10000);setInterval(text,30000);
+let visible=true;new IntersectionObserver(e=>{visible=e[0].isIntersecting}).observe(sec);
+(function loop(){if(visible&&!document.hidden)draw(Date.now());requestAnimationFrame(loop)})();
+new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+})();
+</script>
+</section>
+<section class="nc" id="sp" hidden aria-labelledby="sp-h">
+<style>
+#sp{--card:#2b2140;--line:#463a63;--muted:#bbaed8;--ink:#f3efe2;transition:opacity .3s}
+#sp .hint{position:absolute;top:13px;right:14px;color:var(--muted)}
+#sp .hint:hover,#sp .hint[aria-expanded=true]{color:var(--ink)}
+.sp-link{display:block;text-decoration:none;color:inherit}
+.sp-img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#0d0a16;border-radius:10px;margin:14px 0 0}
+.sp-n{display:block;margin:13px 0 0;font:600 24px/1.15 var(--text);text-wrap:balance}
+.sp-k{display:block;margin:7px 0 0;font:700 11px/1.3 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.sp-x{display:block;margin:10px 0 0;font:400 15px/1.45 var(--text);color:#e3ddee;text-align:left;text-wrap:pretty}
+.sp-go{display:block;margin:13px 0 0;text-align:right;font:700 13px/1 var(--ui)}
+.sp-link:hover .sp-go{text-decoration:underline}
+.sp-src{display:block;margin:10px 0 0;text-align:left;font:400 11px/1.35 var(--ui);color:var(--muted)}
+.sp-src a{color:inherit}
+</style>
+<span class="nc-h" id="sp-h" role="heading" aria-level="2" style="display:block">Space Photo</span>
+<button class="hint" id="sp-q" type="button" aria-expanded="false" aria-label="How is this chosen?" data-tip="A new photo every hour, picked at random from NASA's image library and Wikimedia Commons' best astronomy pictures. Everyone sees the same one.">?</button>
+<a class="sp-link" id="sp-link" target="_blank" rel="noopener">
+<img class="sp-img" id="sp-img" alt="">
+<span class="sp-n" id="sp-n"></span>
+<span class="sp-k" id="sp-k"></span>
+<span class="sp-x" id="sp-x"></span>
+<span class="sp-go">See it &rarr;</span>
+</a>
+<span class="sp-src">Source: <span id="sp-src"></span></span>
+<script>
+(()=>{
+const sec=document.getElementById('sp'),$=i=>document.getElementById(i);
+const TERMS=['nebula','galaxy','Hubble Space Telescope','James Webb Space Telescope','Jupiter','Saturn rings','Mars surface','Moon','aurora','solar flare','comet','Earth from orbit','Apollo','supernova remnant','star cluster','Cassini','Voyager','Pluto','Europa','spacewalk','International Space Station','Chandra X-ray','Neptune','Venus','asteroid','sun corona'];
+const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const strip=h=>{const d=document.createElement('div');d.innerHTML=h||'';return(d.textContent||'').replace(/\s+/g,' ').trim()};
+function sentences(s,max){ /* first whole sentences that fit in max characters */
+  s=s.replace(/\s*(Credit|Image Credit|Read more|Source)s?:.*$/i,'').replace(/\s*-{2,}.*$/,'');
+  const p=s.match(/[^.!?]+[.!?]+(\s|$)/g)||[s];let out='';
+  for(const x of p){if((out+x).length>max&&out)break;out+=x}
+  return out.trim().slice(0,max+60);
+}
+async function j(u){const r=await fetch(u);if(!r.ok)throw 0;return r.json()}
+async function nasa(R){
+  const q=TERMS[Math.floor(R()*TERMS.length)],base='https://images-api.nasa.gov/search?media_type=image&q='+encodeURIComponent(q);
+  const first=await j(base+'&page_size=1'),n=Math.min(first.collection.metadata.total_hits,9000);
+  if(!n)throw 0;
+  for(let k=0;k<5;k++){
+    const i=Math.floor(R()*n)+1,d=(await j(base+'&page_size=1&page='+i)).collection.items[0];
+    if(!d)continue;
+    const m=d.data[0],L=(d.links||[]).filter(l=>l.render==='image'),pick=L.find(l=>/~medium/.test(l.href))||L.find(l=>/~small/.test(l.href))||L[0];
+    if(!pick||!m.title||/^test$/i.test(m.title))continue;
+    const by=m.secondary_creator||m.photographer||m.center||'NASA',yr=(m.date_created||'').slice(0,4);
+    return{img:pick.href,title:strip(m.title),text:sentences(strip(m.description),200),kick:[yr,by].filter(Boolean).join(' · '),url:'https://images.nasa.gov/details/'+encodeURIComponent(m.nasa_id),src:'<a href="https://images.nasa.gov" target="_blank" rel="noopener">NASA Image and Video Library</a>'};
+  }
+  throw 0;
+}
+async function commons(R){
+  const A='https://commons.wikimedia.org/w/api.php?format=json&origin=*&action=query&';
+  const l=await j(A+'generator=categorymembers&gcmtitle=Category:Featured_pictures_of_astronomy&gcmtype=file&gcmlimit=500'),t=Object.values(l.query.pages).map(p=>p.title);
+  for(let k=0;k<5;k++){
+    const f=t[Math.floor(R()*t.length)],q=await j(A+'prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900&titles='+encodeURIComponent(f)),p=Object.values(q.query.pages)[0],ii=p.imageinfo&&p.imageinfo[0];
+    if(!ii)continue;const e=ii.extmetadata||{},v=x=>e[x]?strip(e[x].value):'';
+    const name=v('ObjectName')||f.replace(/^File:|\.\w+$/g,''),desc=v('ImageDescription'),by=v('Artist'),lic=v('LicenseShortName');
+    return{img:ii.thumburl,title:name.length>70?name.slice(0,67)+'…':name,text:sentences(desc,200),kick:[v('DateTimeOriginal').slice(0,4),by].filter(Boolean).join(' · '),url:ii.descriptionurl,src:'<a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>'+(lic?' · '+lic.replace(/[<>&]/g,''):'')};
+  }
+  throw 0;
+}
+function show(o){
+  $('sp-img').src=o.img;$('sp-n').textContent=o.title;$('sp-k').textContent=o.kick;$('sp-x').textContent=o.text;$('sp-x').hidden=!o.text;
+  $('sp-link').href=o.url;$('sp-src').innerHTML=o.src;sec.hidden=false;sec.dataset.gone='';
+  window.dispatchEvent(new Event('resize'));
+}
+const hour=()=>Math.floor(Date.now()/36e5);
+async function load(){
+  const h=hour(),key='mpg-sp';
+  try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&c.h===h&&c.o){show(c.o);return schedule()}}catch(e){}
+  const R=rng(h*2654435761|0),order=R()<.62?[nasa,commons]:[commons,nasa];
+  for(const f of order){
+    try{const o=await f(rng(h*40503+order.indexOf(f)));try{localStorage.setItem(key,JSON.stringify({h,o}))}catch(e){}show(o);return schedule()}catch(e){}
+  }
+  if(sec.hidden)sec.dataset.gone='1';
+  schedule();
+}
+let timer=0;
+function schedule(){clearTimeout(timer);timer=setTimeout(load,(hour()+1)*36e5-Date.now()+1500)}
+load();
+})();
+</script>
+</section>
+<section class="nc" id="eq" hidden aria-labelledby="eq-h">
+<style>
+#eq{scale:.9;--card:#4d2a24;--line:#6e4339;--muted:#e0b9a8;--ink:#f6eee2}
+@media(max-width:700px){#eq{scale:.94}}
+#eq .hint{position:absolute;top:13px;right:14px;color:var(--muted)}
+#eq .hint:hover,#eq .hint[aria-expanded=true]{color:var(--ink)}
+#eq-map{display:block;width:100%;aspect-ratio:12/5;margin:14px 0 0}
+.eq-k{display:block;margin:12px 0 0;font:700 11px/1.3 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.eq-row{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit;text-align:left}
+.eq-row:first-of-type{border-top:0}
+a.eq-row:hover .eq-pl{text-decoration:underline}
+.eq-m{font:800 22px/1 var(--ui);min-width:2.5em}
+.eq-pl{font:500 15px/1.3 var(--text)}
+.eq-t{grid-column:2;font:400 12px/1.3 var(--ui);color:var(--muted)}
+.eq-big .eq-m{font-size:34px;color:#ffb199}
+.eq-big .eq-pl{font-size:18px}
+#eq-replay{display:block;margin:12px 0 0;padding:0;background:none;border:0;border-bottom:1px solid var(--muted);color:var(--ink);font:600 13px/1.4 var(--ui);cursor:pointer}
+#eq-toast{position:fixed;left:50%;bottom:18px;z-index:60;max-width:min(92vw,460px);transform:translate(-50%,0);opacity:0;pointer-events:none;transition:opacity .25s;background:#4d2a24;color:#f6eee2;border:1px solid #8a5547;border-radius:12px;padding:11px 16px;font:600 14px/1.35 var(--ui);box-shadow:0 10px 30px rgba(0,0,0,.35);text-decoration:none;text-align:left}
+#eq-toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#eq-toast b{color:#ffb199;margin-right:6px}
+</style>
+<span class="nc-h" id="eq-h" role="heading" aria-level="2" style="display:block">Earthquakes</span>
+<button class="hint" id="eq-q" type="button" aria-expanded="false" aria-label="About this" data-tip="Live earthquakes of magnitude 2.5 and up from the USGS. When a new one is reported while this page is open, this card shakes. Bigger quake, bigger shake.">?</button>
+<canvas id="eq-map" role="img" aria-label="Map of earthquakes in the past 24 hours"></canvas>
+<span class="eq-k" id="eq-count"></span>
+<span class="eq-k">Biggest</span>
+<span id="eq-big"></span>
+<span class="eq-k">Latest</span>
+<span id="eq-list"></span>
+<button id="eq-replay" type="button">Replay the shake</button>
+<p class="nc-foot">Source: <a href="https://earthquake.usgs.gov/earthquakes/map/" target="_blank" rel="noopener">USGS</a></p>
+<a id="eq-toast" target="_blank" rel="noopener" role="status" aria-live="polite"></a>
+<script>
+(()=>{
+const sec=document.getElementById('eq'),cv=document.getElementById('eq-map'),g=cv.getContext('2d'),$=i=>document.getElementById(i);
+const es=()=>document.documentElement.lang==='es';
+const FEED='https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson';
+let Q=[],seen=null,tried=0,toastT=0,latestNew=null;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const ago=t=>{const m=Math.max(1,Math.round((Date.now()-t)/6e4));return m<60?m+' min ago':Math.floor(m/60)===1?'1 hour ago':Math.floor(m/60)+' hours ago'};
+const mag=q=>q.mag.toFixed(1);
+function row(q,big){
+  const a=document.createElement('a');a.className='eq-row'+(big?' eq-big':'');a.href=q.url;a.target='_blank';a.rel='noopener';
+  const m=document.createElement('span');m.className='eq-m';m.textContent='M'+mag(q);
+  const p=document.createElement('span');p.className='eq-pl';p.textContent=q.place;
+  const t=document.createElement('span');t.className='eq-t';t.textContent=ago(q.time);
+  a.append(m,p,t);return a;
+}
+function render(){
+  if(!Q.length)return;
+  const big=Q.reduce((a,b)=>b.mag>a.mag?b:a);
+  $('eq-count').textContent=Q.length+(es()?' sismos en 24 h':' quakes in 24 hours');
+  $('eq-big').replaceChildren(row(big,true));
+  $('eq-list').replaceChildren(...Q.slice(0,3).map(q=>row(q)));
+}
+let W=0,H=0,dpr=1;
+function size(){const r=cv.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=Math.round(r.width*dpr);H=Math.round(r.height*dpr);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}}
+const X=lon=>(lon+180)/360*W,Y=lat=>(75-lat)/150*H;
+function draw(){
+  size();if(!W||!window.mpgLand)return;
+  g.clearRect(0,0,W,H);
+  const M=window.mpgLand,cw=W/144,ch=H/60,rad=Math.min(cw,ch)*.38;
+  g.fillStyle='#7b5a50';
+  for(let r=0;r<60;r++)for(let c=0;c<144;c++)if(M[r][c]==='1'){g.beginPath();g.arc((c+.5)*cw,(r+.5)*ch,rad,0,6.2832);g.fill()}
+  const pulse=(Date.now()%2000)/2000,newest=Q[0];
+  for(const q of Q.slice().reverse()){
+    const age=(Date.now()-q.time)/864e5,rr=(1.8+Math.max(0,q.mag-2.4)*2.1)*dpr;
+    g.fillStyle='rgba(255,122,89,'+(.78-age*.45)+')';
+    g.beginPath();g.arc(X(q.lon),Y(Math.max(-75,Math.min(75,q.lat))),rr,0,6.2832);g.fill();
+  }
+  if(newest){const x=X(newest.lon),y=Y(newest.lat);g.strokeStyle='rgba(255,209,190,'+(.8*(1-pulse))+')';g.lineWidth=1.5*dpr;g.beginPath();g.arc(x,y,(4+pulse*12)*dpr,0,6.2832);g.stroke()}
+}
+/* the shake: every card jolts, decaying over time; the toast sits on top */
+let shaking=0;
+/* Each tremor kicks the card with a burst of speed in a random direction. It flies, a neighbouring card stops it dead,
+   it squashes, and rebounds with 60% of the speed it arrived with, so a harder hit bounces back harder. */
+function shake(m){
+  if(reduce.matches)return;
+  const el=sec;if(!el.offsetHeight)return;
+  cancelAnimationFrame(shaking);el.style.transform='';
+  const V=60+190*Math.pow(Math.max(0,m-2.5),1.1),dur=(450+m*150)/1000;
+  const me=el.getBoundingClientRect(),pr=el.parentElement.getBoundingClientRect();
+  const kids=[...el.parentElement.children].filter(e=>e!==el&&e.offsetHeight&&!e.hidden);
+  const walls=kids.map(e=>({el:e,r:e.getBoundingClientRect()}));
+  const P=[];for(let t=0;t<.72*dur;t+=.11){const a=Math.random()*6.2832,v=V*Math.pow(1-t/(.72*dur),1.1)*(.7+Math.random()*.5);P.push([t,Math.cos(a)*v,Math.sin(a)*v])}
+  const K=247,E=.6,DT=1/480;  /* spring back to rest, wall bounciness, physics step */
+  let x=0,y=0,vx=0,vy=0,sx=0,sy=0,pi=0,acc=0,last=performance.now(),T=0;el.style.zIndex=30;
+  const lo=pr.left-14-me.left,hi=pr.right+14-me.right;
+  const hit=(w,speed,ax)=>{
+    const q=Math.min(.12,speed/7000);if(ax==='x')sx=Math.max(sx,q);else sy=Math.max(sy,q);
+    if(w&&speed>120)try{w.animate([{boxShadow:'0 0 0 3px rgba(255,122,89,'+Math.min(.9,speed/900)+')'},{boxShadow:'0 0 0 3px rgba(255,122,89,0)'}],{duration:380})}catch(e){}
+  };
+  function stepPhys(){
+    while(pi<P.length&&P[pi][0]<=T){vx+=P[pi][1];vy+=P[pi][2];pi++}
+    const C=T>dur*.7?12:3.5;
+    vx+=(-K*x-C*vx)*DT;vy+=(-K*y-C*vy)*DT;x+=vx*DT;y+=vy*DT;sx*=.985;sy*=.985;
+    for(const w of walls){const r=w.r,L=me.left+x,R=me.right+x,Tp=me.top+y,B=me.bottom+y;
+      if(R<=r.left||L>=r.right||B<=r.top||Tp>=r.bottom)continue;
+      const dl=R-r.left,dr=r.right-L,dt=B-r.top,db=r.bottom-Tp,mn=Math.min(dl,dr,dt,db);
+      if(mn===dl){x-=dl;if(vx>0){hit(w.el,vx,'x');vx=-E*vx}}else if(mn===dr){x+=dr;if(vx<0){hit(w.el,-vx,'x');vx=-E*vx}}
+      else if(mn===dt){y-=dt;if(vy>0){hit(w.el,vy,'y');vy=-E*vy}}else{y+=db;if(vy<0){hit(w.el,-vy,'y');vy=-E*vy}}}
+    if(x<lo){x=lo;if(vx<0){hit(0,-vx,'x');vx=-E*vx}}else if(x>hi){x=hi;if(vx>0){hit(0,vx,'x');vx=-E*vx}}
+  }
+  (function frame(now){
+    acc+=Math.min(.05,(now-last)/1000);last=now;
+    while(acc>=DT){stepPhys();acc-=DT;T+=DT}
+    const rot=Math.max(-.8,Math.min(.8,vx*.0004));
+    el.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) rotate('+rot.toFixed(2)+'deg) scale('+(1-sx).toFixed(3)+','+(1-sy).toFixed(3)+')';
+    if(T<dur||Math.abs(x)>.3||Math.abs(y)>.3||Math.abs(vx)>6||Math.abs(vy)>6)shaking=requestAnimationFrame(frame);
+    else{el.style.transform='';el.style.zIndex=''}
+  })(last);
+  if(navigator.vibrate)try{navigator.vibrate(Math.min(400,60+m*40))}catch(e){}
+}
+function toast(q,more){
+  const t=$('eq-toast');t.href=q.url;
+  t.replaceChildren();const b=document.createElement('b');b.textContent='M'+mag(q);
+  t.append(b,(es()?'Sismo · ':'Earthquake · ')+q.place+(more?(es()?'  (+'+more+' más)':'  (+'+more+' more)'):''));
+  t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),7000);
+}
+function ingest(j){
+  const L=j.features.filter(f=>f.properties.mag!=null&&f.geometry).map(f=>({id:f.id,mag:f.properties.mag,place:f.properties.place||'',time:f.properties.time,url:f.properties.url,lon:f.geometry.coordinates[0],lat:f.geometry.coordinates[1]})).sort((a,b)=>b.time-a.time);
+  if(!L.length)throw 0;
+  const fresh=seen?L.filter(q=>!seen.has(q.id)&&Date.now()-q.time<20*6e4):[];
+  Q=L;seen=new Set(L.map(q=>q.id));
+  sec.hidden=false;sec.dataset.gone='';render();
+  window.dispatchEvent(new Event('resize'));
+  if(fresh.length){const top=fresh.reduce((a,b)=>b.mag>a.mag?b:a);latestNew=top;shake(top.mag);toast(top,fresh.length-1)}
+}
+async function poll(){
+  try{const r=await fetch(FEED,{cache:'no-store'});if(!r.ok)throw 0;ingest(await r.json());tried=0}
+  catch(e){if(!Q.length&&++tried>=2)sec.dataset.gone='1'}
+}
+$('eq-replay').addEventListener('click',()=>{const q=latestNew||Q[0];if(!q)return;shake(Math.max(q.mag,6.5));toast(q,0)});
+poll();setInterval(()=>{if(!document.hidden)poll()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+setInterval(()=>{if(Q.length)render()},30000);
+new MutationObserver(()=>render()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+let vis=true;new IntersectionObserver(e=>{vis=e[0].isIntersecting}).observe(sec);
+(function loop(){if(vis&&!document.hidden&&Q.length)draw();requestAnimationFrame(loop)})();
+window.__eqTest=o=>ingest(o);
 })();
 </script>
 </section>
@@ -1180,4 +1564,4 @@ fetch('youtube-videos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.re
   show(pick());
 }).catch(()=>{});
 })();
-</script><script src="clocks/home.js?v=5"></script><script src="layout.js?v=9"></script></body></html>
+</script><script src="clocks/home.js?v=5"></script><script src="layout.js?v=12"></script></body></html>
