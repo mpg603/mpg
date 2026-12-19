@@ -1008,7 +1008,7 @@ function where(code,pl){
 function show(){
   if(!S)return;let n='';
   if(S.code){try{n=new Intl.DisplayNames([es()?'es':'en'],{type:'region'}).of(S.code)}catch(e){n=''};if(S.code==='NZ')n=es()?'Aotearoa Nueva Zelanda':'Aotearoa New Zealand'}
-  const P=S.pl||{},parts=[P.town,P.region,n||P.country].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i);
+  const P=S.code?(S.pl||{}):{},parts=[P.town,P.region,n||P.country].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i);
   document.getElementById('iss-over').textContent=parts[0]||ocean(S.lat,S.lon);
   document.getElementById('iss-reg').textContent=parts.slice(1).join(', ');
 }
@@ -1017,6 +1017,7 @@ async function place(lat,lon){
   try{
     const c=await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+lat.toFixed(3)+'&longitude='+lon.toFixed(3)+'&localityLanguage='+(es()?'es':'en'));
     if(!c.ok)return null;const j=await c.json();
+    if(!j.countryCode)return null;
     return{town:clean(j.city)||clean(j.locality),region:clean(j.principalSubdivision),country:clean(j.countryName)};
   }catch(e){return null}
 }
@@ -1120,7 +1121,7 @@ const T={en:{still:'Photo, updates every',min:'min',live:'Live',time:'local time
          es:{still:'Foto, se actualiza cada',min:'min',live:'En directo',time:'hora local',day:'de día',tw:'crepúsculo',night:'de noche',src:'Fuente',shuf:'Mezclar',back:'Lugar anterior',fwd:'Lugar siguiente',map:'Mapa',cam:'Cámara',maplbl:'Abrir este lugar en Google Maps',camlbl:'Abrir la cámara'}};
 const t=k=>T[es()?'es':'en'][k];
 const R=Math.PI/180;
-let CAMS=[],BYCELL=new Map(),cur=null,seq=0,refreshT=0,onScreen=true,lastUser=0,fails=0,slotNow=0;
+let CAMS=[],BYCELL=new Map(),cur=null,seq=0,refreshT=0,onScreen=true,lastUser=0,fails=0,slotNow=0,early=false;
 function elev(lat,lon,ms){            /* sun height above the horizon, in degrees (good to about a degree) */
   const d=ms/864e5+2440587.5-2451545;
   const g=(357.529+.98560028*d)*R,q=280.459+.98564736*d,L=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*R,e=(23.439-4e-7*d)*R;
@@ -1255,10 +1256,15 @@ function loadLive(c,done,fail){
       events:{
         onReady:e=>{try{e.target.mute();const f=e.target.getIframe();f.setAttribute('tabindex','-1');f.setAttribute('inert','');if(e.target.getPlayerState()!==1)e.target.playVideo()}catch(x){}},
         onStateChange:e=>{
+          if(over&&LIVE&&LIVE.player===e.target){          /* already on screen: hide the picture the instant it pauses, so the pause icon is never seen */
+            const h=LIVE.holder;
+            if(e.data===2||e.data===5||e.data===-1){h.style.transition='none';h.style.opacity=0;try{e.target.playVideo()}catch(x){}}
+            else if(e.data===1){h.style.transition='opacity .4s';requestAnimationFrame(()=>{h.style.opacity=1})}
+            return}
           if(over||e.data!==1)return;
           let live=false;try{const d=e.target.getVideoData();live=!!(d&&d.isLive===true)||(e.target.getDuration&&e.target.getDuration()===0)}catch(x){live=true}
           if(!live)return bail();                      /* a recording is not a live camera */
-          over=true;clearTimeout(to);setTimeout(()=>done({live:true,holder,player:e.target}),1500);   /* let YouTube's start-up icons finish before the picture is shown */
+          over=true;clearTimeout(to);setTimeout(()=>done({live:true,holder,player:e.target}),2500);   /* let YouTube's start-up icons finish before the picture is shown */
         },
         onError:()=>bail()}});
   }).catch(bail);
@@ -1297,7 +1303,7 @@ function show(c,at,pre){             /* at: index in HIST when walking back or f
   go(im=>{
     if(my!==seq){if(im&&im.live)dropLive(im);return}
     frame.classList.remove('busy');
-    cur=c;fails=0;
+    cur=c;fails=0;early=false;
     if(at===undefined){HIST.length=pos+1;HIST.push(c);pos=HIST.length-1;remember(c)}else pos=at;
     navState();
     showMedia(c,im);
@@ -1313,7 +1319,7 @@ function show(c,at,pre){             /* at: index in HIST when walking back or f
     quarantine(c);
     if(at!==undefined){HIST.splice(at,1);if(at<pos)pos--;navState()}
     const n=shuffled2(c);
-    if(n)show(n);else{ if(!cur){sec.hidden=true;sec.dataset.gone='1';dispatchEvent(new Event('mpg:layout'))} }
+    if(n)show(n);else{ if(!cur||early){early=false;cur=null;sec.hidden=true;sec.dataset.gone='1';dispatchEvent(new Event('mpg:layout'))} }
   });
 }
 function shuffled2(c){const b=bad();b[c.id]=1;return choose(Math.random,Date.now(),c,[],new Set(Object.keys(b)))}
@@ -1340,7 +1346,7 @@ fetch('webcams/cameras.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d
   for(const c of CAMS){if(!BYCELL.has(c.cellId))BYCELL.set(c.cellId,[]);BYCELL.get(c.cellId).push(c)}
   slotNow=slotOf(Date.now());
   const b=bad(),first=seededPick(slotNow),pick=first&&!b[first.id]?first:shuffled();
-  if(pick)show(pick);
+  if(pick){early=true;cur=pick;text();sec.hidden=false;delete sec.dataset.gone;fit();dispatchEvent(new Event('mpg:layout'));show(pick)}   /* the card appears at once; the picture fades in when ready */
   setInterval(tick,10000);
   if('ResizeObserver' in window)new ResizeObserver(()=>fit()).observe($('sr-info'));
   window.__sr={show:(id)=>{const c=CAMS.find(x=>x.id===id);if(c)show(c)},hist:()=>HIST.map(c=>c.id),pos:()=>pos,cams:()=>CAMS,seededPick,choose,elev,pick:shuffled,cur:()=>cur};
