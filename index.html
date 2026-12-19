@@ -150,7 +150,7 @@ a{color:inherit}
 .pair>.stack.one{justify-self:stretch;max-width:none}
 </style><style>.pair{opacity:0;transition:opacity .3s}.pair.ready{opacity:1}.pair.glide{transition:opacity .3s,height .35s ease}</style>
 <noscript><style>.pair{opacity:1}</style></noscript>
-<script>setTimeout(()=>document.querySelector('.pair')?.classList.add('ready'),4200)</script><script src="es.js?v=3"></script></head><body>
+<script>window.__cams=fetch('webcams/cameras.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()});window.__cams.catch(()=>{})</script><script>setTimeout(()=>document.querySelector('.pair')?.classList.add('ready'),4200)</script><script src="es.js?v=3"></script></head><body>
 <div class="xp-top" id="xp-top" aria-hidden="true"></div>
 <div class="xp" id="xp" aria-hidden="true"><canvas id="xp-c"></canvas></div>
 <button class="xp-next" id="xp-next" type="button" hidden aria-label="Next wallpaper" title="Next wallpaper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
@@ -1279,7 +1279,8 @@ function showMedia(c,im){
   if(im&&im.live){dropLive(LIVE);LIVE=im;img.hidden=true;requestAnimationFrame(()=>{im.holder.style.opacity=1})}
   else{dropLive(LIVE);LIVE=null;img.hidden=false;img.src=im.src}
 }
-function quarantine(c){const b=bad();b[c.id]=Date.now()+BAD;store.set('mpg-sr-bad',b)}
+function quarantine(c){if(slotNow&&seededPick(slotNow)===c)return;   /* the official camera of the slot is never benched for a local hiccup */
+  const b=bad();b[c.id]=Date.now()+BAD;store.set('mpg-sr-bad',b)}
 const HIST=[];let pos=-1;           /* places seen so far, so the arrows can go back and forth */
 function navState(){$('sr-prev').disabled=pos<=0;$('sr-next').disabled=pos>=HIST.length-1}
 const frame=$('sr-frame');
@@ -1326,7 +1327,12 @@ function show(c,at,pre){             /* at: index in HIST when walking back or f
     if(n)show(n);else{ if(!cur||early){early=false;cur=null;sec.hidden=true;sec.dataset.gone='1';dispatchEvent(new Event('mpg:layout'))} }
   });
 }
-function shuffled2(c){const b=bad();b[c.id]=1;return choose(Math.random,Date.now(),c,[],new Set(Object.keys(b)))}
+function shuffled2(c){
+  const b=bad();b[c.id]=1;
+  if(slotNow&&seededPick(slotNow)===c&&!lastUser){   /* the official camera cannot play on this device: every device in that position takes the same stand-in */
+    const h=x=>{let v=2166136261;for(const ch of x+':'+slotNow){v^=ch.charCodeAt(0);v=Math.imul(v,16777619)}return v>>>0};
+    const n=CAMS.filter(x=>!b[x.id]).sort((p,q)=>h(p.id)-h(q.id))[0];if(n)return n}
+  return choose(Math.random,Date.now(),c,[],new Set(Object.keys(b)))}
 function refresh(){
   if(!cur||cur.mediaType==='live_video')return;
   if(document.hidden||!onScreen){refreshT=setTimeout(refresh,30000);return}
@@ -1345,12 +1351,12 @@ $('sr-prev').addEventListener('click',()=>{if(pos>0){lastUser=Date.now();show(HI
 $('sr-next').addEventListener('click',()=>{if(pos<HIST.length-1){lastUser=Date.now();show(HIST[pos+1],pos+1)}});
 new MutationObserver(()=>text()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 if('IntersectionObserver' in window)new IntersectionObserver(e=>{const was=onScreen;onScreen=e[e.length-1].isIntersecting;if(onScreen&&!was&&cur&&cur.mediaType!=='live_video'){clearTimeout(refreshT);refreshT=setTimeout(refresh,500)}},{rootMargin:'300px'}).observe(sec);
-fetch('webcams/cameras.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+(window.__cams||fetch('webcams/cameras.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()})).then(d=>{
   CAMS=(d.cameras||[]).filter(c=>c.status==='ok'&&c.embeddingPermitted&&/^https:\/\//.test(c.embedUrl));
   for(const c of CAMS){if(!BYCELL.has(c.cellId))BYCELL.set(c.cellId,[]);BYCELL.get(c.cellId).push(c)}
   slotNow=slotOf(Date.now());
   const b=bad(),first=seededPick(slotNow),hash=x=>{let h=2166136261;for(const ch of x+':'+slotNow){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0},
-    pick=first&&!b[first.id]?first:CAMS.filter(c=>!b[c.id]).sort((p,q)=>hash(p.id)-hash(q.id))[0]||shuffled();   /* the official camera of this slot is the same for everyone; a reload always returns to it (or to a fixed stand-in if it cannot play here) */
+    pick=first||CAMS.filter(c=>!b[c.id]).sort((p,q)=>hash(p.id)-hash(q.id))[0]||shuffled();   /* the official camera of this slot is the same for everyone; a reload always returns to it (or to a fixed stand-in if it cannot play here) */
   if(pick){early=true;cur=pick;text();sec.hidden=false;delete sec.dataset.gone;fit();dispatchEvent(new Event('mpg:layout'));show(pick)}   /* the card appears at once; the picture fades in when ready */
   setInterval(tick,10000);
   if('ResizeObserver' in window)new ResizeObserver(()=>fit()).observe($('sr-info'));
@@ -1889,4 +1895,4 @@ fetch('youtube-videos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.re
   show(pick());
 }).catch(()=>{});
 })();
-</script><script src="clocks/home.js?v=5"></script><script src="layout.js?v=21"></script></body></html>
+</script><script src="clocks/home.js?v=5"></script><script src="layout.js?v=22"></script></body></html>

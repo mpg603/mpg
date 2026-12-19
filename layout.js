@@ -109,7 +109,7 @@ function ready(e){
   if((e===wr||e===sw||e.id==='wx')&&(e.dataset.state==='loading'||/Loading|Cargando/.test(e.textContent)))return false;
   if(e.id==='fs'&&$('fs-t')&&!$('fs-t').textContent)return false;
   if([...e.querySelectorAll('img')].some(i=>i.offsetHeight&&i.getAttribute('src')&&i.loading!=='lazy'&&!i.complete))return false;
-  return [...e.querySelectorAll('iframe')].every(f=>{if(!f.offsetHeight||f.closest('#yt')||f.loading==='lazy')return true;try{const d=f.contentDocument;return !!d&&d.URL!=='about:blank'&&d.readyState==='complete'}catch(x){return true}});
+  return [...e.querySelectorAll('iframe')].every(f=>{if(!f.offsetHeight||f.closest('#yt')||f.closest('#sr')||f.loading==='lazy')return true;try{const d=f.contentDocument;return !!d&&d.URL!=='about:blank'&&d.readyState==='complete'}catch(x){return true}});
 }
 // The page appears as soon as fonts are in. Each card then materializes the moment it is ready (3.2s at most), in the place it was given.
 let looping=true;
