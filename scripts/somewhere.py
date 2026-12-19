@@ -88,12 +88,29 @@ def fetch(url):
     raise last
 
 
+def junk_text(text):
+    """True for an SEO keyword list or site blurb instead of a description of the story, such as
+    'Find the latest news on Government Elections Policies Law Democracy ...'."""
+    t = clean(text or "")
+    if not t:
+        return False
+    if re.match(r"^(find|get|read|stay|catch up|check out|browse|follow)\b.{0,50}\b(latest|breaking|top|live)\b.{0,25}\b(news|updates|headlines)\b", t, re.I):
+        return True
+    words = re.findall(r"[^\W\d_][\w'’-]*", t)
+    if len(words) >= 12:
+        caps = sum(1 for w in words if w[0].isupper())
+        stops = sum(1 for w in words if w.lower() in {"the", "a", "an", "is", "was", "are", "were", "of", "to", "in", "for", "on", "and", "by", "that", "with", "has", "have", "as", "at"})
+        if caps / len(words) > .5 and stops / len(words) < .2:
+            return True
+    return False
+
+
 def opening(text):
     """At most two sentences, about 280 characters."""
     text = re.sub(r"\s*(\[(…|\.\.\.)\]|The post .* appeared first on .*)$", "", clean(text))
     text = re.sub(r"^By\s+.{0,80}?[\w.+-]+@[\w-]+(\.[a-z]{2,3})+\s*", "", text)  # byline and email
     text = re.sub(r"\s*(\.\.\.\s*)?Read the latest breaking news on .*$", "…", text)
-    if len(text) < 50 or re.search(r"newspaper of record", text, re.I):
+    if len(text) < 50 or re.search(r"newspaper of record", text, re.I) or junk_text(text):
         return None  # a tag or the site's slogan, not the story
     text = re.sub(r'(?<=[a-z0-9)"”])([.!?])(?=[A-Z][a-z])', r"\1 ", text)  # "facility.The revelation"
     parts = re.split(r"(?<!\bMr\.)(?<!\bMs\.)(?<!\bDr\.)(?<!\bSt\.)(?<!\bMrs\.)(?<!\b[A-Z]\.)(?<=[.!?。])\s+", text)
@@ -548,6 +565,9 @@ def run(cfg, sources, state, public, now, get=fetch, preview=lambda url: (None, 
         a["excerpt"] = opening(a["excerpt"] or "")
         if a["excerpt"] and not a.get("english_excerpt") and a["original_language_code"] != "en":
             a["english_excerpt"] = translate(a["excerpt"], a["original_language_code"], state, cfg, now)[0]
+    for a in have.values():
+        if junk_text(a.get("excerpt")) or junk_text(a.get("english_excerpt")):
+            a["excerpt"] = a["english_excerpt"] = None  # a keyword list got published as the description
     for k in [k for k, a in have.items() if is_blocked(a.get("original_headline"), a.get("english_headline"), a.get("excerpt"), a.get("english_excerpt"))]:
         del have[k]  # blocked once its text or translation is known; the slot is picked again next run
     old = lambda stamp, days: parse_date(stamp.split("#")[0]) < now - timedelta(days=days)
