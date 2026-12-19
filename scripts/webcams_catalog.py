@@ -12,6 +12,9 @@ FI = dict(country="Finland", country_es="Finlandia", countryCode="FI", timezone=
 NZ = dict(country="Aotearoa New Zealand", country_es="Aotearoa Nueva Zelanda", countryCode="NZ", timezone="Pacific/Auckland", provider="nzta",
           source="NZ Transport Agency Waka Kotahi", sourceUrl="https://www.journeys.nzta.govt.nz/traffic-cameras", refresh=120,
           url="https://www.trafficnz.info/camera/{id}.jpg")
+AQ = dict(country="Antarctica", country_es="Antártida", countryCode="AQ", timezone="Antarctica/Casey", provider="aad", category="research station",
+          source="Australian Antarctic Division", sourceUrl="https://www.antarctica.gov.au/antarctic-operations/webcams/", refresh=600,
+          url="https://images.antarctica.gov.au/webcams/{id}/latest.jpg")
 # (provider defaults, camera id at the provider, nearest settlement, region, region in Spanish, view name, view in Spanish, lat, lon)
 ROWS = [
  (FI, "C1456801", "Rovaniemi", "Lapland", "Laponia", "Highway 4, Arctic Circle", "Carretera 4, Círculo Polar Ártico", 66.538124, 25.785034),
@@ -29,6 +32,9 @@ ROWS = [
  (NZ, "714", "Tinwald, Ashburton", "Canterbury", "Canterbury", "State Highway 1", "Carretera estatal 1", -43.919632, 171.721055),
  (NZ, "654", "Auckland", "Auckland", "Auckland", "State Highway 16, Carrington Road", "Carretera estatal 16, Carrington Road", -36.87173, 174.71018),
  (NZ, "651", "Millwater, Silverdale", "Auckland", "Auckland", "State Highway 1", "Carretera estatal 1", -36.603273, 174.661741),
+ (AQ, "casey", "Casey Station", "Wilkes Land", "Tierra de Wilkes", "Research station", "Estación de investigación", -66.2824, 110.5276, "Antarctica/Casey"),
+ (AQ, "davis", "Davis Station", "Vestfold Hills", "Colinas Vestfold", "Research station", "Estación de investigación", -68.5767, 77.9673, "Antarctica/Davis"),
+ (AQ, "mawson", "Mawson Station", "Mac. Robertson Land", "Tierra de Mac. Robertson", "Research station", "Estación de investigación", -67.6030, 62.8737, "Antarctica/Mawson"),
 ]
 # YouTube live streams: each one was opened and showed "N watching now" on its watch page, and its embed answered YouTube's oEmbed check.
 # (country, country_es, code, timezone, video id, locality, region, region_es, view, view_es, lat, lon, channel name, channel url)
@@ -65,12 +71,14 @@ for country, country_es, code, tz, vid, loc, reg, reg_es, name, name_es, lat, lo
         "refreshSeconds": 0, "embedUrl": f"https://www.youtube-nocookie.com/embed/{vid}", "cameraUrl": f"https://www.youtube.com/watch?v={vid}",
         "sourceUrl": chan_url, "attribution": f"{chan} (YouTube)",
         "embeddingPermitted": True, "status": "ok", "lastChecked": CHECKED, "lastSuccessfulCheck": CHECKED})
-for P, cid, loc, reg, reg_es, name, name_es, lat, lon in ROWS:
+for row in ROWS:
+    P, cid, loc, reg, reg_es, name, name_es, lat, lon = row[:9]
+    tzo = row[9] if len(row) > 9 else P["timezone"]
     out.append({
         "id": f"{P['provider']}-{cid}".lower(), "name": name, "name_es": name_es, "locality": loc, "region": reg, "region_es": reg_es,
         "country": P["country"], "country_es": P["country_es"], "countryCode": P["countryCode"],
-        "latitude": lat, "longitude": lon, "locationKind": "exact", "timezone": P["timezone"], "cellId": cell_of(lat, lon),
-        "category": "road", "night": False, "provider": P["provider"], "providerCameraId": cid, "mediaType": "still_image",
+        "latitude": lat, "longitude": lon, "locationKind": "exact", "timezone": tzo, "cellId": cell_of(lat, lon),
+        "category": P.get("category", "road"), "night": False, "provider": P["provider"], "providerCameraId": cid, "mediaType": "still_image",
         "refreshSeconds": P["refresh"], "embedUrl": P["url"].format(id=cid), "cameraUrl": P["url"].format(id=cid), "sourceUrl": P["sourceUrl"], "attribution": P["source"],
         "embeddingPermitted": True, "status": "ok", "lastChecked": CHECKED, "lastSuccessfulCheck": CHECKED})
 ids = [c["id"] for c in out]

@@ -289,6 +289,10 @@ def is_blocked(*texts):
     return False
 
 
+# Product recalls and legal or public notices read as labels, not stories, and usually come without a photo or text.
+ROUTINE_NOTICE = re.compile(r"\brecall(?:s|ed)?\b|\bpublic notices?\b|\blegal notices?\b|\bnotice of\b|\bobituar(?:y|ies)\b|\bavis de\b|\brappel de produit\b", re.I)
+
+
 def is_opinion(title, link, cats=()):
     return bool(OPINION_TITLE.search(title or "") or OPINION_URL.search(unquote(urlparse(link or "").path))
                 or any(re.fullmatch(OPINION_WORDS, (c or "").strip(), re.I) for c in cats))
@@ -338,7 +342,7 @@ def articles(source, raw, now):
             continue
         if re.search(r"sponsored|patrocinad|publirreportaje|advertorial|classifieds", " ".join(cats), re.I):
             continue
-        if is_opinion(title, link, cats) or is_blocked(title):
+        if is_opinion(title, link, cats) or is_blocked(title) or ROUTINE_NOTICE.search(title or ""):
             continue
         out.append({"title": title, "url": link, "published": when})
     return sorted(out, key=lambda a: a["published"], reverse=True)

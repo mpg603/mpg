@@ -701,7 +701,7 @@ show();
 const URL_='https://raw.githubusercontent.com/mpg603/mpg/somewhere-data/headlines.json',KEY='mpg-somewhere-original';
 const $=i=>document.getElementById(i);
 let slots=[],original=false,showing=null; // every story, and every visit, starts translated
-function current(){const now=Date.now();let c=null;for(const s of slots){if(/^\W*(commentary|opinion|op-?ed|editorial|letters? to the editor)\s*[:|]/i.test(s.original_headline||''))continue;if(Date.parse(s.display_from)<=now&&(s.image_url||!c||!c.image_url))c=s}return c}
+function current(){const now=Date.now();let c=null;for(const s of slots){if(/^\W*(commentary|opinion|op-?ed|editorial|letters? to the editor)\s*[:|]/i.test(s.original_headline||''))continue;if(/\brecall(s|ed)?\b|\bpublic notices?\b|\blegal notices?\b/i.test((s.original_headline||'')+' '+(s.english_headline||'')))continue;if(Date.parse(s.display_from)<=now&&(s.image_url||!c||!c.image_url))c=s}return c}
 function when(iso){
   const d=new Date(iso),m=Math.round((Date.now()-d)/6e4);
   if(m<60)return m<=1?'Just published':m+' min ago';
@@ -754,7 +754,7 @@ function show(){
   const pl=document.createElement('a');pl.target='_blank';pl.rel='noopener';
   pl.href=Number.isFinite(a.latitude)&&Number.isFinite(a.longitude)?'https://www.google.com/maps/place/'+a.latitude+','+a.longitude+'/@'+a.latitude+','+a.longitude+',4z':'https://www.google.com/maps/search/'+encodeURIComponent(a.locality+', '+a.country_or_territory);
   $('sm-place').textContent='';$('sm-place').append(pl);
-  pl.textContent=a.locality===a.country_or_territory?a.locality:a.locality+', '+(a.country_or_territory==='United States'&&a.administrative_region?a.administrative_region:a.country_or_territory==='New Zealand'?'Aotearoa New Zealand':a.country_or_territory);
+  pl.textContent=a.locality===a.country_or_territory?a.locality:a.locality+', '+(a.country_or_territory==='United States'&&a.administrative_region?a.administrative_region:a.country_or_territory==='New Zealand'?'Aotearoa New Zealand':(a.country_or_territory==='Canada'||a.country_or_territory==='Australia')&&a.administrative_region&&a.administrative_region!==a.locality?a.administrative_region+', '+a.country_or_territory:a.country_or_territory);
   const l=$('sm-link');l.href=a.article_url;l.textContent=o?a.original_headline:T.h;l.lang=o?src0:L;
   const x=$('sm-x'),e0=o?clean(a.excerpt):T.x,e=junk(e0)?'':e0;x.textContent=e||'';x.hidden=!e;x.lang=l.lang;
   $('sm-meta').textContent=a.publication_name+' · '+when(a.published_at);
@@ -1065,7 +1065,7 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 #sr .hint{position:absolute;z-index:3;top:13px;right:14px;color:var(--muted)}
 #sr .hint-note{margin:10px 0 0;text-align:center}
 .sr-frame{cursor:pointer;position:relative;aspect-ratio:16/9;margin-top:14px;border-radius:10px;overflow:hidden;background:#1d1b16}
-.sr-frame .sr-live iframe{inset:auto;left:0;top:-30%;width:100%;height:160%}
+.sr-frame .sr-live iframe{pointer-events:none;inset:auto;left:0;top:-30%;width:100%;height:160%}
 .sr-frame img,.sr-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;display:block}
 .sr-pill{position:absolute;left:9px;top:9px;display:inline-flex;align-items:center;gap:6px;padding:4px 9px 4px 7px;border-radius:999px;background:rgba(20,18,14,.66);color:#fff;font:700 10.5px/1 var(--ui);letter-spacing:.06em;text-transform:uppercase;pointer-events:none}
 .sr-pill i{width:7px;height:7px;border-radius:50%;background:#e7b84a;flex:none}
@@ -1187,7 +1187,7 @@ function when(c){
 function shrink(el,base,min){el.style.fontSize='';const cw=el.clientWidth,sw=el.scrollWidth;if(cw&&sw>cw)el.style.fontSize=Math.max(min,Math.floor(base*cw/sw*10)/10)+'px'}
 function text(){
   const c=cur;if(!c)return;
-  const pl=document.createElement('a');pl.href=`https://www.google.com/maps/place/${c.latitude},${c.longitude}/@${c.latitude},${c.longitude},12z`;pl.target='_blank';pl.rel='noopener';pl.title=t('maplbl');
+  const pl=document.createElement('a');pl.href=`https://www.google.com/maps/place/${c.latitude},${c.longitude}/@${c.latitude},${c.longitude},10z`;pl.target='_blank';pl.rel='noopener';pl.title=t('maplbl');
   pl.textContent=`${c.locality}, ${es()?c.country_es||c.country:c.country}`;$('sr-place').replaceChildren(pl);
   $('sr-spot').textContent=`${es()?c.name_es||c.name:c.name} · ${es()?c.region_es||c.region:c.region}`;
   $('sr-time').textContent=when(c);
@@ -1198,7 +1198,7 @@ function text(){
   a.href=c.sourceUrl;a.target='_blank';a.rel='noopener';a.textContent=c.attribution;src.append(`${t('src')}: `,a);
   const links=document.createElement('span');links.className='sr-links';
   const mk=(href,label,aria)=>{const x=document.createElement('a');x.href=href;x.target='_blank';x.rel='noopener';x.textContent=label+' ↗';x.setAttribute('aria-label',aria);return x};
-  links.append(mk(`https://www.google.com/maps/place/${c.latitude},${c.longitude}/@${c.latitude},${c.longitude},12z`,t('map'),t('maplbl')),mk(c.cameraUrl||c.embedUrl,t('cam'),t('camlbl')));
+  links.append(mk(`https://www.google.com/maps/place/${c.latitude},${c.longitude}/@${c.latitude},${c.longitude},10z`,t('map'),t('maplbl')),mk(c.cameraUrl||c.embedUrl,t('cam'),t('camlbl')));
   f.replaceChildren(src,links);
   $('sr-shuftxt').textContent=t('shuf');$('sr-prev').setAttribute('aria-label',t('back'));$('sr-prev').title=t('back');$('sr-next').setAttribute('aria-label',t('fwd'));$('sr-next').title=t('fwd');
   $('sr-img').alt=`${c.locality}, ${c.country}`;
@@ -1245,7 +1245,7 @@ function ytApi(){
 function loadLive(c,done,fail){
   let over=false,p=null;
   const holder=document.createElement('div'),inner=document.createElement('div');
-  holder.className='sr-live';holder.style.cssText='position:absolute;inset:0;opacity:0;transition:opacity .4s;pointer-events:none';holder.append(inner);frame.append(holder);
+  holder.className='sr-live';holder.style.cssText='position:absolute;inset:0;opacity:0;transition:opacity .4s;pointer-events:none;user-select:none';holder.setAttribute('inert','');holder.setAttribute('aria-hidden','true');holder.append(inner);frame.append(holder);
   const bail=()=>{if(over)return;over=true;clearTimeout(to);try{p&&p.destroy()}catch(e){}holder.remove();fail()};
   const to=setTimeout(bail,15000);
   ytApi().then(()=>{
@@ -1253,12 +1253,12 @@ function loadLive(c,done,fail){
     p=new YT.Player(inner,{videoId:c.providerCameraId,host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',
       playerVars:{autoplay:1,mute:1,controls:0,disablekb:1,fs:0,playsinline:1,rel:0,modestbranding:1,iv_load_policy:3,origin:location.origin},
       events:{
-        onReady:e=>{try{e.target.mute();e.target.playVideo()}catch(x){}},
+        onReady:e=>{try{e.target.mute();const f=e.target.getIframe();f.setAttribute('tabindex','-1');f.setAttribute('inert','');if(e.target.getPlayerState()!==1)e.target.playVideo()}catch(x){}},
         onStateChange:e=>{
           if(over||e.data!==1)return;
           let live=false;try{const d=e.target.getVideoData();live=!!(d&&d.isLive===true)||(e.target.getDuration&&e.target.getDuration()===0)}catch(x){live=true}
           if(!live)return bail();                      /* a recording is not a live camera */
-          over=true;clearTimeout(to);done({live:true,holder,player:e.target});
+          over=true;clearTimeout(to);setTimeout(()=>done({live:true,holder,player:e.target}),1500);   /* let YouTube's start-up icons finish before the picture is shown */
         },
         onError:()=>bail()}});
   }).catch(bail);
