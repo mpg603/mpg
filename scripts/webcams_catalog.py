@@ -37,7 +37,7 @@ for P, cid, loc, reg, reg_es, name, name_es, lat, lon in ROWS:
         "country": P["country"], "country_es": P["country_es"], "countryCode": P["countryCode"],
         "latitude": lat, "longitude": lon, "locationKind": "exact", "timezone": P["timezone"], "cellId": cell_of(lat, lon),
         "category": "road", "night": False, "provider": P["provider"], "providerCameraId": cid, "mediaType": "still_image",
-        "refreshSeconds": P["refresh"], "embedUrl": P["url"].format(id=cid), "sourceUrl": P["sourceUrl"], "attribution": P["source"],
+        "refreshSeconds": P["refresh"], "embedUrl": P["url"].format(id=cid), "cameraUrl": P["url"].format(id=cid), "sourceUrl": P["sourceUrl"], "attribution": P["source"],
         "embeddingPermitted": True, "status": "ok", "lastChecked": CHECKED, "lastSuccessfulCheck": CHECKED})
 ids = [c["id"] for c in out]
 assert len(ids) == len(set(ids))

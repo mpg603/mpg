@@ -22,13 +22,19 @@ function order(){
 }
 const free=order(),all=[wr,sw,...free],GAP=14;
 const css=document.createElement('style');
-css.textContent='.pair.placed{display:block;position:relative}.pair.placed>*{position:absolute!important;margin:0!important;max-width:none!important;box-sizing:border-box}';
+css.textContent='.pair.placed{display:block;position:relative}.pair.placed>*{position:absolute!important;margin:0!important;max-width:none!important;box-sizing:border-box;opacity:0;scale:.965}'
+ +'.pair.placed>.in{opacity:1;scale:1;transition:opacity .55s ease,scale .55s ease}'
+ +'.pair.placed.glide>*{transition:top .35s ease,height .35s ease,background-color .4s,border-color .4s,opacity .55s ease,scale .55s ease}'
+ +'@media(prefers-reduced-motion:reduce){.pair.placed>*{scale:1}.pair.placed>.in{transition:none}}';
 document.head.appendChild(css);pair.classList.add('placed');
 // Typical heights. Columns are chosen from these and never from what happened to load this time.
-const DEF={wr:490,sw:390,cell:560,yt:430,fs:142,wx:430,clockcell:420,hu:282,ipa:290,an:300,sm:620,iss:400,eq:600,sr:420};
+const DEF={wr:490,sw:390,cell:640,yt:430,fs:142,wx:430,clockcell:420,hu:282,ipa:290,an:250,sm:620,iss:420,eq:600,sr:450};
 const start=Date.now();let mode=0,plan=null,width=0,shown=false;
 let real=false;// until the page is revealed, typical heights; after that, the heights the cards really have
-const tall=e=>real?e.offsetHeight:DEF[e.id];
+const tall=e=>real&&ready(e)?hOf(e):DEF[e.id];
+// Height each card is heading for. When a card changes size after the page has appeared, it grows or shrinks smoothly
+// while the cards around it glide to their new places, instead of everything jumping.
+const H=new Map(),hOf=e=>H.has(e)?H.get(e):e.offsetHeight;
 // Try every way of sharing the free cards between n columns; keep the most even.
 function best(n,base){
   const k=free.length,total=n**k,score=new Float32Array(total),hs=new Array(n);let low=Infinity;
@@ -58,37 +64,58 @@ function layout(){
   all.forEach(e=>{e.style.width=(m===2&&e===wr?W:colW)+'px'});
   if(m===1){
     const list=[wr,sw,...free];
-    let y=0;list.forEach(e=>{put(e,0,y);if(e.offsetHeight)y+=e.offsetHeight+GAP});
+    let y=0;list.forEach(e=>{put(e,0,y);if(hOf(e))y+=hOf(e)+GAP});
     pair.style.height=y+'px';return;
   }
-  const top=m===2?wr.offsetHeight+GAP:0;
+  const top=m===2?hOf(wr)+GAP:0;
   const base=m===4?[tall(wr)+GAP,tall(sw)+GAP,0,0]:m===3?[tall(wr)+GAP,tall(sw)+GAP,0]:[tall(sw)+GAP,0];
   if(changed||!plan)plan=m===4?shortest(base):best(n,base).cols;
   const y=new Array(n).fill(top);
-  const drop=(e,k)=>{put(e,k*(colW+GAP),y[k]);if(e.offsetHeight)y[k]+=e.offsetHeight+GAP};
-  if(m>=3){put(wr,0,0);y[0]=wr.offsetHeight+GAP;drop(sw,1)}else{put(wr,0,0);drop(sw,0)}
+  const drop=(e,k)=>{put(e,k*(colW+GAP),y[k]);if(hOf(e))y[k]+=hOf(e)+GAP};
+  if(m>=3){put(wr,0,0);y[0]=hOf(wr)+GAP;drop(sw,1)}else{put(wr,0,0);drop(sw,0)}
   free.forEach((e,i)=>drop(e,plan[i]));
   pair.style.height=Math.max(...y)+'px';
 }
 let queued=0,moved=Date.now();const later=()=>{moved=Date.now();if(!queued)queued=requestAnimationFrame(()=>{queued=0;layout()})};
 // Stay invisible until the cards have stopped resizing and their data and pictures are in (or 3.2s at most), then fade in. After that, columns are fixed and late changes glide.
 let fonts=false;(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{fonts=true;later()});
-function settled(){
-  if(['yt','an','sm','iss','eq','sr'].some(i=>$(i)&&$(i).hidden&&!$(i).dataset.gone))return false;
-  if($('fs-t')&&!$('fs-t').textContent)return false;
-  if([wr,sw,$('wx')].some(e=>e&&(e.dataset.state==='loading'||/Loading|Cargando/.test(e.innerText))))return false;
-  if([...pair.querySelectorAll('img')].some(i=>i.offsetHeight&&i.getAttribute('src')&&i.loading!=='lazy'&&!i.complete))return false;
-  return [...pair.querySelectorAll('iframe')].every(f=>{if(!f.offsetHeight||f.closest('#yt')||f.loading==='lazy')return true;try{const d=f.contentDocument;return !!d&&d.URL!=='about:blank'&&d.readyState==='complete'}catch(e){return true}});
+// A card is ready when its data and pictures are in.
+function ready(e){
+  if(e.hidden||!e.offsetHeight)return false;
+  if((e===wr||e===sw||e.id==='wx')&&(e.dataset.state==='loading'||/Loading|Cargando/.test(e.innerText)))return false;
+  if(e.id==='fs'&&$('fs-t')&&!$('fs-t').textContent)return false;
+  if([...e.querySelectorAll('img')].some(i=>i.offsetHeight&&i.getAttribute('src')&&i.loading!=='lazy'&&!i.complete))return false;
+  return [...e.querySelectorAll('iframe')].every(f=>{if(!f.offsetHeight||f.closest('#yt')||f.loading==='lazy')return true;try{const d=f.contentDocument;return !!d&&d.URL!=='about:blank'&&d.readyState==='complete'}catch(x){return true}});
 }
+// The page appears as soon as fonts are in. Each card then materializes the moment it is ready (3.2s at most), in the place it was given.
+let looping=true;
 function reveal(){
   const t=Date.now()-start;
-  if(t<3200&&!(fonts&&t>450&&Date.now()-moved>250&&settled()))return setTimeout(reveal,60);
-  real=true;plan=null;layout();shown=true;pair.classList.add('ready');
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setTimeout(()=>pair.classList.add('glide'),350);
+  if(!shown){
+    if(!fonts&&t<1500)return setTimeout(reveal,40);
+    real=true;plan=null;layout();shown=true;pair.classList.add('ready');
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setTimeout(()=>pair.classList.add('glide'),350);
+  }
+  for(const e of all)if(!e.classList.contains('in')&&e.offsetHeight&&(t>3200||ready(e)))e.classList.add('in');
+  if(t<6000)setTimeout(reveal,80);else looping=false;
 }
 reveal();
 layout();
-const watch=new ResizeObserver(later);all.forEach(e=>watch.observe(e));
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+function settle(e){e.style.height='';e.style.overflow='';e._busy=false;const h=e.offsetHeight;if(h!==H.get(e)){H.set(e,h);later()}}
+const watch=new ResizeObserver(list=>{
+  for(const en of list){
+    const e=en.target;if(!looping&&!e.classList.contains('in')&&e.offsetHeight)e.classList.add('in');
+    if(e._busy)continue;
+    const now=e.offsetHeight,was=H.get(e);
+    if(was!==undefined&&now&&Math.abs(now-was)>2&&pair.classList.contains('glide')&&!calm.matches){
+      e._busy=true;e.style.overflow='hidden';e.style.height=was+'px';e.getBoundingClientRect();
+      e.style.height=now+'px';H.set(e,now);setTimeout(()=>settle(e),400);
+    }else H.set(e,now);
+  }
+  later();
+});
+all.forEach(e=>watch.observe(e));
 addEventListener('resize',later);
 setInterval(()=>{const p=period();if(p!==slot){slot=p;free.splice(0,free.length,...order());plan=null;layout();dispatchEvent(new Event('mpg:layout'))}},30000);
 dispatchEvent(new Event('mpg:layout'));
