@@ -56,7 +56,7 @@ addEventListener('message',e=>{if(e.source===cf.contentWindow&&e.data&&e.data.ty
 ck.insertAdjacentHTML('beforeend','<a class="hit" href="clocks.html" aria-label="Clocks"></a><a class="more" href="clocks.html">All 15 clocks \u2192</a>');
 document.getElementById('grid').appendChild(ck);
 const sc=document.createElement('section');sc.className='cell';
-sc.innerHTML='<div class="chead">First Spin</div><p class="sgs">The latest songs I heard for the first time</p><ul class="sg"></ul><a class="hit" href="songs.html" aria-label="First Spin, songs"></a><a class="more" href="songs.html">All songs \u2192</a>';
+sc.innerHTML='<div class="chead">First Spins</div><p class="sgs">The latest songs I heard for the first time</p><ul class="sg"></ul><a class="hit" href="songs.html" aria-label="First Spins, songs"></a><a class="more" href="songs.html">All songs \u2192</a>';
 const fillSongs=L=>{const ul=sc.querySelector('.sg');ul.textContent='';L.slice(0,3).forEach(x=>{const li=document.createElement('li'),b=document.createElement('b'),sp=document.createElement('span');b.textContent=x.title;sp.textContent=x.artist+' \u00b7 '+new Date(x.when*1000).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});li.append(b,sp);ul.appendChild(li)})};
 let liveS=false;const fbS=()=>{if(liveS)return;const ul=sc.querySelector('.sg');ul.textContent='';const li=document.createElement('li'),b=document.createElement('b');b.textContent='Tap to see the list';li.appendChild(b);ul.appendChild(li)};setTimeout(fbS,4000);
 fetch('https://subway-update.miguelpg603.workers.dev/songs',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(j&&j.ok&&Array.isArray(j.discovered)&&j.discovered.length){liveS=true;fillSongs(j.discovered)}else fbS()}).catch(fbS);

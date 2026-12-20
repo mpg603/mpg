@@ -35,7 +35,7 @@ const D={
 'The three subway platforms in New York City that currently have the longest wait for the next train':'Los tres andenes del metro de Nueva York donde ahora mismo más hay que esperar al próximo tren',
 'Loading subway data…':'Cargando datos del metro…','Subway data unavailable':'Datos del metro no disponibles','Subway data temporarily unavailable':'Datos del metro no disponibles por ahora',
 'Try another':'Probar otro','Watch on YouTube ↗':'Ver en YouTube ↗',
-'First Spin':'Primera escucha','Latest song I heard for the first time':'La última canción que he escuchado por primera vez','All songs →':'Todas las canciones →','My newest songs':'Mis últimas canciones','Tap to see the list':'Toca para ver la lista',
+'First Spins':'Primeras escuchas','Latest song I heard for the first time':'La última canción que he escuchado por primera vez','All songs →':'Todas las canciones →','My newest songs':'Mis últimas canciones','Tap to see the list':'Toca para ver la lista',
 'The latest songs I heard for the first time':'Las últimas canciones que he escuchado por primera vez','What’s been in my ears lately.':'Lo que he estado escuchando últimamente.','Couldn’t load the songs right now. Try refreshing.':'No se han podido cargar las canciones. Prueba a recargar.',
 'World Extremes Right Now':'Extremos del mundo ahora mismo','Loading…':'Cargando…','World weather isn’t available yet.':'El tiempo en el mundo aún no está disponible.',
 'Hottest':'Más calor','Coldest':'Más frío','Fastest wind':'Más viento','Most deceiving':'Más engañoso','Rainiest':'Más lluvia','Snowiest':'Más nieve','Most humid':'Más húmedo','Driest':'Más seco',
