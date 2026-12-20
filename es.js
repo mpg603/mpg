@@ -122,7 +122,7 @@ function tr(s){
   for(const [re,to] of R)if(re.test(s))return s.replace(re,to);
   return null;
 }
-const SKIP='script,style,textarea,#mpg-lang,#sm-link,#sm-x,#sm-place,#sm-toggle,#sm-none,#wr-title,#wr-deck,#wr-ex,#an-n,#an-k,#an-x,#sr-place,#sr-spot,#sr-time,#sr-pilltxt,#sr-foot,#iss-over,#iss-reg,#eq-toast,#eq-count,.eq-pl,.eq-m,#sp-n,#sp-x,#sp-k,#sp-src,#iss-sun,#iss-alt,#iss-spd,#iss-k,#fs-t,#fs-a,.sw-st,.sw-de,.wr-foot em';
+const SKIP='script,style,textarea,#wk,#emp,#mpg-lang,#sm-link,#sm-x,#sm-place,#sm-toggle,#sm-none,#wr-title,#wr-deck,#wr-ex,#an-n,#an-k,#an-x,#sr-place,#sr-spot,#sr-time,#sr-pilltxt,#sr-foot,#iss-over,#iss-reg,#eq-toast,#eq-count,.eq-pl,.eq-m,#sp-n,#sp-x,#sp-k,#sp-src,#iss-sun,#iss-alt,#iss-spd,#iss-k,#fs-t,#fs-a,.sw-st,.sw-de,.wr-foot em';
 function text(n,frame){
   const p=n.parentElement;if(!p||p.closest(SKIP))return;
   const raw=n.data,s=raw.replace(/\s+/g,' ').trim();if(!s)return;

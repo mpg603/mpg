@@ -153,7 +153,6 @@ a{color:inherit}
 <script>window.__cams=fetch('webcams/cameras.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()});window.__cams.catch(()=>{})</script><script>setTimeout(()=>document.querySelector('.pair')?.classList.add('ready'),4200)</script><script src="es.js?v=3"></script><script>if(matchMedia('(max-width:759px)').matches)document.documentElement.classList.add('mob')</script>
 <style>
 html.mob .pair{opacity:1!important;display:block!important;position:relative;margin-top:14px;max-width:520px}
-html.mob:not([data-mv=list]) .pair{height:0;overflow:hidden;margin:0}
 html.mob .pair>*:not(.m-on){position:absolute!important;left:-9999px;top:0;width:min(520px,calc(100vw - 40px));visibility:hidden;pointer-events:none}
 html.mob .pair>.m-on{position:static!important;visibility:visible;width:auto;max-width:none}
 html.mob:not([data-mv=home]) .home>.qt{display:none}
@@ -552,6 +551,377 @@ function tick(){
   $('hu-p').textContent=(a/e*100).toFixed(1)+'% of everyone ever born is alive right now';
 }
 tick();setInterval(tick,40);
+})();
+</script>
+</section>
+
+<section class="nc" id="wk" hidden aria-labelledby="wk-h">
+<style>
+#wk{--card:#e7e2f3;--line:#c7bee1;--muted:#5b5088;text-align:left;padding:16px 20px 14px;container-type:inline-size}
+#wk .nc-h{text-align:center;padding:0 24px}
+#wk .hint{position:absolute;z-index:3;top:13px;right:14px;color:var(--muted)}
+#wk .hint-note{margin:10px 0 0;text-align:center}
+.wk-sw{display:flex;gap:2px;width:max-content;margin:14px auto 0;padding:3px;border-radius:999px;border:1px solid var(--line);background:#f4f1fa}
+.wk-sw button{all:unset;box-sizing:border-box;cursor:pointer;padding:7px 16px;border-radius:999px;font:700 12px/1 var(--ui);letter-spacing:.04em;color:#6b6396}
+.wk-sw button[aria-pressed=true]{background:#24204a;color:#fff}
+.wk-sw button:focus-visible{outline:2px solid #4a3fa3;outline-offset:2px}
+.wk-n{display:block;margin-top:14px;text-align:center;font:600 clamp(27px,9.4cqw,46px)/1.05 var(--text);font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.02em;color:#1d1a3b}
+.wk-sub{display:block;margin-top:7px;text-align:center;font:700 10.5px/1.25 var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.wk-live{display:block;min-height:15px;margin-top:5px;text-align:center;font:400 12px/1.25 var(--ui);color:var(--muted);font-variant-numeric:tabular-nums}
+.wk-live i{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#e0483a;vertical-align:1px;animation:wkpulse 1.8s ease-in-out infinite}
+@keyframes wkpulse{50%{opacity:.3}}
+.wk-pie{display:block;width:min(100%,260px);height:auto;margin:14px auto 0;overflow:visible;touch-action:manipulation}
+.wk-pie path{cursor:pointer;stroke:var(--card);stroke-width:2;transition:opacity .15s,transform .18s;transform-origin:100px 100px;outline:none}
+.wk-pie.dim path{opacity:.35}
+.wk-pie path.on{opacity:1;transform:scale(1.05)}
+.wk-pie path:focus-visible{stroke:#1d1a3b;stroke-width:3}
+.wk-pie text{text-anchor:middle;pointer-events:none;fill:#1d1a3b}
+.wk-c1{font:700 8.5px var(--ui);letter-spacing:.1em;text-transform:uppercase;fill:var(--muted)!important}
+.wk-c2{font:600 21px var(--text);font-variant-numeric:tabular-nums}
+.wk-c3{font:400 9.5px var(--ui);fill:var(--muted)!important}
+.wk-leg{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:2px 8px;margin:12px 0 0;padding:0;list-style:none}
+.wk-leg button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:7px;width:100%;padding:5px 4px;border-radius:8px;cursor:pointer;font:400 12px/1.2 var(--ui);color:#2c2750}
+.wk-leg button:hover,.wk-leg button.on,.wk-leg button:focus-visible{background:#d7d0ec}
+.wk-leg b{flex:none;width:9px;height:9px;border-radius:50%}
+.wk-leg span{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wk-leg em{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}
+.wk-g{margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.wk-gh{margin:0;font:800 12px/1.2 var(--ui);letter-spacing:.12em;text-transform:uppercase;text-align:center}
+.wk-gn{margin:5px 0 8px;text-align:center;font:400 11px/1.35 var(--ui);color:var(--muted);text-wrap:balance}
+.wk-gl{list-style:none;margin:0;padding:0}
+.wk-gl li{display:grid;grid-template-columns:1.4em 1fr auto;column-gap:8px;align-items:baseline;padding:7px 0 8px;border-top:1px solid var(--line);position:relative}
+.wk-gl li:first-child{border-top:0}
+.wk-gl .r{font:700 12px/1 var(--ui);color:var(--muted)}
+.wk-gl .l{font:500 15px/1.25 var(--text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wk-gl .p{font:800 15px/1.2 var(--ui);color:#3b2f94;font-variant-numeric:tabular-nums}
+.wk-gl .d{grid-column:2/4;font:400 11px/1.3 var(--ui);color:var(--muted)}
+.wk-gl .b{grid-column:2/4;height:4px;margin-top:5px;border-radius:2px;background:#d7d0ec;overflow:hidden}
+.wk-gl .b i{display:block;height:100%;border-radius:2px;background:#4a3fa3}
+#wk .nc-foot a{color:inherit}
+</style>
+<h2 class="nc-h" id="wk-h">Wikipedia</h2>
+<button class="hint" id="wk-q" type="button" aria-expanded="false" aria-label="About this" data-tip="">?</button>
+<div class="wk-sw" role="group" aria-label="Edits or pages"><button type="button" id="wk-b-edits" aria-pressed="true">Edits</button><button type="button" id="wk-b-pages" aria-pressed="false">Pages</button></div>
+<span class="wk-n" id="wk-n" aria-live="off">—</span>
+<span class="wk-sub" id="wk-sub"></span>
+<span class="wk-live" id="wk-live"></span>
+<svg class="wk-pie" id="wk-pie" viewBox="0 0 200 200" role="group" aria-label="Languages"><g id="wk-slices"></g><text class="wk-c1" id="wk-c1" x="100" y="88"></text><text class="wk-c2" id="wk-c2" x="100" y="108"></text><text class="wk-c3" id="wk-c3" x="100" y="123"></text></svg>
+<ul class="wk-leg" id="wk-leg"></ul>
+<div class="wk-g"><h3 class="wk-gh" id="wk-gh"></h3><p class="wk-gn" id="wk-gn"></p><ol class="wk-gl" id="wk-gl"></ol></div>
+<p class="nc-foot" id="wk-foot"></p>
+<script>
+(()=>{
+const sec=document.getElementById('wk'),$=i=>document.getElementById(i);
+const URL_='https://raw.githubusercontent.com/mpg603/mpg/wikipedia-data/wikipedia.json';
+const COL=['#4a3fa3','#2b6e7f','#b8452c','#5f7a22','#d19a1f','#7b4b8a','#3c8d6e','#c2577a','#58718a','#a65f35','#8a7f2c'],OTHER='#b4afc4';
+const S={
+ en:{h:'Wikipedia',edits:'Edits',pages:'Pages',subE:'edits so far, in every language',subP:'pages so far, in every language',
+  tick:'counting at the pace of the past year',since:'since you opened this page',all:'Wikipedia',editions:'language editions',other:'Other languages',more:n=>n+' more editions',
+  shareE:p=>p+' of all edits',shareP:p=>p+' of all pages',gh:'Fastest growing, past 12 months',gn:'Share added over the past 12 months, among editions with 10,000+ articles.',
+  addE:n=>'+'+n+' edits',addP:n=>'+'+n+' pages',foot:d=>'Counts from <a href="https://stats.wikimedia.org/" target="_blank" rel="noopener">Wikimedia</a>, updated '+d+'.',
+  tip:'Every edit and every page across all language editions of Wikipedia. The total keeps counting, and while this card is on screen it listens to Wikimedia’s live feed of edits. Hover or tap the chart to see a language.'},
+ es:{h:'Wikipedia',edits:'Ediciones',pages:'Páginas',subE:'ediciones hasta ahora, en todos los idiomas',subP:'páginas hasta ahora, en todos los idiomas',
+  tick:'contando al ritmo del último año',since:'desde que abriste esta página',all:'Wikipedia',editions:'ediciones de idioma',other:'Otros idiomas',more:n=>n+' ediciones más',
+  shareE:p=>p+' de todas las ediciones',shareP:p=>p+' de todas las páginas',gh:'Los que más crecen, últimos 12 meses',gn:'Porcentaje añadido en los últimos 12 meses, entre las ediciones con más de 10.000 artículos.',
+  addE:n=>'+'+n+' ediciones',addP:n=>'+'+n+' páginas',foot:d=>'Cifras de <a href="https://stats.wikimedia.org/" target="_blank" rel="noopener">Wikimedia</a>, actualizadas el '+d+'.',
+  tip:'Todas las ediciones y todas las páginas de todas las versiones de Wikipedia. El total sigue contando y, mientras esta tarjeta está en pantalla, escucha el flujo en directo de ediciones de Wikimedia. Pasa el cursor o toca el gráfico para ver un idioma.'}};
+const lang=()=>(document.documentElement.lang||'').startsWith('es')?'es':'en',t=()=>S[lang()];
+const loc=()=>lang()==='es'?'es-ES':'en-US';
+const fmt=n=>Math.round(n).toLocaleString(loc());
+const compact=n=>new Intl.NumberFormat(loc(),{notation:'compact',maximumFractionDigits:2}).format(n);
+const pct=x=>(x*100).toLocaleString(loc(),{maximumFractionDigits:x<.1?1:0,minimumFractionDigits:x<.1?1:0})+'%';
+function nameOf(w){try{const n=new Intl.DisplayNames([lang()],{type:'language'}).of(w.code);if(n&&n.toLowerCase()!==w.code.toLowerCase())return n}catch(e){}return w.name}
+let D=null,mode='edits',hover=null,pinned=null,SL=null;
+
+/* ---------- the running totals: estimated from the past year's pace, and counted from real edits while the live feed is open ---------- */
+const mk=(total,rate,gen)=>({snap:total,rate,gen:gen*1000,adj:0,base:0,live:0,seen:0,on:false});
+let C=null;
+const est=(c,now)=>c.snap+c.rate*(now-c.gen)/1000,val=(c,now)=>c.on?c.base+c.live:est(c,now)+c.adj;
+function go(c,on){const now=Date.now(),v=val(c,now);if(on&&!c.on){c.on=true;c.base=v;c.live=0}else if(!on&&c.on){c.on=false;c.adj=v-est(c,now)}}
+let src=null,inView=false;
+function openFeed(){
+ if(src||!C||typeof EventSource==='undefined')return;
+ src=new EventSource('https://stream.wikimedia.org/v2/stream/recentchange');
+ src.onopen=()=>{go(C.edits,true);go(C.pages,true)};
+ src.onmessage=e=>{const m=e.data;if(m.indexOf('.wikipedia.org')<0)return;let d;try{d=JSON.parse(m)}catch(x){return}
+  if(!/\.wikipedia\.org$/.test(d.server_name||''))return;
+  if(d.type==='edit'||d.type==='new'){C.edits.live++;C.edits.seen++}
+  if(d.type==='new'){C.pages.live++;C.pages.seen++}};
+ src.onerror=()=>{if(C){go(C.edits,false);go(C.pages,false)}};
+}
+function closeFeed(){if(src){src.close();src=null}if(C){go(C.edits,false);go(C.pages,false)}}
+const sync=()=>{if(inView&&!document.hidden)openFeed();else closeFeed()};
+if('IntersectionObserver' in window)new IntersectionObserver(es=>{inView=es.some(x=>x.isIntersecting);sync()}).observe(sec);else inView=true;
+document.addEventListener('visibilitychange',sync);
+
+/* ---------- drawing ---------- */
+function slices(){
+ const ws=D.wikis.slice().sort((a,b)=>b[mode]-a[mode]),top=ws.slice(0,11),rest=ws.slice(11),tot=ws.reduce((s,w)=>s+w[mode],0);
+ const out=top.map((w,i)=>({key:w.code,name:nameOf(w),val:w[mode],color:COL[i]}));
+ if(rest.length)out.push({key:'other',name:t().other,val:rest.reduce((s,w)=>s+w[mode],0),color:OTHER,n:rest.length});
+ return{out,tot};
+}
+function arc(a0,a1){const R=96,r=60,p=(a,q)=>[100+q*Math.cos(a),100+q*Math.sin(a)],[x0,y0]=p(a0,R),[x1,y1]=p(a1,R),[x2,y2]=p(a1,r),[x3,y3]=p(a0,r),L=a1-a0>Math.PI?1:0;
+ return 'M'+x0+','+y0+'A'+R+','+R+' 0 '+L+' 1 '+x1+','+y1+'L'+x2+','+y2+'A'+r+','+r+' 0 '+L+' 0 '+x3+','+y3+'Z'}
+function drawPie(){
+ SL=slices();const g=$('wk-slices'),leg=$('wk-leg');g.textContent='';leg.textContent='';
+ let a=-Math.PI/2;
+ SL.out.forEach((s,i)=>{
+  const share=s.val/SL.tot,a1=a+share*Math.PI*2;s.share=share;
+  const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',arc(a,Math.min(a1,a+Math.PI*2-1e-4)));p.setAttribute('fill',s.color);p.setAttribute('tabindex','0');p.setAttribute('role','button');
+  p.setAttribute('aria-label',s.name+', '+fmt(s.val)+', '+pct(share));p.dataset.i=i;g.appendChild(p);a=a1;
+  const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.dataset.i=i;
+  b.innerHTML='<b style="background:'+s.color+'"></b><span></span><em>'+pct(share)+'</em>';b.children[1].textContent=s.name;li.appendChild(b);leg.appendChild(li);
+ });
+ mark();
+}
+function mark(){
+ const i=hover!=null?hover:pinned,pie=$('wk-pie');
+ pie.classList.toggle('dim',i!=null);
+ pie.querySelectorAll('path').forEach(p=>p.classList.toggle('on',+p.dataset.i===i));
+ $('wk-leg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
+ const c1=$('wk-c1'),c2=$('wk-c2'),c3=$('wk-c3');
+ if(i==null||!SL.out[i]){c1.textContent=t().all;c2.textContent=String(D.total.editions);c3.textContent=t().editions}
+ else{const s=SL.out[i];c1.textContent=s.name.length>17?s.name.slice(0,16)+'…':s.name;c2.textContent=compact(s.val);c3.textContent=(mode==='edits'?t().shareE:t().shareP)(pct(s.share))+(s.n?' · '+t().more(s.n):'')}
+ c3.textContent=c3.textContent.length>34?c3.textContent.slice(0,33)+'…':c3.textContent;
+}
+function drawGrowth(){
+ const T=t(),rows=(D.growth[mode]||[]).slice(0,5),max=Math.max(1,...rows.map(r=>r.pct));
+ $('wk-gh').textContent=T.gh;$('wk-gn').textContent=T.gn;const ol=$('wk-gl');ol.textContent='';
+ rows.forEach((r,i)=>{const li=document.createElement('li');
+  li.innerHTML='<span class="r">'+(i+1)+'</span><span class="l"></span><span class="p"></span><span class="d"></span><span class="b"><i></i></span>';
+  li.children[1].textContent=nameOf(r);li.children[2].textContent='+'+r.pct.toLocaleString(loc(),{maximumFractionDigits:1})+'%';
+  li.children[3].textContent=(mode==='edits'?T.addE:T.addP)(fmt(r.added));li.querySelector('i').style.width=Math.max(3,r.pct/max*100)+'%';ol.appendChild(li)});
+ $('wk-gh').parentNode.hidden=!rows.length;
+}
+function labels(){
+ const T=t();
+ $('wk-h').textContent=T.h;$('wk-b-edits').textContent=T.edits;$('wk-b-pages').textContent=T.pages;
+ $('wk-sub').textContent=mode==='edits'?T.subE:T.subP;
+ const d=new Date(D.generated);$('wk-foot').innerHTML=T.foot(d.toLocaleDateString(loc(),{day:'numeric',month:'long'}));
+ const q=$('wk-q');q.setAttribute('data-tip',T.tip);q.setAttribute('aria-label',lang()==='es'?'Sobre esto':'About this');
+ $('wk-b-edits').setAttribute('aria-pressed',mode==='edits');$('wk-b-pages').setAttribute('aria-pressed',mode==='pages');
+}
+function renderAll(){labels();drawPie();drawGrowth();tick()}
+function tick(){
+ if(!C)return;const c=C[mode],now=Date.now();
+ $('wk-n').textContent=fmt(val(c,now));
+ const L=$('wk-live');
+ if(c.on)L.innerHTML='<i></i>'+fmt(c.seen)+' '+(mode==='edits'?t().edits:t().pages).toLowerCase()+' '+t().since;else L.textContent=t().tick;
+}
+setInterval(tick,120);
+
+/* ---------- controls ---------- */
+function setMode(m){if(m===mode)return;mode=m;hover=null;pinned=null;renderAll();dispatchEvent(new Event('mpg:layout'))}
+$('wk-b-edits').onclick=()=>setMode('edits');$('wk-b-pages').onclick=()=>setMode('pages');
+const idx=e=>{const x=e.target.closest('[data-i]');return x?+x.dataset.i:null};
+const over=e=>{const i=idx(e);if(i!=null){hover=i;mark()}},out=e=>{if(idx(e)!=null){hover=null;mark()}};
+for(const id of ['wk-pie','wk-leg']){const n=$(id);
+ n.addEventListener('pointerover',over);n.addEventListener('pointerout',out);n.addEventListener('focusin',over);n.addEventListener('focusout',out);
+ n.addEventListener('click',e=>{const i=idx(e);if(i==null)return;pinned=pinned===i?null:i;hover=null;mark()});
+ n.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&idx(e)!=null){e.preventDefault();const i=idx(e);pinned=pinned===i?null:i;hover=null;mark()}})}
+new MutationObserver(()=>{if(D)renderAll()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+
+/* ---------- loading: the card stays hidden until the numbers are in ---------- */
+(async()=>{
+ try{
+  const r=await fetch(URL_+'?v='+Math.floor(Date.now()/36e5),{cache:'no-store'});if(!r.ok)throw 0;
+  const d=await r.json();if(!d||!d.total||!Array.isArray(d.wikis)||d.wikis.length<50||!d.rate)throw 0;
+  D=d;C={edits:mk(d.total.edits,d.rate.edits,d.generatedEpoch),pages:mk(d.total.pages,d.rate.pages,d.generatedEpoch)};
+  sec.hidden=false;delete sec.dataset.gone;renderAll();dispatchEvent(new Event('mpg:layout'));sync();
+ }catch(e){sec.hidden=true;sec.dataset.gone='1'}
+})();
+})();
+</script>
+</section>
+
+<section class="nc" id="emp" aria-labelledby="emp-h">
+<style>
+#emp{--card:#012169;--line:#27428d;--muted:#b4c2e6;--ink:#fff;color:#fff;container-type:inline-size;padding:16px 20px 16px}
+#emp .nc-h{padding:0 24px}
+#emp .hint{position:absolute;z-index:3;top:13px;right:14px;color:var(--muted)}
+#emp .hint:hover,#emp .hint:focus-visible,#emp .hint[aria-expanded=true]{color:#fff}
+#emp .hint-note{margin:10px 0 0;text-align:center;color:#fff;border-color:#c8102e}
+.emp-jack{height:8px;margin:14px 0 0;border-radius:2px;background:linear-gradient(#fff 0 3px,#c8102e 3px 5px,#fff 5px 8px)}
+.emp-l{margin:16px 0 0;font:700 10.5px/1.25 var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.emp-row{display:grid;grid-template-columns:1fr 1fr 1.3fr;margin-top:12px;container-type:inline-size}
+.emp-col{min-width:0;padding:0 3px}
+.emp-col+.emp-col{border-left:1px solid var(--line)}
+.emp-n{display:block;font:600 clamp(17px,7.4cqw,30px)/1.1 var(--text);font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.02em;white-space:nowrap}
+.emp-u{display:block;margin-top:6px;font:700 10px/1.2 var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.emp-w{margin:12px 0 0;font:400 12px/1.4 var(--ui);color:var(--muted);text-wrap:balance}
+.emp-w b{font-weight:700;color:#fff}
+.emp-sep{width:44px;height:3px;margin:18px auto 0;border-radius:2px;background:#c8102e}
+.emp-km{display:block;margin-top:10px;font:600 clamp(26px,10cqw,44px)/1.05 var(--text);font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.02em}
+.emp-of{display:block;margin-top:6px;font:400 12px/1.3 var(--ui);color:var(--muted)}
+.emp-bar{height:10px;margin-top:12px;border-radius:5px;overflow:hidden;background:rgba(255,255,255,.14)}
+.emp-bar{position:relative}.emp-bar i{display:block;height:100%;width:0;border-radius:5px;background:#fff;transition:width .6s ease;box-shadow:inset -4px 0 0 #c8102e}
+.emp-map{display:block;width:100%;height:auto;margin:12px 0 0;border-radius:10px;overflow:visible;touch-action:manipulation}
+.emp-map .sea{fill:#011a57}
+.emp-map .land{fill:#35559f}
+.emp-map .night{fill:#000a2e;fill-opacity:.62;pointer-events:none}
+.emp-map .bat{fill:#c8102e;fill-opacity:.7;stroke:#fff;stroke-width:.4;stroke-opacity:.6}
+.emp-map .grid{stroke:#fff;stroke-opacity:.07;stroke-width:.3;fill:none}
+.emp-map .halo{fill:#fff;fill-opacity:0;transition:fill-opacity .6s}
+.emp-map .d.on .halo{fill-opacity:.42}
+.emp-map .dot{fill:#e4233f;stroke:#fff;stroke-width:.9}
+.emp-map .d{cursor:pointer;outline:none}
+.emp-map .d .hit{fill:transparent}
+.emp-map .d.sel .dot,.emp-map .d:focus-visible .dot{stroke-width:1.6;fill:#ff3b57}
+.emp-map .d.sel .halo{fill-opacity:.55}
+.emp-cap{min-height:34px;margin:8px 0 0;font:400 12.5px/1.35 var(--ui);color:var(--muted);text-wrap:balance}
+.emp-cap b{color:#fff;font-weight:700}
+.emp-cap i{display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:50%;background:#e4233f;border:1px solid #fff;vertical-align:0}
+.emp-cap i.on{box-shadow:0 0 0 3px rgba(255,255,255,.45)}
+.emp-dark{display:none;margin:14px 0 0;padding:8px 10px;border-radius:8px;background:#c8102e;font:700 13px/1.3 var(--ui);color:#fff}
+#emp.is-dark .emp-dark{display:block}
+#emp .nc-foot{color:var(--muted)}
+#emp .nc-foot a{color:inherit}
+</style>
+<h2 class="nc-h" id="emp-h">The British Empire</h2>
+<button class="hint" id="emp-q" type="button" aria-expanded="false" aria-label="About this" data-tip="">?</button>
+<div class="emp-jack" aria-hidden="true"></div>
+<p class="emp-l" id="emp-l1"></p>
+<div class="emp-row" aria-hidden="true">
+<div class="emp-col"><span class="emp-n" id="emp-y">—</span><span class="emp-u" id="emp-yu"></span></div>
+<div class="emp-col"><span class="emp-n" id="emp-d">—</span><span class="emp-u" id="emp-du"></span></div>
+<div class="emp-col"><span class="emp-n" id="emp-t">—</span><span class="emp-u" id="emp-tu"></span></div>
+</div>
+<p class="emp-w" id="emp-w"></p>
+<div class="emp-sep" aria-hidden="true"></div>
+<p class="emp-l" id="emp-l2"></p>
+<svg class="emp-map" id="emp-map" viewBox="0 0 360 180" role="group" aria-label="Map"><rect class="sea" width="360" height="180" rx="6"/><path class="land" d="M120.4 170l-0.6 1l-4.3 -0.1l-1.8 -0.6l4.4 0.1l1.3 -0.8l1 0.4zM20.8 169.5l-1.9 0.1l-2.6 -1l2.5 -0.2l2 1.1zM134.8 168l1.3 0.5l0.6 1.5l-7.2 1l-2.4 0l-1.1 -0.8l3 -0.6l2.3 -1.6l3.5 0zM58.8 163.5l2.5 0l-1.5 0.6l-2.4 -0.4l1.4 -0.2zM54.4 163.5zM81 161.9l2.2 0.1l0.6 0.5l-4.6 0l-1.5 -0.6l3.3 0zM111.5 161l-0.3 1.2l-3.6 0.3l-1.8 -0.1l-0.8 -0.7l2.9 -0.5l0.4 -1.7l1.4 -0.6l1.8 2.1zM0 174.7l0.9 -0.6l1.8 0.4l1.2 -0.4l1.7 0.4l1.5 -0.4l2.9 -0.2l3 0.7l5.1 0.5l3.8 0.3l2.9 -0.3l4.3 0.2l2.4 0.3l5.4 -0.6l0.2 -0.4l-3.9 -0.1l-3.3 -0.2l-0.8 -0.4l-2.7 -0.2l0.7 -1.7l-3.9 -0.9l4.7 -0.1l1.5 0.3l3.4 -0.6l0.4 -0.8l-2.7 -0.5l-5.8 -0.3l-2.8 -1.1l-0.3 -1.1l1.4 0.4l3.3 -0.2l2.4 0.3l3.7 -0.8l1.5 -0.1l-0.1 -1.1l1.9 0.1l2.7 -0.4l2.7 -0.1l3.7 -0.7l4.3 0.2l2.7 -0.2l2.8 0.2l5.7 0l2.2 -0.5l1.3 0.2l2.3 -0.5l1.6 1l1 -0.3l3.7 0.8l2.7 -0.3l4.3 0.4l0.5 -0.4l-2.4 -0.8l-1.2 -1.5l3.4 0.2l4 0.8l3.9 -0.4l2.3 0.1l0.9 -0.7l0.8 0.4l2.4 0.1l0.8 0.4l3.7 0.4l1.2 -0.8l4.1 0.9l3.4 -0.6l3.9 -0.4l1.5 -0.5l0.1 -0.9l-1.2 -1.5l1.1 -1.9l-0.3 -0.9l4.7 -2.7l3.1 -0.6l1.3 -0.6l1.4 0.1l-1.8 0.9l-1.6 -0.1l-1.9 0.8l0.4 1.1l-1.6 0.3l-1.8 1.1l0.7 1.1l1.6 0.5l1.7 1.9l0.8 2.1l-1.3 1.2l-2.4 0.9l-5.4 0.9l-0.8 0.4l-6.6 0.1l0.3 0.4l2.6 0.5l-0.5 0.6l-3.1 0.2l-0.1 0.8l2.6 1.1l2.2 0.1l5 0.9l4.9 0.4l3.6 0.7l1.5 0.8l4.6 -0.9l3.8 -0.6l2.5 0l4.5 0.4l2 -0.7l2.6 -0.1l9.6 -1l-1.1 -1l-5.9 0.2l-0.2 -1.2l3.6 -0.6l3.3 -1l6.4 -0.6l5 -1l1.8 -0.6l-0.8 -0.6l1.1 -0.8l2.1 -0.4l3 -1.4l2.9 0.4l0.5 -0.8l2.6 0.6l2.5 -0.3l1.6 0.4l7.3 -1.4l2.4 -0.2l1.3 0.8l2.6 -0.8l5.9 -0.1l2.2 0.2l1.1 0.6l6.6 -0.5l3.6 -0.8l1.1 -0.9l4.7 1.3l1.4 -0.7l6.5 -1.5l4.3 -0.7l1.8 -0.8l3.8 -0.1l2.3 1.3l3.7 0.7l1.7 -0.6l4.8 0.5l0.7 1.8l-1.8 0.6l1.3 0.4l-1.2 1.2l2 0.4l1.1 -0.2l2.9 -2.2l3.7 -0.4l1.5 -1.2l3.7 -1.1l4 -0.1l1.2 -0.9l0.8 0.8l1.8 0.2l4.4 0l0.8 0.2l3.9 -0.2l3.1 -1.6l3.4 1.3l4 -0.2l3.4 -0.8l2 0.8l3 0.5l2.3 0l1.4 -0.6l6.5 0.2l2 -0.4l4 -0.2l0.3 -0.9l1.5 1.5l0.9 0.2l5.6 -0.2l2.4 0.1l1.1 1l5.9 1l1.8 -0.3l2.5 0.8l2.4 0.2l0.5 0.4l3 0.7l5.7 0.3l2.8 0.7l-1.9 2l-3.2 0.7l-1.9 1.1l-0.7 1.6l1.2 1.1l2.3 0.6l-5.2 0.4l-2 1.7l3.9 1.5l5.2 0.9l0.5 0.5l2.9 0.2l0.9 0.4l2.8 -0.2l2.3 0.3l-358.3 0.2zM112.2 143.8l2.7 0.9l-0.4 0.5l-1.5 -0.3l-1.1 0.7l-2.9 -0.5l-2.3 -1.1l-1.4 -1.2l3.6 1.3l0.8 -1.2l1.7 -0.3l0.8 1.2zM121.5 141.1l0.8 0.4l-1.7 0.7l-1.8 -0.4l2.7 -0.7zM250.3 139.7l-1.6 0.1l0.2 -1.2l1.6 0.5l-0.2 0.6zM325.4 130.8l1 0.3l1.9 -0.2l-0.4 2.3l-1.9 0.3l-1.3 -2.3l0.7 -0.4zM353 130.9l1.2 0.9l-1.5 1.6l0.4 0.5l-1.6 0.3l-0.9 1.7l-1.3 0.7l-2.6 -0.4l0.3 -1.1l1.3 -1l2.2 -1.1l2.3 -2.5l0.2 0.4zM354.6 126.2l0.7 1l2.1 0.8l1.1 -0.3l-0.5 1.5l-0.8 -0.1l-1.2 2.2l-1.3 0l0.5 -0.8l-1.4 -1l0.8 -0.7l-0.3 -2.3l-1.7 -2l1.7 0.8l0.3 0.9zM347.1 112.2l-1.6 -0.5l-1.5 -1.6l1 0.4l2.1 1.7zM358.4 107.3l0.2 0.9l-1.2 0l1 -0.9zM0 106.6l359.4 0.2l0 -0.4l-359.4 -0.3l0 0.5zM347.8 106.5zM347.1 104.9zM230.1 103.6l0.4 1.6l-1.1 2.8l-2.3 6.9l-1.7 0.7l-1.4 -0.6l-0.7 -2.9l1.1 -2l-0.4 -2.7l0.4 -1.2l1.9 -0.4l1.4 -1.2l1.5 -2.6l0.9 1.6zM323.6 103.8l1.8 1.2l1 4l2.4 1.4l0.9 1.9l1 0.1l0.2 1.1l2 1.8l0.7 2.8l-0.7 3.5l-1.2 1.4l-1.6 3.4l-0.1 1l-1.7 0.4l-2 1.2l-1.4 -0.6l-1.3 0.4l-3 -0.8l-1 -1.9l-1.5 -0.5l0.1 -1.2l-1.4 0.9l1.1 -1.7l-0.1 -0.7l-1.8 2l-1.9 -2.1l0.2 -0.2l-3 -1.1l-1.8 0.1l-2.4 0.7l-1 -0.1l-1.9 0.8l-0.5 0.9l-3.8 0.1l-1.9 1.1l-1.4 -0.1l-1.6 -0.8l0.8 -2l-0.8 -2.7l-0.8 -1.4l-0.8 -2.5l0.8 0.2l-0.8 -1.4l0.7 -2.6l2.6 -1.1l0.7 0l3.5 -1l1.3 -1.5l0.8 -1.8l0.4 0.9l0.4 -1.2l1.9 -1.9l1.4 -0.4l1.3 1.1l1 -0.5l1.2 -1.9l2 -0.4l-0.2 -1l2.9 1.1l1.7 0.2l-1.6 2.3l3.9 2.7l1.6 0l0.8 -2.4l0 -2.6l0.8 -1.7l1 2.1l0.1 1zM342.1 100.5zM300.7 100.2l-1.7 -0.6l0.9 -0.2l0.8 0.8zM340.9 99.9zM341.7 99.6zM304.4 100.1l-0.8 0.3l0.4 -1.1l1.1 -0.6l1.9 0l-1.9 0.7l-0.7 0.7zM297.9 98.1l1.2 0.6l-2.4 0.3l1.2 -0.9zM302.9 98.1l-0.1 0.6l-2.9 0.1l3 -0.7zM339.9 98.3zM337.5 97.3zM288.6 96.8l1.9 0.1l0.3 -0.4l1.8 0.4l0.4 0.7l2.7 0.8l-1.1 0.4l-6.3 -1l-2.9 -0.9l0.7 -1l1.2 0.1l1.3 0.8zM314.7 96.2zM335.9 96.8zM332 95.5l-1.8 0.8l-1.8 -0.9l2.4 0.1l1.5 -1.2l-0.3 1.2zM307.2 93.5zM310.5 93.1l-2.6 0.3l0.2 -0.6l2.4 0.3zM333.1 94.5l-2.4 -1.8l1.5 0.5l0.9 1.3zM314.1 91.2l0.3 1.6l1.1 0.6l0.8 -1.1l2 -0.6l6.3 2.2l1.4 1.6l1.6 0.6l-0.6 0.6l1.7 2.4l2.1 1.2l-2.9 -0.2l-1.9 -2l-1.3 -0.5l-1.4 0.6l-0.7 1.1l-1.6 -0.2l-0.9 -0.8l-2.5 0.1l1.1 -1.1l-0.8 -1.9l-2.7 -0.9l-1.5 -1l-0.7 0.6l-1 -1.3l1.7 -0.6l-1.5 0l-1.7 -1.3l1.9 -0.5l1.7 0.8zM305.2 88.6l-0.8 1l-4.2 0.2l-0.2 0.7l0.9 0.9l2.4 -0.8l-1.8 1.3l1 1.3l0.7 2.1l-1 0l-1.9 -2.4l0.1 2.6l-1 -0.1l0.1 -1.9l-0.7 -0.7l1.2 -3.4l0.9 -0.7l3.2 0.4l1.1 -0.5zM308.7 88.9l-0.6 2l-0.7 -1.9l0.5 -1.2l0.8 1.1zM285.8 95.9l-1.1 0l-2.1 -1.7l-2.5 -3.5l-0.8 -0.9l-0.7 -1.6l-3.2 -3.2l-0.1 -0.5l2.2 0.3l3.1 3.1l1.1 0l2.1 2l-0.4 0.8l1 0.4l0.5 1.2l1.2 0.8l-0.3 2.8zM297.9 88.2l1.1 0.9l-1.2 0.1l-0.3 1.6l-0.9 0.7l-0.5 2.5l-1.2 0.1l-1.6 -1l-1.2 0.4l-1.9 -0.6l-0.1 -1.3l-1 -1.1l0 -1.8l0.6 -0.7l1.5 0.1l0.2 -0.8l1.6 -0.4l1.2 -1.4l2.9 -2.4l0.6 0.9l1.5 0.6l-1.9 2.2l0.6 1.4zM306.4 81.6l-0.2 2.1l-0.4 -1l-0.4 1.7l-1.2 -0.6l-0.6 -1.6l-1.5 0.9l0.2 -1.1l1.5 -0.2l2.4 -1.1l0.2 0.9zM261.2 83.8l-0.9 0.2l-0.6 -2.2l0.4 -1.6l1.7 2.3l-0.6 1.3zM119.1 79.9zM304 79.7l-1 1.3l-0.6 -0.7l0.5 -1.2l1.2 -0.3l-0.1 0.9zM298.5 80.7l-1.3 0.9l1.8 -2l-0.5 1.1zM301.9 78.1l1.2 0.3l-1.1 1.2l-0.1 -1.5zM305.5 77.8l-0.7 2.1l-0.5 -2.5l1.2 0.4zM301.5 76.9l-0.2 0.9l-1 -1.3l1.2 0.4zM301.3 71.5l1.2 1.4l-0.8 1.2l0 1.6l2.3 0.5l0.1 1.3l-1.2 -1.1l-2.3 -0.3l-0.5 -1.1l0.6 -3.5l0.6 0zM114.4 71.8l-1.6 0.3l0.1 -0.6l1.5 0.3zM103.1 72.1zM107.4 70.1l1.8 0l2.5 1.3l-3.4 0.6l-2.7 -0.7l2.1 0l-0.3 -1.2zM290.3 71.3l-1.6 0.2l0.4 -1.3l1.7 -0.3l-0.5 1.4zM24.5 70.9l-0.3 -1.1l1 0.7l-0.7 0.4zM23.9 69.4zM23.2 68.8zM22.3 68.7zM20.7 68zM100.3 67.2l1.4 0.3l1.8 1.3l2.3 0.9l-1.4 0.4l-2.2 0l0.7 -0.5l-1.6 -1.2l-3.1 -0.6l-1 -0.5l-1.3 0.8l-0.1 -0.7l1.9 -0.6l2.6 0.4zM102.5 66.2l-0.9 -0.8l0.5 -0.6l0.4 1.4zM301.2 67.2l-0.5 0.8l-0.6 -1.6l1.4 -1.7l0.5 0.3l-0.8 2.2zM102.2 63.4zM103 63.4zM314.6 55.9l-1.6 1.4l-0.6 -0.3l0.5 -1.1l1.7 0zM214.6 54.3l-1.6 1.1l-0.7 -0.5l2.3 -0.6zM203.7 54.3l2.6 0.4l-1.6 0.4l-1 -0.8zM195.5 51.8l-0.4 1.6l-2.7 -1l0.2 -0.5l2.9 -0.1zM189.2 48.8l0.6 0.7l-0.1 1.3l-1.3 0l-0.2 -1.8l1 -0.2zM321 52.9l-0.7 2l-3.1 0.5l-1.4 1.1l-0.7 -1.1l-4.1 0.7l1 0.8l-0.7 1.6l-1.1 0.1l0.2 -0.9l-1 -1l3.2 -2.1l3.1 -0.1l1 -1.8l0.7 0.5l2 -1.4l0.9 -3l1.1 -0.2l0.5 2.2l-0.9 1l0 1.1zM189.6 47.8l-0.4 0.8l-0.7 -0.9l0.9 -0.7l0.2 0.8zM323.9 45.8l1.4 -0.2l0.2 1.1l-1.4 0.3l-0.9 1l-1.6 -0.7l-0.5 1.1l-1.1 0l0.3 -1.7l1.1 -0.1l0.6 -2.2l1.9 1.4zM116.3 43.5l1.7 0.1l-0.9 0.4l-0.8 -0.5zM118.2 40.9l-2.7 -0.8l1.6 0.2l1.1 0.6zM56.5 41.5l-2.2 -0.3l-2.7 -2l2.6 0.5l2.3 1.8zM123.9 39.3l0.3 1.1l2.3 0.4l0.9 1.7l-0.5 0.8l-1.1 -0.1l0 -1l-5.1 0.2l2.6 -3.7l1.3 -0.3l-0.7 0.9zM47.3 36l1 -0.1l-0.4 1.1l-0.6 -1zM323.6 39.3l1.1 1.7l-1.5 -0.3l-0.6 1.4l0.9 1.1l-1.4 0.8l-0.2 -2.9l0.3 -2.1l-0.6 -0.9l0.1 -1.4l0.9 -0.5l0.7 1.1l0.3 2zM173.2 37.7l-1.8 0.6l-1.4 -0.1l0.8 -1.1l-0.5 -1l2.1 -1.2l1.9 0.5l-1.1 2.3zM192.7 34.4l-0.6 0.8l-1.2 -1l1.5 -0.3l0.3 0.5zM27 32.9l-1 0.4l-0.7 -0.8l1.5 -0.5l1.1 0.4l-0.9 0.5zM177 31.4l-1.1 1l2.1 -0.1l-1.1 1.7l1 0.1l1.7 1.4l0.9 1.6l1.2 0.2l-1.2 1.9l-4.1 0.6l-2.2 0l1.5 -1l-1 -0.8l1.1 -0.3l-0.4 -1.2l1.5 0.1l-0.5 -1.2l-2 -0.7l-0.6 -1.5l1.2 -1.8l2 0zM14.4 30.1zM100.7 27.8zM98.1 27.3l-1.2 0.5l-0.1 -0.7l1.3 0.2zM8.3 26.2l3 0.5l-0.8 0.3l-2.3 -0.4l0.1 -0.4zM94.8 24.3l5.1 2l-0.9 0.3l-2.1 -0.7l-2.4 1l-0.9 -0.9l0.5 -1.7l0.7 0zM165.5 23.5l-0.2 0.7l1.1 0.7l-1.3 0.7l-3.8 0.9l-4.1 -0.5l1 -0.4l-2.2 -0.5l1.8 -0.5l-2.1 -0.2l0.6 -0.7l1.6 -0.1l1.5 0.7l1.5 -0.6l1.3 0.3l1.6 -0.5l1.7 0zM104.1 22.9l-1.1 0l0.2 -1l1.7 0.1l-0.8 0.9zM0 21l5.4 1.9l2.7 0.2l2 0.9l-2.6 0.6l-0.1 0.9l-1.3 0.2l-2.3 -1.1l-2.2 0l-0.3 -0.7l-1.2 0.2l-0.1 0.9l360 0l-2.6 0.4l2 1.6l-0.2 0.7l-1.8 -0.2l-3.7 0.8l-3 1.4l-0.4 0.4l-1.4 -0.7l-2.6 0.8l-2.8 -0.1l-1.5 1.7l1.2 0.6l-0.1 1.4l-1 0.1l0 1.2l-1.7 0.6l-0.4 1.1l-1.5 0.2l-0.3 1.1l-1.4 0.9l-1.4 -4.4l1.4 -2.4l1.6 -0.3l3.5 -2.2l1.8 -0.8l0.8 -1.5l-1.2 0.1l-0.6 0.9l-2.6 1.1l-0.8 -1.3l-2.6 0.4l-2.5 1.6l0.8 0.7l-3.7 0.3l0 -0.7l-1.5 -0.2l-1.3 0.5l-3 -0.1l-3.3 0.3l-7.1 4.3l1.6 0.1l1.5 0.8l1.7 -0.4l1.4 1.1l-0.7 1.9l-0.5 2.8l-1.9 2.1l-3.3 2.9l-1.4 0.6l-1.2 -0.5l-2.6 1.7l0 0.7l-2.2 1.1l2 3l-0.4 1.7l-2.6 0.7l-0.3 -3.3l-1.5 -0.4l0.7 -1.3l-1.1 -0.5l-3.2 1l1.1 -1.5l-0.6 -0.5l-4.1 2.2l2.2 1.5l1.1 -0.7l1.7 1l-1.4 0.2l-1.9 1.8l1 0.5l1.7 2.7l-0.6 1l0.8 0.9l-0.4 1.6l-0.6 0.1l-2.4 3.6l-2.8 1.7l-2.1 0.3l-0.6 0.4l-2.4 0.7l-0.9 1.1l0 -1.1l-1.4 -0.3l-1.8 1l-1 1.6l1.7 2.4l1.5 1.4l0.4 1.9l-0.1 1.7l-2 1.3l-2 1.8l-0.1 -1.3l-1.6 -0.7l-0.9 -1.6l-1.8 -0.4l-0.7 -0.8l-0.9 3.4l0.7 0.8l0.6 1.8l1.1 0.7l1.8 1.8l0.1 2.1l0.7 1.5l-0.7 0.1l-2.1 -1.6l-1.9 -4.5l-1.4 -1l0.7 -3.1l-1.2 -4.7l-0.4 -0.8l-1.8 1.2l-1.2 -0.3l0.1 -2.2l-2.2 -3l-0.7 -1.6l-0.9 0l-0.2 1l-3.3 0.3l-0.5 1.3l-1.4 0.7l-2.9 2.5l0 0.4l-1.9 0.7l-0.3 0.8l0.3 2.1l-0.4 2.6l-2.4 2.4l-0.9 -0.9l-0.9 -2.4l-0.8 -1.4l-0.5 -1.9l-0.9 -1.4l-0.7 -3.2l-0.2 -2.2l-2.1 0.5l-1.3 -1.2l0.4 -0.4l-2.2 -1.4l-1 -1.5l-4.9 0.3l-4.1 -0.6l-0.9 -1.4l-1.8 0.6l-3.2 -1.4l-1.4 -2.2l-2.1 0.1l0.8 2.3l1.4 1l0.5 1.2l0.9 -0.3l0.2 1.8l2.2 -0.1l2.4 -2.3l0 1.5l1 1l1.3 0.3l1.1 1.3l-2 3.2l-1.2 0.5l-1.3 1.4l-2.9 0.8l-0.2 0.8l-2.6 0.9l-0.9 0.7l-3.1 0.7l-0.6 0.6l-1.5 0.1l-0.8 -4.2l-1.8 -2.7l-1.8 -1.8l0 -1.3l-4 -5.5l-0.1 -1.3l-1.1 1.8l-1.2 -1.1l1.4 2.6l1.6 2.2l-0.2 0.8l1.4 1.1l0.6 3.4l0.9 0.6l0.9 2.1l1.9 1.4l2.1 2.1l-0.6 0.7l1.4 1.3l2.5 -0.4l4.5 -1.2l-0.1 1.4l-1.5 3.8l-0.9 1.5l-2 2.4l-3.5 2.6l-1.5 2l-1.3 0.9l-1.1 2.1l-0.4 1.8l0.6 0.3l-0.2 1.7l1.3 2.3l0.3 3.9l-1.3 2l-2.1 0.9l-2.6 2.2l0.8 2.3l0 1.6l-0.6 0.8l-2 0.9l-0.5 2.9l-2.4 2.8l-1.9 1.7l-2.4 1.1l-3.2 0l-3 0.9l-1.4 -0.9l0 -2.2l-3 -4.6l-0.8 -3.2l-0.1 -1.8l-1.7 -3.1l-0.8 -0.9l-0.2 -1.4l1.1 -3.6l0.9 -1.1l0.1 -1.3l-0.8 -1.5l0.3 -0.6l-1.3 -3.6l-2.5 -2.9l-0.6 -1l1 -4.2l-1.3 -1.7l-2.6 0.5l-1.6 -2l-3.2 0.4l-3.1 1.2l-2 -0.5l-1.8 0.2l-1.7 0.7l-1.5 -0.5l-3.9 -3l-0.3 -1.1l-1.6 -2l-1.8 -1.3l-0.1 -1.4l-0.9 -1.1l1.1 -1.4l0.4 -2l-0.2 -2l-0.8 -0.9l1.1 -2.7l0.9 -0.8l0.7 -1.8l1.8 -1.7l0.9 -0.1l2.1 -1.8l-0.2 -1.3l1.1 -2l1.8 -0.9l1 -1.7l1.3 0.5l2.4 0.1l3.7 -1.4l4.8 -0.5l2.1 0.2l1.1 -0.5l1.1 1l0.2 1.6l-0.6 0.5l0.9 1l4.1 1l0.5 0.9l3.4 1.1l1 -0.7l-0.3 -0.8l1.1 -0.9l2 0.1l0.3 0.4l3.3 0.6l2.4 0.7l1.2 -0.6l3.7 0.5l0.5 -0.2l1.7 -3.4l0.1 -1.2l-1.4 -1l-2.2 0.7l-1.9 -0.6l-0.9 0.6l-2.1 -0.6l-1.3 -1.5l-0.1 -1.3l1.1 -0.9l1.5 -0.1l0.4 -0.7l1.9 0.1l2.4 -0.9l1.7 0l3.1 1.1l2.1 -0.1l1.2 -0.5l-0.1 -1.1l-4.8 -2.6l1.5 -1l-0.5 -0.4l1.4 -0.7l-3.3 0.7l-0.8 0.9l1.5 0.2l-2.6 1.1l-1.4 -0.9l1.1 -0.6l-2.9 -0.7l-1.9 1.7l-1.1 2.3l1.1 1.5l-1.2 0.1l-1.2 0.8l-0.3 -0.6l-3.3 0.3l0.2 1.5l1 0.8l-1.2 0.9l0.4 0.9l-1.5 -0.4l-0.6 -1.5l-1.7 -2l0.1 -1.4l-3.5 -1.8l-1.1 -1.6l-1.8 -0.6l-0.8 0.3l0.3 1.3l3.3 2.6l2.5 1.1l-0.1 0.6l-1.4 -0.6l0.3 1l-1.1 1.4l-0.7 -2l-2.5 -1.3l-2.4 -1.6l-0.3 -1l-1.3 -0.5l-2.4 1.3l-1.9 -0.3l-1.5 0.3l-0.1 1.2l-2.2 0.9l-1.1 1.7l0.4 0.6l-0.8 1.1l-1.4 0.9l-2.3 0l-1 0.8l-1.1 -1l-2.4 0l0.1 -1.4l-0.7 -0.4l0.7 -2.1l-0.6 -2.2l1.4 -0.7l3.7 0.3l2.4 0l0.5 -0.6l0.2 -2l-1.8 -1.6l-1.5 -0.4l-0.1 -0.7l3 0.1l-0.3 -1.2l0.9 0.5l2.3 -0.8l0.3 -0.8l2.2 -0.7l0.9 -1.5l4.1 -0.9l-0.7 -1.5l0.4 -1.6l2.1 -0.6l0.3 1.2l-1.3 1l1.3 1.5l1.6 -0.5l1.6 0.7l3.5 -1.1l2.1 0.5l1.6 -0.8l-0.2 -1.6l1.4 -1l1.6 0.8l0.3 -1.4l-1.1 -0.8l2.6 -0.4l2.1 0.1l1.1 -0.5l-1 -0.5l-5.2 0.7l-1.6 -0.9l-0.2 -1.9l1.3 -1.2l3 -1.3l-1.5 -0.9l-1.7 0.3l-0.8 1.3l-3.6 1.7l-0.7 1.4l1.7 1.2l-0.9 1.1l-1.1 0.3l-0.9 2.6l-1.2 -0.1l-0.6 0.8l-1.2 0l-1.9 -3.5l-0.6 -0.6l-2 1.2l-1.3 0.2l-1.4 -0.5l-0.7 -3.4l0.9 -0.6l2.7 -0.9l1.9 -1l4.3 -3.3l4.4 -2l2.2 -0.5l1.6 0.1l1.5 -0.8l3.7 -0.2l3.1 0.7l-1.3 0.3l1.1 0.6l1 -0.3l1.7 0.6l2.7 0.2l3.8 1.2l0.8 1.1l-2.7 0.8l-4.5 -0.8l0.9 0.9l0.1 1.5l2.1 0.5l0.2 -1.2l2.4 0.6l0.2 -1l2.3 -1l1.9 0.4l0.5 -0.7l-0.8 -0.6l-0.2 -1.2l2.8 0.4l-0.7 0.6l0.7 0.9l1.6 -0.2l0.2 -0.6l5.6 -1.4l-0.2 0.7l3.8 -0.3l1.5 -0.4l1.1 0.6l1.2 -0.6l-0.5 -1l2.9 0.4l5 1.4l0.7 -0.5l-1.9 -1.3l-0.6 -1.1l3.2 -2l2.7 0.2l-0.8 1.4l1 1l-0.2 1.4l1.1 0.6l-2.4 2.1l1.1 0.1l2.7 -1.6l-0.2 -1.2l-1.3 -0.6l0.8 -1l-1.3 -0.8l2.6 -0.9l0.2 0.4l3.8 -0.4l1.8 0.6l-0.9 -0.9l-0.1 -1l6.3 -0.3l-0.8 -0.6l1.2 -0.6l6 -0.9l3.5 0.1l2.2 -0.5l1.9 0l1.2 -0.9l2.4 -0.4l1.7 0.3l-1.4 0.3l3.5 0.4l2.9 0l3 0.9l-0.2 0.5l-4.5 1.1l4.1 0.9l2.1 -0.5l3.2 0.2l0.2 0.5l4.2 0.1l0.1 -0.7l3.7 0.1l1.6 0.6l-0.1 1l2.8 1.2l1 -1l1.6 0.4l1.7 -0.3l1.9 0.4l2.4 -0.2l-0.8 -0.9l1.4 -0.4l9 0.6l0.9 0.6l2.6 0.8l4 -0.2l2 0.1l0.7 1.2l1.2 0.3l3.2 -0.3l3.7 0.1l1.8 0.9l1.2 -0.3l-0.3 -1.1l5.2 0.2l2.9 0.5l-358.6 0.4zM229.1 48.7l0.5 0.7l-0.7 1.8l0.3 1.2l1.6 0.7l3 -0.1l0.1 -2l-1.2 -1l0.2 -0.9l1.8 -0.1l-1 -1.1l-0.8 0.2l-0.4 -0.9l-1.2 -0.3l-1 -1.5l1 -0.6l1.7 -0.1l0 -1.6l-1.8 -0.1l-3.5 1.4l-1 1l0.8 1.6l1.6 1.7zM84.4 20.9l-0.7 0.3l-3.5 -0.6l1.6 -0.7l2.6 1zM0 18.5l360 0.7l-1.3 -0.3l-358.7 -0.4zM0 18.5l2.4 0.2l-2.4 0.5l0 -0.7zM89.5 20.5l0 1l1.3 -0.8l1.2 0.7l-0.3 0.7l1 0.7l1.7 -1.6l0.1 -1.1l2.9 0.2l1.3 0.5l-0.7 1.1l0.6 1l-1.9 0.7l-2.5 -0.2l-1.5 1.8l-1.2 0.7l-1.4 0.1l-0.9 1l-1.1 0.2l-2.3 1.9l-0.5 2l1.5 0.1l0.9 1.7l1.4 -0.2l1.9 0.4l4 1.6l2.7 0.2l-0.1 0.8l1 2.1l1.5 1l1.3 -1.4l-0.5 -1.5l-0.7 -0.6l1.6 -0.4l1.7 -1.4l-0.8 -1.6l-1.2 -0.7l1.2 -1.1l-0.8 -2.4l0.7 -0.3l2.7 0.4l0.9 -0.2l2.4 1.3l1.8 0l0.3 2.1l1.6 0.8l1.5 -0.6l1.6 -1.5l3.2 3.3l-0.4 0.7l2.2 1.1l2.3 0.6l1.5 1.3l0.1 1.2l-3.1 1l-1.2 0.9l-1.7 0.1l-4.7 -0.1l-2.1 1.1l-2.6 2.3l0.8 -0.2l1.6 -1.3l2.1 -0.8l1.5 -0.1l0.9 0.5l-0.9 0.6l0.6 1.9l1.3 0.5l1.7 -0.2l1 -1.1l0.7 1.1l-3.5 1.2l-2.1 1.2l-0.8 -1l1.8 -0.8l-2.7 0.2l0.1 0.3l-3.1 1.1l-0.7 0.8l0.8 1.3l-2.9 0.4l1 0.3l-2.1 0.3l-0.2 0.9l-1.5 1.8l-0.8 -0.8l0.8 3.1l-0.7 0.8l-2.2 0.9l-2.7 2.5l-0.2 0.7l1.4 3.8l-0.3 1.7l-0.8 0l-1.7 -2.7l0.2 -0.7l-1 -1.3l-1.4 0.3l-1.3 -0.8l-3.2 0.2l0.2 1l-2.2 -0.5l-3.1 0.2l-1.9 1.2l-0.8 0.9l0.3 1.5l-0.8 3.5l0.7 1.8l1.3 1.8l1.5 0.7l3.6 -1.2l0.5 -1.7l3.2 -0.5l-1.3 5l-0.5 0.6l4.5 0.1l1.3 0.8l-0.8 3.6l0.5 1l2 1.6l1.8 -0.8l2.8 1l1.1 -0.8l0.2 -1.2l2.1 -0.6l1.6 -1.2l0.1 3.3l0.7 -0.8l-0.4 -1.1l2.5 -0.4l0.7 0.8l2 0l1.3 0.5l0.6 -0.5l2.4 -0.1l-0.5 0.8l1.6 0.5l0.1 0.8l1.6 0.6l2 2l2.1 0l2.1 0.6l1.6 1.2l1.4 3.2l-0.5 1.1l1.8 0.1l3.7 1.4l0.3 1.1l1.2 -0.3l1.9 0.5l1.5 0l2.8 1.9l2 0.7l0.5 1.8l-0.4 1.7l-1.9 2l-2 2.8l0.1 1.9l-0.9 3.9l-1 1.3l-0.1 1l-1.1 1.1l-2.6 0.4l-1.9 0.7l-2 1.8l-0.4 2.8l-1.8 2.3l-1.6 1.2l-1.5 2.2l-1.1 0.6l-3.6 -0.6l1.3 0.9l0.4 1.6l-0.9 1.3l-1.5 0.5l-3.1 0.1l0.2 1.9l-1.7 0.5l-1.3 -0.1l0.1 1l1.5 0.5l-1.7 0.9l-0.4 1.5l-0.9 0l-1.1 1.3l2 0.9l-0.4 0.9l-1.2 0.6l-0.6 1.2l-1.3 0.8l0.9 1.7l-1.3 -0.1l-1.3 0.6l-0.2 0.9l-1.6 -0.3l-2.3 -1.2l-0.7 -3.6l1.5 -1.8l-1.5 -0.3l0.9 -0.8l0.3 -1.7l1.2 0.4l0.5 -2.1l-0.7 -0.3l-0.3 1.3l-0.6 -0.2l0.6 -3.3l0.5 -0.6l-0.4 -2.1l0.4 -0.1l1.8 -4.7l-0.1 -3.5l0.6 -1.3l0.8 -6.2l-0.3 -3.1l-1.1 -0.9l-1.9 -1l-2.6 -1.8l-1.1 -2.4l-2.7 -5l-1.5 -1.1l-0.1 -1.4l1.6 -2l-1.2 -0.5l0.9 -3l1.2 -0.6l0.5 -1.2l1.3 -1.2l-0.4 -2.9l-0.7 -1.6l-0.9 -0.7l-1.4 0.9l0.5 0.6l-3 -0.7l-0.6 -0.9l-2.2 -1l0.1 -1l-2 -1.8l-3.5 -1l-2.2 -1.7l-1.3 -0.6l-1.9 0.5l-6.9 -2.6l-1.5 -1l-0.7 -1.1l0.4 -1l-0.7 -1.4l-2.4 -2.4l-0.9 -1.2l-2.9 -2.6l-0.9 -2.2l-1.7 -0.6l0.1 1.6l3.1 3.5l0.9 1.9l1.3 1.4l-0.9 0l-1.9 -1.3l-0.1 -1.3l-2.2 -1.1l0.3 -1.5l-1.3 -1l-1.8 -3.4l-1.2 -1l-1.9 -0.4l-3.3 -4.6l-0.7 -1.3l-0.1 -2.5l0.6 -2.7l-0.7 -2.9l1.5 0.4l0.1 -1l-2.6 -1.4l-1.8 -0.4l-0.4 -1.5l-1.3 -0.5l-1.4 -2l-1.5 -0.7l-0.2 -0.9l-1.9 -1.7l-2.5 -0.1l-3.3 -1.3l-2.7 -0.6l-1.4 0.1l-3.1 -0.9l-1.1 0.2l0.2 0.7l-3.7 0.8l0.3 -1.5l-2.6 1.3l0.7 0.5l-0.9 0.8l-2.1 0.7l-2.1 1.4l-4.7 1.3l-1.8 0.1l3.1 -1.3l1.2 -0.1l2.9 -1.6l0.7 -1.3l-2.1 0.5l-1.3 -0.7l-1.6 0.4l0.1 -0.9l-1.9 -0.2l-1.5 -0.7l-0.8 -1l1.5 -1.6l1.5 0l2.3 -0.7l0 -1l-4.2 0.4l-1.4 -0.3l-1.7 -1l3.6 -0.9l0.7 0.5l2.1 0l-3.7 -1.9l-1.4 -0.4l0.6 -0.5l1.8 0l2.5 -1.4l5.3 -1.1l4.3 0.8l2.6 0.1l4.8 0.5l1.3 -0.2l7.1 1.3l2.1 -0.7l1.5 0.1l3.1 -0.7l0.7 0.4l1 -0.7l2.3 1l1.4 -0.7l0.1 0.8l1.6 -0.5l8.8 1.5l-1.4 0.5l1.8 0.2l3.6 -0.3l1 0.6l1.1 -0.5l-1 -0.4l2.7 -0.5l1.8 0.8l2.8 0.4l3.1 -0.2l-0.2 -0.6l3.9 0.3l0.5 -1l-2.3 -1l0.1 -1.1l1.2 -0.7l2.3 0.6l1.4 1.1l-0.9 0.5l1.9 0.2zM65.8 16.9l-0.5 0.4l2.3 -0.3l1.3 0.5l1.2 -0.5l1.7 1.3l0.5 -0.4l-0.7 -1l0.9 -0.1l2.1 0.5l0.9 1.7l3.5 1l-1.7 0.5l0.3 0.7l-3.6 -0.4l-3 0.4l-4.3 0.3l-0.6 -0.5l-2.2 -0.2l-1.2 -0.8l4.9 -0.4l-1.9 -0.2l-3.6 0.1l-0.5 -0.4l2.3 -0.4l-3.3 -0.3l1.5 -1.1l2.7 -0.6l1 0.2zM75.5 16.6l-0.9 0.6l-1.5 -0.7l2.4 0.1zM103.7 16.9l0 0.3l-3.2 0.1l-1.4 -0.6l0.5 -0.5l2.3 0.1l1.8 0.6zM93.4 16.8l0.8 0.7l0.9 -0.8l2.6 -0.5l1.7 1.1l-0.2 0.6l3 -0.7l3.6 1l0.1 0.5l1.9 -0.3l1 0.7l2.4 0.4l1.8 1.3l-1.8 0.5l3.9 0.9l1.5 0.9l1.5 0l-0.3 0.7l-1.7 1.2l-2.8 -1.4l-1.4 0.7l2.8 1.3l0.6 1l-0.3 0.7l-3.8 -1l2.6 1.8l-2.7 -0.4l-3.3 -1.1l0.3 -0.3l-2.9 -1l0 0.3l-2.9 0.2l-0.9 -0.4l0.7 -0.7l3.9 -0.2l0.1 -0.8l1.2 -1l-0.6 -0.8l-3.6 -0.8l0.7 -0.2l-2.8 -1.1l-2.3 0.5l-7.4 -0.7l-0.8 -0.4l-0.7 -1.4l1.8 -1.3l2.6 -0.3l-0.8 0.6zM79.6 16.2l3 0l-0.7 0.8l1.6 0.4l-0.2 0.9l-1.7 0.4l-4.1 -1.2l2.1 -0.2l-1.1 -0.7l1.1 -0.4zM323.6 16.8l-3.7 -0.2l2.2 -0.5l1.5 0.7zM86.8 17.2l-1.1 0.8l-1.1 -0.1l-0.6 -0.8l1.5 -1.2l4 0.2l-2.7 1.1zM59.5 18.6l-2.6 0.5l-2.8 -1l2 -1.8l-1 -0.6l3.4 -0.1l3.9 0.2l2.1 0.7l-3.7 1l-1.3 1.1zM330.7 14.9l-1.1 0.4l-3.5 -0.5l0.3 -0.3l4.3 0.4zM86.4 15l-0.6 0.4l-2.6 -0.3l1.9 -0.7l1.3 0.6zM325.1 14.4l-0.8 0.8l-3.7 0l-1.6 0.2l-2 -0.7l0.5 -0.6l4 -0.2l3.6 0.5zM81.5 13.3l0.8 0.4l-0.5 1.3l-2.7 -0.1l0 -0.5l-1.6 0l-0.1 -0.7l4.1 -0.4zM71.8 13.8l2.3 0.2l-0.4 1l-3.4 0.1l-2.5 0.5l-1.7 -0.3l2.1 -0.5l-4.5 0.2l-1.4 -0.2l2.3 -1.3l2.8 0.4l1.8 0.6l1.7 0l-1.4 -0.9l0.9 -0.4l1.4 0.6zM237.5 19.3l-3.8 -0.1l-2.1 -0.7l0.8 -1.3l2 -0.8l-0.9 -0.2l2.4 -0.8l-0.3 -0.5l5.6 -1.2l3.3 -0.1l3.7 -0.5l0 0.7l-6.6 0.9l-3.1 1l-3.1 1.9l0.2 0.9l1.9 0.8zM85.3 12.9l3.1 0.3l0.6 0.7l1.8 0.5l2.8 0.1l5.3 -0.2l1.3 0.8l-2.1 0.5l-1.3 -0.2l-4.9 0.2l-4.3 -0.4l-0.5 -1.1l-1 -0.4l-3.2 -0.5l0.4 -0.4l2 0.1zM63.8 12.4l-0.1 0.7l-3.6 0.8l-3 0l3.8 -1.4l2.9 -0.1zM86.2 12.5zM69.8 12.3l-1.9 0.3l-0.6 -0.7l2.8 0.1l-0.3 0.3zM204.7 12.1l-2.2 0.5l-1.8 -0.3l0.1 -0.6l2.1 -0.2l1.8 0.6zM70.3 11.4l-2.8 0.2l1 -0.5l1.8 0.3zM84.2 11.9l-2.3 0l-0.5 -0.8l3 0.5l-0.2 0.3zM79.9 11.7l0.4 0.4l-3.2 -0.4l-2.6 -1l4.7 0.5l0.7 0.5zM285.1 11.7l-5.7 0.4l1.9 -1.3l1.5 -0.1l2.6 0.6l-0.3 0.4zM198.3 10.3l3.2 0.7l-2.5 0.4l-1.9 1.8l-1.2 0l-2.1 -0.6l0.9 -0.3l-3.5 -1.2l-0.8 -0.8l2.8 -0.3l0.5 0.3l3.3 -0.4l1.3 0.4zM205.4 9.6l2 0.3l-1.5 0.6l-2.9 0.1l-2.9 -0.2l-2.7 -0.7l5.5 -0.4l2.5 0.3zM231.1 9.5l-3.5 0.5l-0.5 -0.6l-2.3 0l5.2 -0.3l1.1 0.4zM279.9 11.1l-2.1 0.1l-4.5 -0.6l-0.8 -0.7l-1.3 -0.2l2.6 -0.7l2.1 -0.3l4.3 1.5l-0.3 0.9zM93 10.3l1.2 0.4l-3.2 1l-3.9 0l-1.1 -0.5l0.9 -0.6l-1.9 0l-1.7 -0.8l2 -1l2.3 -0.1l1.3 0.6l3.3 0.4l0.8 0.6zM111.5 6.9l4.8 0.2l1.8 0.5l-5.8 0.9l2.2 0l-4 0.9l-1.7 0.8l-2.7 0.4l-3 0.1l1.5 0.8l-2.5 0.6l-1.7 0.9l1.7 0.2l-2.7 0.6l-2.6 -0.3l-2.9 0.2l-3.4 -0.2l-0.1 -0.5l1.8 -0.2l-0.5 -0.7l3.3 0.4l-3 -0.9l2.9 -0.9l-1.8 -1l3.5 0.2l1.6 -0.4l-5.8 0l-1.8 -0.4l-2.2 -1l4.6 -0.4l1.5 -0.4l2.3 0.4l0.8 -0.6l3.1 -0.2l6.5 -0.1l4.3 0.1zM152.9 6.5l6.3 0.8l-1.9 0.4l-9.2 0.1l4 0.1l3.1 0.3l1.9 -0.3l0.8 0.4l-1.1 0.5l2.6 -0.3l4.8 -0.4l3 0.2l0.6 0.4l-5.5 1.2l-2 1.3l0 1.2l1.2 0.6l-3.2 0.4l1.9 0.5l0.2 0.9l-1.1 0l1.3 0.9l-2.2 0.1l0.8 0.7l-2.8 0.2l1.3 1.1l-2 -0.4l2.2 1.1l0.3 0.8l-1.7 0.2l-2 -0.9l0.3 0.6l-1.2 0.6l4.1 0.1l-5.4 1.6l-4.1 0.4l-2.4 1.4l-2.2 0.7l-3.4 0.5l-0.9 0.7l-0.5 1.3l-1.6 0.8l0.4 0.8l-1 1.8l-1.4 0.1l-1.5 -0.9l-2 0l-3.3 -2.7l-0.7 -1.6l-1.4 -0.9l-0.3 -1.1l1 -1.2l1.5 -0.3l0.6 -1.2l-2.6 0.6l-1.2 -0.3l0.3 -1.2l3 0.2l-2.6 -0.9l-1.8 -0.2l1.1 -0.9l-3.9 -2.9l-2.7 -0.6l-7.2 0l-2.9 -0.9l4.6 -0.4l-4.2 -0.2l-2.3 -0.4l0.1 -0.4l7.5 -1l0.4 -0.4l-2.7 -0.3l0.9 -0.4l4.9 -0.8l-0.4 -0.5l5.4 -0.4l3.1 0l1.1 0.3l2.6 -0.5l5.9 0.7l-2.4 -0.5l0.1 -0.4l3.4 -0.6l3.5 0l1.3 -0.3l3.5 -0.1l8 0.1z"/><path class="night" id="emp-night"/><path class="grid" d="M0 90H360M180 0V180M0 66.5H360M0 113.5H360"/><rect class="bat" x="100" y="150" width="60" height="30" id="emp-bat" tabindex="0" role="button"/><g id="emp-dots"></g></svg>
+<p class="emp-cap" id="emp-cap" aria-live="polite"></p>
+<span class="emp-km" id="emp-km">—</span>
+<span class="emp-of" id="emp-of"></span>
+<div class="emp-bar" aria-hidden="true"><i id="emp-fill"></i></div>
+<p class="emp-dark" id="emp-dark" role="status"></p>
+<p class="nc-foot" id="emp-foot"></p>
+<script>
+(()=>{
+const sec=document.getElementById('emp'),$=i=>document.getElementById(i);
+/* The sun last set on the whole empire at 23:19:34 UTC on 2 February 1762 (Cayman Islands). Calculated, see the ? note. */
+const T0=Date.UTC(1762,1,2,23,19,34);
+const S={
+ en:{h:'The British Empire',l1:'Since the sun last set on it',yu:'years',du:'days',tu:'h : m : s',
+  when:'Last sunset: <b>2 February 1762, 23:19:34 UTC</b>, calculated',when2:'The sun left the <b>Cayman Islands</b> at 23:19:34 and reached <b>Chittagong</b> (Bengal) at 00:31:19 UTC: 71.8 minutes with no sun on any of it.',l2:'In sunlight right now',of:t=>'of '+t+' km² of British land',
+  dark:'The sun has set on every part of it right now.',
+  foot:'Areas are rounded, mostly from Wikipedia. Shaded is night, and a glow means the Sun is up there. The red block is the Antarctic claim.',cap0:'Tap a red dot to see a place.',up:'the sun is up',nt:'night',cl:'claimed',sl:'in sunlight',
+  tip:'The Empire here is the UK, the Crown Dependencies and the 14 Overseas Territories. The sunlit total adds up each place where the Sun is up now; Antarctica is counted by sampling the claimed area. The counter starts at the last moment the sun set on every British place at once: the night of 2 February 1762, when the sun went down on the Cayman Islands at 23:19:34 UTC. Britain’s Sumatran posts had been lost to the French in 1760 and the Company only came back on 3 February 1762. The history is known to the day; the second comes from my own calculation of the Sun at each place the Empire held then. If the sun ever sets on all of it again, this counter restarts.',
+  nm:{uk:'United Kingdom',im:'Isle of Man',je:'Jersey',gg:'Guernsey',bat:'Antarctic Territory',io:'Indian Ocean Terr.',vg:'Virgin Islands',ky:'Cayman Islands',fk:'Falkland Islands',gi:'Gibraltar',ms:'Montserrat',pn:'Pitcairn Islands',sh:'St Helena group',gs:'South Georgia',tc:'Turks and Caicos',ak:'Akrotiri, Dhekelia',ai:'Anguilla',bm:'Bermuda'}},
+ es:{h:'El Imperio Británico',l1:'Desde la última vez que se puso el sol en él',yu:'años',du:'días',tu:'h : m : s',
+  when:'Último ocaso: <b>2 de febrero de 1762, 23:19:34 UTC</b>, calculado',when2:'El sol dejó las <b>Islas Caimán</b> a las 23:19:34 y llegó a <b>Chittagong</b> (Bengala) a las 00:31:19 UTC: 71,8 minutos sin sol en ninguna parte.',l2:'Con luz del sol ahora mismo',of:t=>'de '+t+' km² de territorio británico',
+  dark:'Ahora mismo el sol se ha puesto en todo él.',
+  foot:'Las superficies están redondeadas, casi todas de Wikipedia. Lo sombreado es noche y un brillo significa que el Sol está arriba. El bloque rojo es la reclamación antártica.',cap0:'Toca un punto rojo para ver un lugar.',up:'es de día',nt:'es de noche',cl:'reclamados',sl:'con sol',
+  tip:'Aquí el Imperio es el Reino Unido, las Dependencias de la Corona y los 14 Territorios de Ultramar. El total con sol suma cada lugar donde el Sol está arriba ahora; la Antártida se cuenta muestreando la superficie reclamada. El contador empieza en el último momento en que se puso el sol en todos los lugares británicos a la vez: la noche del 2 al 3 de febrero de 1762, cuando el sol se puso en las Islas Caimán a las 23:19:34 UTC. Los puestos británicos de Sumatra se perdieron ante los franceses en 1760 y la Compañía no volvió hasta el 3 de febrero de 1762. La historia se conoce por día; el segundo sale de mi propio cálculo del Sol en cada lugar que tenía el Imperio entonces. Si el sol vuelve a ponerse en todo él, este contador empieza de nuevo.',
+  nm:{uk:'Reino Unido',im:'Isla de Man',je:'Jersey',gg:'Guernsey',bat:'Territorio Antártico',io:'Terr. del Índico',vg:'Islas Vírgenes',ky:'Islas Caimán',fk:'Islas Falkland',gi:'Gibraltar',ms:'Montserrat',pn:'Islas Pitcairn',sh:'Santa Elena y otras',gs:'Georgia del Sur',tc:'Turcas y Caicos',ak:'Akrotiri y Dhekelia',ai:'Anguila',bm:'Bermudas'}}};
+const lang=()=>(document.documentElement.lang||'').startsWith('es')?'es':'en',t=()=>S[lang()];
+const loc=()=>lang()==='es'?'es-ES':'en-US',fmt=n=>Math.round(n).toLocaleString(loc());
+/* reference points: [lat, lon, km²]. Areas are approximate. */
+const P=[
+ ['uk',[[53.5,-2.0,243610]]],['im',[[54.23,-4.55,572]]],['je',[[49.21,-2.13,118]]],['gg',[[49.46,-2.58,78]]],
+ ['bat','bat'],['io',[[-6.34,71.88,60]]],['vg',[[18.43,-64.62,151]]],['ky',[[19.31,-81.25,264]]],['fk',[[-51.75,-59.0,12173]]],
+ ['gi',[[36.14,-5.35,6.8]]],['ms',[[16.74,-62.19,102]]],['pn',[[-25.07,-130.10,47]]],
+ ['sh',[[-15.95,-5.72,122],[-7.95,-14.36,91],[-37.11,-12.28,207]]],['gs',[[-54.28,-36.5,3755],[-57.8,-26.4,148]]],
+ ['tc',[[21.8,-71.8,948]]],['ak',[[34.62,32.97,123],[35.0,33.75,131]]],['ai',[[18.22,-63.05,91]]],['bm',[[32.31,-64.75,54]]]];
+const BATKM=1709400,BAT=[];
+for(let la=-61;la>-90;la-=2)for(let lo=-79;lo<-20;lo+=3)BAT.push([la,lo,Math.cos(la*Math.PI/180)]);
+const BATW=BAT.reduce((s,p)=>s+p[2],0);
+const TOTAL=P.reduce((s,p)=>s+(p[1]==='bat'?BATKM:p[1].reduce((a,q)=>a+q[2],0)),0);
+/* Sun's height above the horizon: low-precision solar position, good to about 0.01 degree */
+const R=Math.PI/180;
+function sunAt(ms){
+ const d=ms/864e5+2440587.5-2451545,g=(357.529+.98560028*d)*R,q=280.459+.98564736*d,L=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*R,e=(23.439-4e-7*d)*R,
+  ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L));
+ return{dec:Math.asin(Math.sin(e)*Math.sin(L)),ra,gm:((18.697374558+24.06570982441908*d)%24)*15}}
+function alt(ms,lat,lon){
+ const s=sunAt(ms),H=(s.gm+lon)*R-s.ra;
+ return Math.asin(Math.sin(lat*R)*Math.sin(s.dec)+Math.cos(lat*R)*Math.cos(s.dec)*Math.cos(H))/R}
+const UP=-.8333; // upper limb on the horizon, with standard refraction
+function lit(ms){ // km² in sunlight, and which places are lit
+ let km=0,bf=0;const on={};
+ for(const [id,pts] of P){
+  if(pts==='bat'){let w=0;for(const p of BAT)if(alt(ms,p[0],p[1])>UP)w+=p[2];const f=w/BATW;bf=f;km+=BATKM*f;on[id]=f>0;continue}
+  let a=0;for(const q of pts)if(alt(ms,q[0],q[1])>UP)a+=q[2];km+=a;on[id]=a>0}
+ return{km,on,bf}}
+function anyLit(ms){for(const [id,pts] of P){if(pts==='bat'){for(let i=0;i<BAT.length;i+=7)if(alt(ms,BAT[i][0],BAT[i][1])>UP)return true;continue}
+ for(const q of pts)if(alt(ms,q[0],q[1])>UP)return true}return false}
+/* The counter starts at the last time every place was dark at once. Usually that is 1762. If the sun has set on all of it
+   in the past three days (as it would after some future handover), the counter starts at that sunset instead. */
+let start=T0,scanned=0;
+function rescan(now){
+ scanned=now;let k=0,found=false;
+ for(;k<4320;k++){if(!anyLit(now-k*6e4)){found=true;break}}
+ if(!found){start=T0;return}
+ let m=k;while(m<4320&&!anyLit(now-m*6e4))m++; // m: first lit minute going back, so the sunset is between m and m-1
+ let lo=now-m*6e4,hi=now-(m-1)*6e4;
+ for(let i=0;i<7;i++){const mid=(lo+hi)/2;if(anyLit(mid))lo=mid;else hi=mid}
+ start=Math.floor(hi/1e3)*1e3}
+function span(now){
+ const a=new Date(start),n=new Date(now);let y=n.getUTCFullYear()-a.getUTCFullYear();
+ const ann=Y=>Date.UTC(Y,a.getUTCMonth(),a.getUTCDate(),a.getUTCHours(),a.getUTCMinutes(),a.getUTCSeconds());
+ if(ann(a.getUTCFullYear()+y)>now)y--;
+ const r=now-ann(a.getUTCFullYear()+y),d=Math.floor(r/864e5),s=Math.floor(r%864e5/1e3),p=x=>String(x).padStart(2,'0');
+ return{y,d,t:p(Math.floor(s/3600))+':'+p(Math.floor(s%3600/60))+':'+p(s%60)}}
+let lastKm=0,sunNow=null;
+function draw(now){
+ const T=t(),s=span(Math.max(now,start));
+ $('emp-y').textContent=String(s.y);$('emp-d').textContent=String(s.d);$('emp-t').textContent=s.t;
+ $('emp-km').textContent=sunNow?fmt(sunNow.km)+' km²':'—';
+ $('emp-fill').style.width=sunNow?(sunNow.km/TOTAL*100).toFixed(1)+'%':'0';
+ sec.classList.toggle('is-dark',!!sunNow&&sunNow.km===0);
+}
+const DOTS=[['uk',['uk','im','je','gg'],-2.5,52.5],['leew',['ai','vg','ms'],-63.5,17.8],['ky',['ky'],-81.25,19.3],['bm',['bm'],-64.75,32.31],['tc',['tc'],-71.8,21.8],['fk',['fk'],-59,-51.75],['gi',['gi'],-5.35,36.14],['pn',['pn'],-130.1,-25.07],['sh',['sh'],-5.72,-15.95],['gs',['gs'],-36.5,-54.28],['io',['io'],71.88,-6.34],['ak',['ak'],33.3,34.8]];
+const AREA={};P.forEach(([id,pts])=>AREA[id]=pts==='bat'?BATKM:pts.reduce((a,q)=>a+q[2],0));
+const NS='http://www.w3.org/2000/svg',mk=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e};
+let sel=null;
+function nightPath(ms){
+ const s=sunAt(ms);let dec=s.dec;if(Math.abs(dec)<1e-4)dec=1e-4;
+ const lonS=((s.ra/R-s.gm)%360+540)%360-180;let d='';
+ for(let lo=-180;lo<=180;lo+=3){const lat=Math.atan(-Math.cos((lo-lonS)*R)/Math.tan(dec))/R;d+=(lo===-180?'M':'L')+(lo+180)+' '+(90-lat).toFixed(1)}
+ return d+(dec>0?'L360 180L0 180Z':'L360 0L0 0Z')}
+function caption(){
+ const T=t(),el=$('emp-cap');if(!sel||!sunNow){el.textContent=T.cap0;return}
+ if(sel==='bat'){const f=sunNow.bf;el.innerHTML='<i class="'+(f>0?'on':'')+'"></i><b></b> · '+fmt(BATKM)+' km² '+T.cl+' · '+Math.round(f*100)+'% '+T.sl;el.querySelector('b').textContent=T.nm.bat;return}
+ const g=DOTS.find(d=>d[0]===sel);if(!g)return;
+ const on=g[1].some(id=>sunNow.on[id]),km=g[1].reduce((a,id)=>a+AREA[id],0);
+ el.innerHTML='<i class="'+(on?'on':'')+'"></i><b></b> · '+(on?T.up:T.nt)+' · '+fmt(km)+' km²';
+ el.querySelector('b').textContent=g[1].map(id=>T.nm[id]).join(', ')}
+function pick(id){sel=id;document.querySelectorAll('#emp .d').forEach(e=>e.classList.toggle('sel',e.dataset.g===id));caption()}
+function build(){
+ const g=$('emp-dots');
+ DOTS.forEach(([id,,lo,la])=>{const e=mk('g',{class:'d','data-g':id,tabindex:'0',role:'button'}),x=lo+180,y=90-la;
+  e.append(mk('circle',{class:'halo',cx:x,cy:y,r:7}),mk('circle',{class:'dot',cx:x,cy:y,r:3}),mk('circle',{class:'hit',cx:x,cy:y,r:9}));
+  e.addEventListener('click',ev=>{ev.stopPropagation();pick(id)});e.addEventListener('pointerenter',ev=>{if(ev.pointerType==='mouse')pick(id)});
+  e.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();pick(id)}});g.appendChild(e)});
+ const b=$('emp-bat');b.addEventListener('click',ev=>{ev.stopPropagation();pick('bat')});b.addEventListener('pointerenter',ev=>{if(ev.pointerType==='mouse')pick('bat')});
+ b.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();pick('bat')}});
+ $('emp-map').addEventListener('click',()=>pick(null))}
+function labels(){
+ const T=t();$('emp-h').textContent=T.h;$('emp-l1').textContent=T.l1;$('emp-l2').textContent=T.l2;
+ $('emp-yu').textContent=T.yu;$('emp-du').textContent=T.du;$('emp-tu').textContent=T.tu;
+ $('emp-w').innerHTML=start===T0?T.when+'<br><br>'+T.when2:'';$('emp-of').textContent=T.of(fmt(TOTAL));
+ $('emp-dark').textContent=T.dark;$('emp-foot').textContent=T.foot;
+ const q=$('emp-q');q.setAttribute('data-tip',T.tip);q.setAttribute('aria-label',lang()==='es'?'Sobre esto':'About this');
+ const n=document.querySelector('#emp .hint-note');if(n)n.textContent=T.tip;
+ $('emp-map').setAttribute('aria-label',lang()==='es'?'Mapa del Imperio Británico con día y noche':'Map of the British Empire with day and night');
+ marks();caption()}
+function marks(){
+ if(!sunNow)return;
+ DOTS.forEach(([id,ids])=>{const e=document.querySelector('#emp .d[data-g="'+id+'"]');if(e)e.classList.toggle('on',ids.some(i=>sunNow.on[i]))});
+ $('emp-night').setAttribute('d',nightPath(Date.now()))}
+let ticks=0,curLang='';
+function tick(){
+ if(document.hidden)return;
+ const now=Date.now();
+ if(now-scanned>6e4||!scanned)rescan(now);
+ if(ticks%5===0||!sunNow){sunNow=lit(now);marks();if(sel)caption()}
+ ticks++;
+ if(curLang!==lang()){curLang=lang();labels()}
+ draw(now)}
+build();tick();setInterval(tick,1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){ticks=0;tick()}});
+dispatchEvent(new Event('mpg:layout'));
 })();
 </script>
 </section>
@@ -1916,4 +2286,4 @@ fetch('youtube-videos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.re
   show(pick());
 }).catch(()=>{});
 })();
-</script><script src="clocks/home.js?v=5"></script><script src="mobile.js?v=7"></script><script src="quake.js?v=1"></script><script src="layout.js?v=24"></script></body></html>
+</script><script src="clocks/home.js?v=5"></script><script src="mobile.js?v=11"></script><script src="quake.js?v=1"></script><script src="layout.js?v=25"></script></body></html>

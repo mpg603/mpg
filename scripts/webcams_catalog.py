@@ -76,6 +76,8 @@ YT = [
  ("United States", "Estados Unidos", "US", "America/Chicago", "GSL6ltzi5vE", "Duluth", "Minnesota", "Minnesota", "View from the WDIO tower", "Vista desde la torre de WDIO", 46.7867, -92.1005, "WDIO TowerCam", "https://www.youtube.com/@WDIONews"),
  ("Thailand", "Tailandia", "TH", "Asia/Bangkok", "Fw9hgttWzIg", "Lamai, Koh Samui", "Surat Thani", "Surat Thani", "Beach at Crystal Bay Beach Resort", "Playa del Crystal Bay Beach Resort", 9.4686, 100.0514, "The Real Samui Webcam", "https://www.youtube.com/@TheRealSamuiWebcam"),
  ("Portugal", "Portugal", "PT", "Europe/Lisbon", "GeQVAs9N490", "Albufeira", "Algarve", "Algarve", "Beach from Hotel Sol e Mar", "Playa desde el Hotel Sol e Mar", 37.0878, -8.253, "WEBCAMS ONLINE", "https://www.youtube.com/@WebcamsOnline"),
+ ("United States", "Estados Unidos", "US", "America/Denver", "M0B75QEesEU", "Breckenridge", "Colorado", "Colorado", "Main Street looking toward Peak 8", "Calle Main mirando hacia Peak 8", 39.4817, -106.0384, "Gilson TV", "https://www.youtube.com/@gilsongrouptv"),
+ ("United States", "Estados Unidos", "US", "America/Chicago", "EbVlhVeD3jA", "Duluth", "Minnesota", "Minnesota", "Bayfront Park and the Aerial Lift Bridge", "Bayfront Park y el puente levadizo", 46.7794, -92.096, "Duluth Harbor Cam", "https://www.youtube.com/@DuluthHarborCam1"),
 ]
 out = []
 for country, country_es, code, tz, vid, loc, reg, reg_es, name, name_es, lat, lon, chan, chan_url in YT:
