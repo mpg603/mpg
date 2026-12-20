@@ -1,19 +1,26 @@
 #!/usr/bin/env python3
-"""Builds wikipedia.json for the "Wikipedia" card.
+"""Builds wikipedia.json for the "Wikipedia" card and the wikipedia.html statistics page.
 
 For every language edition of Wikipedia: total edits, total pages and articles (from the site's own statistics), and, for the
 editions with at least MIN_ARTICLES articles, how many edits and new pages were added over the last 12 whole months
 (from the Wikimedia metrics API). The card turns those into the pie chart and the "grew the most" list.
 
-Usage: python3 scripts/wikipedia_stats.py out.json
+Two speeds. Every run asks each edition for its own live statistics (one small request per edition: edits, pages, articles,
+registered and active users, administrators) and stamps each with the second it was read ("at"), so the page can add only the
+edits it watched arrive after that moment. The slower numbers (the last 12 months of edits and new pages, and all-time edits
+by people rather than bots, from the Wikimedia metrics API) change slowly: they are re-read at most once a day and carried
+over from the previous file in between (--prev previous.json).
+
+Usage: python3 scripts/wikipedia_stats.py out.json [--prev previous.json]
 Needs nothing but Python. Polite to Wikimedia: identified User-Agent, four requests at a time, retries with a pause.
 """
-import json, sys, time, datetime, urllib.request, urllib.parse
+import json, sys, os, time, datetime, urllib.request, urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 
 UA = "miguelpg.org wikipedia-stats (https://miguelpg.org)"
 MIN_ARTICLES = 10000      # smaller editions would top a "grew the most" list just by being tiny
 GROWTH_LISTED = 8
+SLOW_MAX_AGE = 23 * 3600  # seconds: the 12-month and by-people numbers are re-read when older than this
 MIN_WIKIS = 250           # fewer than this means something went wrong: publish nothing rather than a wrong total
 
 
@@ -66,7 +73,24 @@ def stats(host):
     s = (d or {}).get("query", {}).get("statistics")
     if not s or "edits" not in s or "pages" not in s:
         return None
-    return {"edits": int(s["edits"]), "pages": int(s["pages"]), "articles": int(s.get("articles", 0))}
+    return {"edits": int(s["edits"]), "pages": int(s["pages"]), "articles": int(s.get("articles", 0)),
+            "users": int(s.get("users", 0)), "active": int(s.get("activeusers", 0)), "admins": int(s.get("admins", 0)),
+            "at": int(time.time())}
+
+
+def edits_by(project, editor_types, start, end):
+    """All-time edits by the given editor types (the metrics API's own names: user, anonymous, group-bot, name-bot),
+    summed over every whole month. None if any of them has no data."""
+    total = 0
+    this_month = datetime.datetime.utcnow().strftime("%Y-%m")
+    for t in editor_types:
+        d = get(f"https://wikimedia.org/api/rest_v1/metrics/edits/aggregate/{project}/{t}/all-page-types/monthly/{start}/{end}")
+        try:
+            rows = d["items"][0]["results"]
+        except Exception:
+            return None
+        total += sum(int(r["edits"]) for r in rows if r["timestamp"][:7] < this_month)
+    return total
 
 
 def last_year(project, kind, start, end):
@@ -84,26 +108,45 @@ def last_year(project, kind, start, end):
     return sum(int(r[kind]) for r in rows), rows[0]["timestamp"][:7], rows[-1]["timestamp"][:7]
 
 
-def main(path):
+def main(path, prev_path=None):
     now = datetime.datetime.utcnow()
+    now_epoch = int(now.replace(tzinfo=datetime.timezone.utc).timestamp())
     first = (now.replace(day=1) - datetime.timedelta(days=400)).replace(day=1)
     start, end = first.strftime("%Y%m01"), now.strftime("%Y%m01")
 
+    # the slow numbers from the previous run, reused while they are fresh
+    prev = {}
+    if prev_path and os.path.exists(prev_path):
+        try:
+            for w in json.load(open(prev_path)).get("wikis", []):
+                if w.get("slowAt") and now_epoch - w["slowAt"] < SLOW_MAX_AGE and "edits12" in w and "human" in w:
+                    prev[w["code"]] = {k: w[k] for k in ("edits12", "pages12", "human", "humanThrough", "slowAt") if k in w}
+        except Exception as e:
+            print("previous file unusable:", e, file=sys.stderr)
+    print(len(prev), "editions carried over from the previous file")
+
     wikis = sitematrix()
     print(len(wikis), "language editions listed")
+    last_whole = (now.replace(day=1) - datetime.timedelta(days=1)).strftime("%Y-%m")
 
     def one(w):
         s = stats(w["host"])
         if not s:
             return None
         w = {**w, **s}
-        if w["articles"] >= MIN_ARTICLES:
-            e = last_year(w["host"], "edits", start, end)
-            p = last_year(w["host"], "new_pages", start, end)
-            if e:
-                w["edits12"] = e[0]
-            if p:
-                w["pages12"] = p[0]
+        if w["code"] in prev:
+            w.update(prev[w["code"]])
+            return w
+        e = last_year(w["host"], "edits", start, end)
+        p = last_year(w["host"], "new_pages", start, end)
+        h = edits_by(w["host"], ("user", "anonymous"), "20010101", end)
+        if e:
+            w["edits12"] = e[0]
+        if p:
+            w["pages12"] = p[0]
+        if h is not None:
+            w["human"], w["humanThrough"] = h, last_whole
+        w["slowAt"] = int(time.time())
         return w
 
     with ThreadPoolExecutor(4) as ex:
@@ -142,7 +185,9 @@ def main(path):
         "total": {"edits": sum(w["edits"] for w in got), "pages": sum(w["pages"] for w in got),
                   "articles": sum(w["articles"] for w in got), "editions": len(got)},
         "rate": {"edits": round(ge[0] / secs, 4), "pages": round(gp[0] / secs, 4)},
-        "wikis": [{"code": w["code"], "name": w["name"], "edits": w["edits"], "pages": w["pages"], "articles": w["articles"]} for w in got],
+        "schema": 2,
+        "wikis": [{k: w[k] for k in ("code", "name", "host", "edits", "pages", "articles", "users", "active", "admins", "at",
+                                     "edits12", "pages12", "human", "humanThrough", "slowAt") if k in w} for w in got],
         "growth": {"edits": growth("edits12", "edits"), "pages": growth("pages12", "pages")},
     }
     json.dump(out, open(path, "w"), ensure_ascii=False, separators=(",", ":"))
@@ -150,4 +195,8 @@ def main(path):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "wikipedia.json")
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    prev = sys.argv[sys.argv.index("--prev") + 1] if "--prev" in sys.argv else None
+    if prev in args:
+        args.remove(prev)
+    main(args[0] if args else "wikipedia.json", prev)

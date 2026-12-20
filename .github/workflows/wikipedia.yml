@@ -2,7 +2,7 @@ name: Update Wikipedia numbers
 on:
   workflow_dispatch:
   schedule:
-    - cron: "17 5 * * *"
+    - cron: "17 * * * *"
   push:
     branches: [main]
     paths: ["scripts/wikipedia_stats.py", ".github/workflows/wikipedia.yml"]
@@ -21,7 +21,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python scripts/wikipedia_stats.py "$RUNNER_TEMP/wikipedia.json"
+      - name: Fetch the previous file (its slow numbers are reused for up to a day)
+        run: curl -fsS -m 30 -o "$RUNNER_TEMP/prev.json" "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/wikipedia-data/wikipedia.json" || echo "no previous file"
+      - run: python scripts/wikipedia_stats.py "$RUNNER_TEMP/wikipedia.json" --prev "$RUNNER_TEMP/prev.json"
       - name: Publish to the wikipedia-data branch
         run: |
           mkdir "$RUNNER_TEMP/out" && cp "$RUNNER_TEMP/wikipedia.json" "$RUNNER_TEMP/out/"

@@ -557,46 +557,62 @@ tick();setInterval(tick,40);
 
 <section class="nc" id="wk" hidden aria-labelledby="wk-h">
 <style>
-#wk{--card:#e7e2f3;--line:#c7bee1;--muted:#5b5088;text-align:left;padding:16px 20px 14px;container-type:inline-size}
+#wk{--card:#e7e2f3;--line:#c7bee1;--muted:#5b5088;text-align:left;padding:16px 20px 12px;container-type:inline-size}
 #wk .nc-h{text-align:center;padding:0 24px}
 #wk .hint{position:absolute;z-index:3;top:13px;right:14px;color:var(--muted)}
 #wk .hint-note{margin:10px 0 0;text-align:center}
-.wk-sw{display:flex;gap:2px;width:max-content;margin:14px auto 0;padding:3px;border-radius:999px;border:1px solid var(--line);background:#f4f1fa}
+.wk-sw{display:flex;gap:2px;width:max-content;margin:12px auto 0;padding:3px;border-radius:999px;border:1px solid var(--line);background:#f4f1fa}
 .wk-sw button{all:unset;box-sizing:border-box;cursor:pointer;padding:7px 16px;border-radius:999px;font:700 12px/1 var(--ui);letter-spacing:.04em;color:#6b6396}
 .wk-sw button[aria-pressed=true]{background:#24204a;color:#fff}
 .wk-sw button:focus-visible{outline:2px solid #4a3fa3;outline-offset:2px}
-.wk-n{display:block;margin-top:14px;text-align:center;font:600 clamp(27px,9.4cqw,46px)/1.05 var(--text);font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.02em;color:#1d1a3b}
-.wk-sub{display:block;margin-top:7px;text-align:center;font:700 10.5px/1.25 var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.wk-live{display:block;min-height:15px;margin-top:5px;text-align:center;font:400 12px/1.25 var(--ui);color:var(--muted);font-variant-numeric:tabular-nums}
+.wk-n{display:block;margin-top:12px;text-align:center;font:600 clamp(27px,9.4cqw,44px)/1.05 var(--text);font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.02em;color:#1d1a3b}
+.wk-sub{display:block;margin-top:6px;text-align:center;font:700 10.5px/1.25 var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.wk-live{display:block;min-height:15px;margin-top:4px;text-align:center;font:400 12px/1.25 var(--ui);color:var(--muted);font-variant-numeric:tabular-nums}
 .wk-live i{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#e0483a;vertical-align:1px;animation:wkpulse 1.8s ease-in-out infinite}
 @keyframes wkpulse{50%{opacity:.3}}
-.wk-pie{display:block;width:min(100%,260px);height:auto;margin:14px auto 0;overflow:visible;touch-action:manipulation}
-.wk-pie path{cursor:pointer;stroke:var(--card);stroke-width:2;transition:opacity .15s,transform .18s;transform-origin:100px 100px;outline:none}
-.wk-pie.dim path{opacity:.35}
-.wk-pie path.on{opacity:1;transform:scale(1.05)}
-.wk-pie path:focus-visible{stroke:#1d1a3b;stroke-width:3}
+.wk-pie{display:block;width:min(100%,200px);height:auto;margin:6px auto 0;overflow:visible;touch-action:manipulation}
+.wk-pie path.s{cursor:pointer;stroke:var(--card);stroke-width:.8;transition:opacity .15s;outline:none}
+.wk-pie.dim path.s{opacity:.3}
+.wk-pie path.ring{pointer-events:none;stroke:#1d1a3b;stroke-width:2.4;stroke-linejoin:round;transform-origin:100px 100px;transform:scale(1.06)}
 .wk-pie text{text-anchor:middle;pointer-events:none;fill:#1d1a3b}
 .wk-c1{font:700 8.5px var(--ui);letter-spacing:.1em;text-transform:uppercase;fill:var(--muted)!important}
 .wk-c2{font:600 21px var(--text);font-variant-numeric:tabular-nums}
+.wk-c2.sm{font:600 13.5px var(--text)}
 .wk-c3{font:400 9.5px var(--ui);fill:var(--muted)!important}
-.wk-leg{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:2px 8px;margin:12px 0 0;padding:0;list-style:none}
-.wk-leg button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:7px;width:100%;padding:5px 4px;border-radius:8px;cursor:pointer;font:400 12px/1.2 var(--ui);color:#2c2750}
-.wk-leg button:hover,.wk-leg button.on,.wk-leg button:focus-visible{background:#d7d0ec}
-.wk-leg b{flex:none;width:9px;height:9px;border-radius:50%}
-.wk-leg span{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.wk-leg em{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}
-.wk-g{margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line)}
-.wk-gh{margin:0;font:800 12px/1.2 var(--ui);letter-spacing:.12em;text-transform:uppercase;text-align:center}
-.wk-gn{margin:5px 0 8px;text-align:center;font:400 11px/1.35 var(--ui);color:var(--muted);text-wrap:balance}
-.wk-gl{list-style:none;margin:0;padding:0}
-.wk-gl li{display:grid;grid-template-columns:1.4em 1fr auto;column-gap:8px;align-items:baseline;padding:7px 0 8px;border-top:1px solid var(--line);position:relative}
-.wk-gl li:first-child{border-top:0}
-.wk-gl .r{font:700 12px/1 var(--ui);color:var(--muted)}
-.wk-gl .l{font:500 15px/1.25 var(--text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.wk-gl .p{font:800 15px/1.2 var(--ui);color:#3b2f94;font-variant-numeric:tabular-nums}
-.wk-gl .d{grid-column:2/4;font:400 11px/1.3 var(--ui);color:var(--muted)}
-.wk-gl .b{grid-column:2/4;height:4px;margin-top:5px;border-radius:2px;background:#d7d0ec;overflow:hidden}
-.wk-gl .b i{display:block;height:100%;border-radius:2px;background:#4a3fa3}
+#wk-ca{outline:none}#wk-ca circle{pointer-events:none}#wk-ca[href]{cursor:pointer}#wk-ca[href] circle{pointer-events:all}
+#wk-ca[href]:hover .wk-c2,#wk-ca[href]:focus-visible .wk-c2{text-decoration:underline}
+.wk-find{display:grid;grid-template-columns:34px 1fr 34px;gap:6px;align-items:center;margin-top:12px}
+.wk-find button{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;height:34px;border-radius:999px;border:1px solid var(--line);background:#f4f1fa;cursor:pointer;font:700 18px/1 var(--ui);color:#24204a}
+.wk-find button:hover:not(:disabled){background:#d7d0ec}.wk-find button:disabled{opacity:.35;cursor:default}
+.wk-find button:focus-visible,.wk-find input:focus-visible{outline:2px solid #4a3fa3;outline-offset:2px}
+.wk-find input{box-sizing:border-box;width:100%;min-width:0;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#f4f1fa;font:400 13px/1 var(--ui);color:#1d1a3b}
+.wk-find input::placeholder{color:var(--muted)}
+.wk-fb{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:10px;padding:10px 2px 8px;border-top:1px solid var(--line);cursor:pointer;font:800 11.5px/1.2 var(--ui);letter-spacing:.1em;text-transform:uppercase;color:#1d1a3b}
+.wk-go{display:block;margin-top:12px;padding:11px 16px;border-radius:999px;background:#24204a;color:#fff;text-align:center;text-decoration:none;font:800 13px/1.1 var(--ui);letter-spacing:.04em;transition:background .15s,transform .15s}
+.wk-go:hover{background:#3b2f94}.wk-go:active{transform:scale(.98)}.wk-go:focus-visible{outline:2px solid #4a3fa3;outline-offset:2px}
+.wk-fb:focus-visible{outline:2px solid #4a3fa3;outline-offset:2px}
+.wk-fb i{flex:none;width:8px;height:8px;margin-right:4px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .3s}
+.wk-fb[aria-expanded=true] i{transform:rotate(-135deg) translate(-2px,-2px)}
+.wk-fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
+.wk-fold.open{grid-template-rows:1fr}
+.wk-fold>div{min-height:0;overflow:hidden}
+@media(prefers-reduced-motion:reduce){.wk-fold,.wk-fb i{transition:none}}
+.wk-fb+.wk-fold{margin-top:0}
+.wk-gn{margin:2px 0 6px;font:400 11px/1.35 var(--ui);color:var(--muted);text-wrap:balance}
+.wk-gl{list-style:none;margin:0 0 6px;padding:0}
+.wk-gl li{position:relative;display:grid;grid-template-columns:1.5em 1fr auto;column-gap:8px;align-items:baseline;margin-top:3px;padding:6px 8px;border-radius:7px;overflow:hidden;isolation:isolate}
+.wk-gl li::before{content:"";position:absolute;inset:0;width:var(--w);background:#d7d0ec;z-index:-1}
+.wk-gl .r{font:700 11px/1 var(--ui);color:var(--muted)}
+.wk-gl .l{font:500 14px/1.25 var(--text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wk-gl .p{font:800 13.5px/1.2 var(--ui);color:#3b2f94;font-variant-numeric:tabular-nums}
+.wk-rl{list-style:none;margin:2px 0 6px;padding:0;max-height:236px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:10px;background:#f4f1fa}
+.wk-rl button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:2.4em 1fr auto 3.6em;column-gap:8px;align-items:baseline;width:100%;padding:6px 10px;cursor:pointer;font:400 13px/1.25 var(--ui);color:#2c2750;font-variant-numeric:tabular-nums}
+.wk-rl button:hover,.wk-rl button:focus-visible{background:#d7d0ec}
+.wk-rl button.on{background:#24204a;color:#fff}
+.wk-rl .r{color:var(--muted);font-size:11px}.wk-rl button.on .r,.wk-rl button.on .c{color:#d7d0ec}
+.wk-rl .l{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wk-rl .c{color:var(--muted);font-size:12px}.wk-rl .s{text-align:right;font-weight:700}
+#wk .nc-foot{margin-top:8px}
 #wk .nc-foot a{color:inherit}
 </style>
 <h2 class="nc-h" id="wk-h">Wikipedia</h2>
@@ -605,33 +621,44 @@ tick();setInterval(tick,40);
 <span class="wk-n" id="wk-n" aria-live="off">—</span>
 <span class="wk-sub" id="wk-sub"></span>
 <span class="wk-live" id="wk-live"></span>
-<svg class="wk-pie" id="wk-pie" viewBox="0 0 200 200" role="group" aria-label="Languages"><g id="wk-slices"></g><text class="wk-c1" id="wk-c1" x="100" y="88"></text><text class="wk-c2" id="wk-c2" x="100" y="108"></text><text class="wk-c3" id="wk-c3" x="100" y="123"></text></svg>
-<ul class="wk-leg" id="wk-leg"></ul>
-<div class="wk-g"><h3 class="wk-gh" id="wk-gh"></h3><p class="wk-gn" id="wk-gn"></p><ol class="wk-gl" id="wk-gl"></ol></div>
+<svg class="wk-pie" id="wk-pie" viewBox="0 0 200 200" role="group" aria-label="Languages"><g id="wk-slices"></g><path class="ring" id="wk-ring" d="" fill="none" visibility="hidden"/><a id="wk-ca" target="_blank" rel="noopener"><circle cx="100" cy="100" r="58" fill="transparent"/><text class="wk-c1" id="wk-c1" x="100" y="84"></text><text class="wk-c2" id="wk-c2" x="100" y="106"></text><text class="wk-c3" id="wk-c3" x="100" y="123"></text></a></svg>
+<div class="wk-find"><button type="button" id="wk-prev">&#8249;</button><input id="wk-s" type="search" list="wk-dl" autocomplete="off" spellcheck="false" enterkeyhint="search"><datalist id="wk-dl"></datalist><button type="button" id="wk-next">&#8250;</button></div>
+<a class="wk-go" id="wk-go" href="wikipedia.html"></a>
+<button class="wk-fb" id="wk-fb-rank" type="button" aria-expanded="false" aria-controls="wk-fr"><span id="wk-fbt-rank"></span><i aria-hidden="true"></i></button>
+<div class="wk-fold" id="wk-fr" inert><div><ol class="wk-rl" id="wk-rl"></ol></div></div>
+<button class="wk-fb" id="wk-fb-grow" type="button" aria-expanded="false" aria-controls="wk-fg"><span id="wk-gh"></span><i aria-hidden="true"></i></button>
+<div class="wk-fold" id="wk-fg" inert><div><p class="wk-gn" id="wk-gn"></p><ol class="wk-gl" id="wk-gl"></ol></div></div>
 <p class="nc-foot" id="wk-foot"></p>
 <script>
 (()=>{
 const sec=document.getElementById('wk'),$=i=>document.getElementById(i);
 const URL_='https://raw.githubusercontent.com/mpg603/mpg/wikipedia-data/wikipedia.json';
+const TOPN=36; // languages drawn one by one; every other edition is searchable and in the full ranking
 const COL=['#4a3fa3','#2b6e7f','#b8452c','#5f7a22','#d19a1f','#7b4b8a','#3c8d6e','#c2577a','#58718a','#a65f35','#8a7f2c'],OTHER='#b4afc4';
+const color=i=>i<COL.length?COL[i]:'hsl('+((i*137.508)%360).toFixed(0)+' 46% '+(33+(i%3)*9)+'%)';
 const S={
  en:{h:'Wikipedia',edits:'Edits',pages:'Pages',subE:'edits so far, in every language',subP:'pages so far, in every language',
   tick:'counting at the pace of the past year',since:'since you opened this page',all:'Wikipedia',editions:'language editions',other:'Other languages',more:n=>n+' more editions',
-  shareE:p=>p+' of all edits',shareP:p=>p+' of all pages',gh:'Fastest growing, past 12 months',gn:'Share added over the past 12 months, among editions with 10,000+ articles.',
+  latest:'Latest edit',wiki:n=>n+' Wikipedia',
+  shareE:p=>p+' of all edits',shareP:p=>p+' of all pages',rank:r=>'#'+r,search:n=>'Search all '+n+' languages',prev:'Previous language',next:'Next language',
+  go:'Explore all languages \u2192',rk:n=>'All '+n+' languages, ranked',gh:'Fastest growing, past 12 months',gn:'Share added over the past 12 months, among editions with 10,000+ articles.',
   addE:n=>'+'+n+' edits',addP:n=>'+'+n+' pages',foot:d=>'Counts from <a href="https://stats.wikimedia.org/" target="_blank" rel="noopener">Wikimedia</a>, updated '+d+'.',
-  tip:'Every edit and every page across all language editions of Wikipedia. The total keeps counting, and while this card is on screen it listens to Wikimedia’s live feed of edits. Hover or tap the chart to see a language.'},
+  tip:'Every edit and page on all Wikipedias. Wedges are to scale. Tap one, or search, for a language’s rank. The middle shows the latest edit from the live feed.'},
  es:{h:'Wikipedia',edits:'Ediciones',pages:'Páginas',subE:'ediciones hasta ahora, en todos los idiomas',subP:'páginas hasta ahora, en todos los idiomas',
   tick:'contando al ritmo del último año',since:'desde que abriste esta página',all:'Wikipedia',editions:'ediciones de idioma',other:'Otros idiomas',more:n=>n+' ediciones más',
-  shareE:p=>p+' de todas las ediciones',shareP:p=>p+' de todas las páginas',gh:'Los que más crecen, últimos 12 meses',gn:'Porcentaje añadido en los últimos 12 meses, entre las ediciones con más de 10.000 artículos.',
+  latest:'Última edición',wiki:n=>'Wikipedia en '+n,
+  shareE:p=>p+' de todas las ediciones',shareP:p=>p+' de todas las páginas',rank:r=>'N.º '+r,search:n=>'Buscar entre los '+n+' idiomas',prev:'Idioma anterior',next:'Idioma siguiente',
+  go:'Explorar todos los idiomas \u2192',rk:n=>'Los '+n+' idiomas, por orden',gh:'Los que más crecen, últimos 12 meses',gn:'Porcentaje añadido en los últimos 12 meses, entre las ediciones con más de 10.000 artículos.',
   addE:n=>'+'+n+' ediciones',addP:n=>'+'+n+' páginas',foot:d=>'Cifras de <a href="https://stats.wikimedia.org/" target="_blank" rel="noopener">Wikimedia</a>, actualizadas el '+d+'.',
-  tip:'Todas las ediciones y todas las páginas de todas las versiones de Wikipedia. El total sigue contando y, mientras esta tarjeta está en pantalla, escucha el flujo en directo de ediciones de Wikimedia. Pasa el cursor o toca el gráfico para ver un idioma.'}};
+  tip:'Todas las ediciones y páginas de todas las Wikipedias. Las porciones están a escala. Toca una, o busca, para ver el puesto de un idioma. El centro muestra la última edición del flujo en directo.'}};
 const lang=()=>(document.documentElement.lang||'').startsWith('es')?'es':'en',t=()=>S[lang()];
 const loc=()=>lang()==='es'?'es-ES':'en-US';
 const fmt=n=>Math.round(n).toLocaleString(loc());
 const compact=n=>new Intl.NumberFormat(loc(),{notation:'compact',maximumFractionDigits:2}).format(n);
-const pct=x=>(x*100).toLocaleString(loc(),{maximumFractionDigits:x<.1?1:0,minimumFractionDigits:x<.1?1:0})+'%';
-function nameOf(w){try{const n=new Intl.DisplayNames([lang()],{type:'language'}).of(w.code);if(n&&n.toLowerCase()!==w.code.toLowerCase())return n}catch(e){}return w.name}
-let D=null,mode='edits',hover=null,pinned=null,SL=null;
+const pct=x=>{if(x<1e-4)return (lang()==='es'?'<0,01':'<0.01')+'%';const d=x>=.1?0:x>=.01?1:2;return (x*100).toLocaleString(loc(),{maximumFractionDigits:d,minimumFractionDigits:d})+'%'};
+let DN=null;
+function nameOf(w){try{DN=DN||new Intl.DisplayNames([lang()],{type:'language'});const n=DN.of(w.code);if(n&&n.toLowerCase()!==w.code.toLowerCase())return n}catch(e){}return w.name}
+let D=null,mode='edits',hov=null,sel=null,R=[],tot=0,rankOf=new Map,sliceOf=new Map,OUT=[],NM=new Map,latest=null,pending=null;
 
 /* ---------- the running totals: estimated from the past year's pace, and counted from real edits while the live feed is open ---------- */
 const mk=(total,rate,gen)=>({snap:total,rate,gen:gen*1000,adj:0,base:0,live:0,seen:0,on:false});
@@ -646,53 +673,96 @@ function openFeed(){
  src.onmessage=e=>{const m=e.data;if(m.indexOf('.wikipedia.org')<0)return;let d;try{d=JSON.parse(m)}catch(x){return}
   if(!/\.wikipedia\.org$/.test(d.server_name||''))return;
   if(d.type==='edit'||d.type==='new'){C.edits.live++;C.edits.seen++}
-  if(d.type==='new'){C.pages.live++;C.pages.seen++}};
+  if(d.type==='new'){C.pages.live++;C.pages.seen++}
+  /* only edits to existing articles are shown by name: brand-new pages are the ones most often junk or attacks */
+  if(d.type==='edit'&&d.namespace===0&&!d.bot&&typeof d.title==='string'&&d.title.length<=80&&/^[a-z0-9-]+\.wikipedia\.org$/.test(d.server_name))pending={title:d.title,host:d.server_name}};
  src.onerror=()=>{if(C){go(C.edits,false);go(C.pages,false)}};
 }
-function closeFeed(){if(src){src.close();src=null}if(C){go(C.edits,false);go(C.pages,false)}}
+function closeFeed(){if(src){src.close();src=null}latest=null;pending=null;if(C){go(C.edits,false);go(C.pages,false)}}
 const sync=()=>{if(inView&&!document.hidden)openFeed();else closeFeed()};
 if('IntersectionObserver' in window)new IntersectionObserver(es=>{inView=es.some(x=>x.isIntersecting);sync()}).observe(sec);else inView=true;
 document.addEventListener('visibilitychange',sync);
+setInterval(()=>{if(pending&&src){latest=pending;pending=null;if(D&&hov==null&&!sel)mark()}},2500);
 
-/* ---------- drawing ---------- */
-function slices(){
- const ws=D.wikis.slice().sort((a,b)=>b[mode]-a[mode]),top=ws.slice(0,11),rest=ws.slice(11),tot=ws.reduce((s,w)=>s+w[mode],0);
- const out=top.map((w,i)=>({key:w.code,name:nameOf(w),val:w[mode],color:COL[i]}));
- if(rest.length)out.push({key:'other',name:t().other,val:rest.reduce((s,w)=>s+w[mode],0),color:OTHER,n:rest.length});
- return{out,tot};
+/* ---------- ranking and slices ---------- */
+function rank(){
+ R=D.wikis.slice().sort((a,b)=>b[mode]-a[mode]);tot=R.reduce((s,w)=>s+w[mode],0);
+ rankOf=new Map(R.map((w,i)=>[w.code,i+1]));NM=new Map(R.map(w=>[w.code,nameOf(w)]));
+ const top=R.slice(0,TOPN),rest=R.slice(TOPN);
+ OUT=top.map((w,i)=>({key:w.code,name:NM.get(w.code),val:w[mode],color:color(i)}));
+ if(rest.length)OUT.push({key:'other',name:t().other,val:rest.reduce((s,w)=>s+w[mode],0),color:OTHER,n:rest.length});
+ sliceOf=new Map();R.forEach((w,i)=>sliceOf.set(w.code,i<TOPN?i:OUT.length-1));
+ OUT.forEach(s=>s.share=s.val/tot);
 }
-function arc(a0,a1){const R=96,r=60,p=(a,q)=>[100+q*Math.cos(a),100+q*Math.sin(a)],[x0,y0]=p(a0,R),[x1,y1]=p(a1,R),[x2,y2]=p(a1,r),[x3,y3]=p(a0,r),L=a1-a0>Math.PI?1:0;
- return 'M'+x0+','+y0+'A'+R+','+R+' 0 '+L+' 1 '+x1+','+y1+'L'+x2+','+y2+'A'+r+','+r+' 0 '+L+' 0 '+x3+','+y3+'Z'}
+function arc(a0,a1){const Ro=96,r=60,p=(a,q)=>[100+q*Math.cos(a),100+q*Math.sin(a)],[x0,y0]=p(a0,Ro),[x1,y1]=p(a1,Ro),[x2,y2]=p(a1,r),[x3,y3]=p(a0,r),L=a1-a0>Math.PI?1:0;
+ return 'M'+x0.toFixed(2)+','+y0.toFixed(2)+'A'+Ro+','+Ro+' 0 '+L+' 1 '+x1.toFixed(2)+','+y1.toFixed(2)+'L'+x2.toFixed(2)+','+y2.toFixed(2)+'A'+r+','+r+' 0 '+L+' 0 '+x3.toFixed(2)+','+y3.toFixed(2)+'Z'}
+let ARCS=[];
 function drawPie(){
- SL=slices();const g=$('wk-slices'),leg=$('wk-leg');g.textContent='';leg.textContent='';
- let a=-Math.PI/2;
- SL.out.forEach((s,i)=>{
-  const share=s.val/SL.tot,a1=a+share*Math.PI*2;s.share=share;
-  const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',arc(a,Math.min(a1,a+Math.PI*2-1e-4)));p.setAttribute('fill',s.color);p.setAttribute('tabindex','0');p.setAttribute('role','button');
-  p.setAttribute('aria-label',s.name+', '+fmt(s.val)+', '+pct(share));p.dataset.i=i;g.appendChild(p);a=a1;
-  const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.dataset.i=i;
-  b.innerHTML='<b style="background:'+s.color+'"></b><span></span><em>'+pct(share)+'</em>';b.children[1].textContent=s.name;li.appendChild(b);leg.appendChild(li);
+ const g=$('wk-slices');g.textContent='';ARCS=[];let a=-Math.PI/2;
+ OUT.forEach((s,i)=>{
+  const a1=a+s.share*Math.PI*2,d=arc(a,Math.min(a1,a+Math.PI*2-1e-4));ARCS.push(d);
+  const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);p.setAttribute('fill',s.color);p.setAttribute('class','s');
+  p.setAttribute('role','img');p.setAttribute('aria-label',s.name+', '+fmt(s.val)+', '+pct(s.share));p.dataset.i=i;g.appendChild(p);a=a1;
  });
- mark();
+}
+function lines(s){ // the latest page name, in at most two short lines for the middle of the wheel
+ const n=15;if(s.length<=n)return[s];
+ let k=s.lastIndexOf(' ',n);if(k<5)k=n;const a=s.slice(0,k).trim();let b=s.slice(k).trim();if(b.length>n)b=b.slice(0,n-1)+'…';return[a,b]}
+function info(){
+ if(hov!=null){const s=OUT[hov];return s.key==='other'?{name:s.name,val:s.val,share:s.share,n:s.n,slice:hov}:{name:s.name,val:s.val,share:s.share,rank:rankOf.get(s.key),slice:hov}}
+ if(sel){const r=rankOf.get(sel),w=R[r-1];return{name:NM.get(sel),val:w[mode],share:w[mode]/tot,rank:r,slice:sliceOf.get(sel)}}
+ return null;
 }
 function mark(){
- const i=hover!=null?hover:pinned,pie=$('wk-pie');
- pie.classList.toggle('dim',i!=null);
- pie.querySelectorAll('path').forEach(p=>p.classList.toggle('on',+p.dataset.i===i));
- $('wk-leg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
- const c1=$('wk-c1'),c2=$('wk-c2'),c3=$('wk-c3');
- if(i==null||!SL.out[i]){c1.textContent=t().all;c2.textContent=String(D.total.editions);c3.textContent=t().editions}
- else{const s=SL.out[i];c1.textContent=s.name.length>17?s.name.slice(0,16)+'…':s.name;c2.textContent=compact(s.val);c3.textContent=(mode==='edits'?t().shareE:t().shareP)(pct(s.share))+(s.n?' · '+t().more(s.n):'')}
- c3.textContent=c3.textContent.length>34?c3.textContent.slice(0,33)+'…':c3.textContent;
+ const f=info(),pie=$('wk-pie'),ring=$('wk-ring'),T=t();
+ pie.classList.toggle('dim',!!f);
+ if(f){ring.setAttribute('d',ARCS[f.slice]);ring.setAttribute('fill',OUT[f.slice].color);ring.setAttribute('visibility','visible')}else ring.setAttribute('visibility','hidden');
+ const c1=$('wk-c1'),c2=$('wk-c2'),c3=$('wk-c3'),ca=$('wk-ca');
+ c2.textContent='';c2.setAttribute('class','wk-c2');c3.setAttribute('y','123');c2.setAttribute('y','106');
+ const one=(x,y,s)=>{const e=document.createElementNS('http://www.w3.org/2000/svg','tspan');e.setAttribute('x','100');e.setAttribute('y',y);e.textContent=s;c2.appendChild(e)};
+ ca.removeAttribute('href');ca.removeAttribute('aria-label');
+ const cut=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
+ if(f){
+  c1.textContent=cut(f.name,17);one(0,106,compact(f.val));
+  c3.textContent=cut((f.rank?T.rank(f.rank)+' · ':'')+(mode==='edits'?T.shareE:T.shareP)(pct(f.share))+(f.n?' · '+T.more(f.n):''),34);
+ }else if(latest&&src){
+  const w=R.find(x=>x.code===latest.host.split('.')[0]),ln=lines(latest.title);
+  c1.textContent=T.latest;c2.setAttribute('class','wk-c2 sm');
+  if(ln.length===1)one(0,106,ln[0]);else{one(0,102,ln[0]);one(0,118,ln[1])}
+  c3.setAttribute('y',ln.length===1?'123':'133');
+  c3.textContent=cut(w?T.wiki(NM.get(w.code)):latest.host,28);
+  ca.setAttribute('href','https://'+latest.host+'/wiki/'+encodeURIComponent(latest.title.replace(/ /g,'_')));ca.setAttribute('aria-label',T.latest+': '+latest.title);
+ }else{c1.textContent=T.all;one(0,106,String(D.total.editions));c3.textContent=T.editions}
+ $('wk-rl').querySelectorAll('button').forEach(b=>b.classList.toggle('on',!!sel&&b.dataset.c===sel));
+ $('wk-prev').disabled=!!sel&&rankOf.get(sel)<=1;$('wk-next').disabled=!!sel&&rankOf.get(sel)>=R.length;
+}
+function pick(code){
+ sel=code||null;hov=null;
+ $('wk-s').value=sel?NM.get(sel):'';
+ mark();
+ if(sel){const b=$('wk-rl').querySelector('button[data-c="'+sel+'"]');if(b&&$('wk-fr').classList.contains('open')){const l=$('wk-rl');l.scrollTop=Math.max(0,b.offsetTop-l.clientHeight/2)}}
+}
+function step(d){const n=sel?rankOf.get(sel)+d:1;if(n>=1&&n<=R.length)pick(R[n-1].code)}
+
+/* ---------- lists ---------- */
+function drawRank(){
+ const ol=$('wk-rl'),f=document.createDocumentFragment();ol.textContent='';
+ R.forEach((w,i)=>{const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.dataset.c=w.code;
+  b.innerHTML='<span class="r"></span><span class="l"></span><span class="c"></span><span class="s"></span>';
+  b.children[0].textContent=i+1;b.children[1].textContent=NM.get(w.code);b.children[2].textContent=compact(w[mode]);b.children[3].textContent=pct(w[mode]/tot);li.appendChild(b);f.appendChild(li)});
+ ol.appendChild(f);
+ const dl=$('wk-dl');dl.textContent='';
+ D.wikis.slice().sort((a,b)=>NM.get(a.code).localeCompare(NM.get(b.code),loc())).forEach(w=>{const o=document.createElement('option');o.value=NM.get(w.code);o.label=w.code;dl.appendChild(o)});
 }
 function drawGrowth(){
  const T=t(),rows=(D.growth[mode]||[]).slice(0,5),max=Math.max(1,...rows.map(r=>r.pct));
- $('wk-gh').textContent=T.gh;$('wk-gn').textContent=T.gn;const ol=$('wk-gl');ol.textContent='';
+ $('wk-gn').textContent=T.gn;const ol=$('wk-gl');ol.textContent='';
  rows.forEach((r,i)=>{const li=document.createElement('li');
-  li.innerHTML='<span class="r">'+(i+1)+'</span><span class="l"></span><span class="p"></span><span class="d"></span><span class="b"><i></i></span>';
-  li.children[1].textContent=nameOf(r);li.children[2].textContent='+'+r.pct.toLocaleString(loc(),{maximumFractionDigits:1})+'%';
-  li.children[3].textContent=(mode==='edits'?T.addE:T.addP)(fmt(r.added));li.querySelector('i').style.width=Math.max(3,r.pct/max*100)+'%';ol.appendChild(li)});
- $('wk-gh').parentNode.hidden=!rows.length;
+  li.style.setProperty('--w',Math.max(6,r.pct/max*100).toFixed(1)+'%');
+  li.title=(mode==='edits'?T.addE:T.addP)(fmt(r.added));
+  li.innerHTML='<span class="r">'+(i+1)+'</span><span class="l"></span><span class="p"></span>';
+  li.children[1].textContent=nameOf(r);li.children[2].textContent='+'+r.pct.toLocaleString(loc(),{maximumFractionDigits:1})+'%';ol.appendChild(li)});
+ $('wk-fb-grow').style.display=rows.length?'':'none';$('wk-fg').style.display=rows.length?'':'none';
 }
 function labels(){
  const T=t();
@@ -701,8 +771,12 @@ function labels(){
  const d=new Date(D.generated);$('wk-foot').innerHTML=T.foot(d.toLocaleDateString(loc(),{day:'numeric',month:'long'}));
  const q=$('wk-q');q.setAttribute('data-tip',T.tip);q.setAttribute('aria-label',lang()==='es'?'Sobre esto':'About this');
  $('wk-b-edits').setAttribute('aria-pressed',mode==='edits');$('wk-b-pages').setAttribute('aria-pressed',mode==='pages');
+ $('wk-s').placeholder=T.search(R.length);$('wk-s').setAttribute('aria-label',T.search(R.length));
+ $('wk-prev').setAttribute('aria-label',T.prev);$('wk-next').setAttribute('aria-label',T.next);
+ $('wk-fbt-rank').textContent=T.rk(R.length);$('wk-go').textContent=T.go;$('wk-gh').textContent=T.gh;
+ const n=document.querySelector('#wk .hint-note');if(n)n.textContent=T.tip;
 }
-function renderAll(){labels();drawPie();drawGrowth();tick()}
+function renderAll(){DN=null;rank();labels();drawPie();drawRank();drawGrowth();pick(sel);tick()}
 function tick(){
  if(!C)return;const c=C[mode],now=Date.now();
  $('wk-n').textContent=fmt(val(c,now));
@@ -712,14 +786,26 @@ function tick(){
 setInterval(tick,120);
 
 /* ---------- controls ---------- */
-function setMode(m){if(m===mode)return;mode=m;hover=null;pinned=null;renderAll();dispatchEvent(new Event('mpg:layout'))}
+function setMode(m){if(m===mode)return;mode=m;hov=null;renderAll();dispatchEvent(new Event('mpg:layout'))}
 $('wk-b-edits').onclick=()=>setMode('edits');$('wk-b-pages').onclick=()=>setMode('pages');
-const idx=e=>{const x=e.target.closest('[data-i]');return x?+x.dataset.i:null};
-const over=e=>{const i=idx(e);if(i!=null){hover=i;mark()}},out=e=>{if(idx(e)!=null){hover=null;mark()}};
-for(const id of ['wk-pie','wk-leg']){const n=$(id);
- n.addEventListener('pointerover',over);n.addEventListener('pointerout',out);n.addEventListener('focusin',over);n.addEventListener('focusout',out);
- n.addEventListener('click',e=>{const i=idx(e);if(i==null)return;pinned=pinned===i?null:i;hover=null;mark()});
- n.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&idx(e)!=null){e.preventDefault();const i=idx(e);pinned=pinned===i?null:i;hover=null;mark()}})}
+const idx=e=>{const x=e.target.closest('path[data-i]');return x?+x.dataset.i:null};
+const pie=$('wk-pie');
+pie.addEventListener('pointerover',e=>{const i=idx(e);if(i!=null){hov=i;mark()}});
+pie.addEventListener('pointerout',e=>{if(idx(e)!=null){hov=null;mark()}});
+pie.addEventListener('click',e=>{const i=idx(e);if(i==null)return;const s=OUT[i];
+ if(s.key==='other'){pick(null);return}pick(sel===s.key?null:s.key)});
+$('wk-prev').onclick=()=>step(-1);$('wk-next').onclick=()=>step(1);
+$('wk-rl').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b)pick(b.dataset.c===sel?null:b.dataset.c)});
+const find=()=>{const v=$('wk-s').value.trim().toLowerCase();if(!v){if(sel)pick(null);return}
+ const w=R.find(x=>NM.get(x.code).toLowerCase()===v)||R.find(x=>x.code.toLowerCase()===v);if(w)pick(w.code)};
+$('wk-s').addEventListener('input',find);$('wk-s').addEventListener('change',find);
+$('wk-s').addEventListener('keydown',e=>{if(e.key==='Escape'){pick(null);e.target.blur()}else if(e.key==='Enter')find()});
+function fold(btn,panel,after){
+ btn.addEventListener('click',()=>{const o=btn.getAttribute('aria-expanded')!=='true';btn.setAttribute('aria-expanded',o);panel.classList.toggle('open',o);panel.inert=!o;
+  if(o&&after)after();dispatchEvent(new Event('mpg:layout'))});
+ panel.addEventListener('transitionend',e=>{if(e.target===panel)dispatchEvent(new Event('mpg:layout'))});
+}
+fold($('wk-fb-rank'),$('wk-fr'),()=>{setTimeout(()=>{if(sel)pick(sel)},380)});fold($('wk-fb-grow'),$('wk-fg'));
 new MutationObserver(()=>{if(D)renderAll()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 
 /* ---------- loading: the card stays hidden until the numbers are in ---------- */
@@ -817,13 +903,13 @@ const S={
   l2:'In sunlight right now',of:t=>'Land area only · '+t+' km² of British land in total',
   dark:'The sun has set on every part of it right now.',
   foot:'Land area only, rounded. From Wikipedia: <a href="https://en.wikipedia.org/wiki/Geography_of_the_United_Kingdom" target="_blank" rel="noopener">United Kingdom</a>, <a href="https://en.wikipedia.org/wiki/Crown_dependencies" target="_blank" rel="noopener">Crown Dependencies</a>, <a href="https://en.wikipedia.org/wiki/British_Overseas_Territories" target="_blank" rel="noopener">Overseas Territories</a>, <a href="https://en.wikipedia.org/wiki/Turks_and_Caicos_Islands" target="_blank" rel="noopener">Turks and Caicos</a>, <a href="https://en.wikipedia.org/wiki/British_Antarctic_Territory" target="_blank" rel="noopener">Antarctic Territory</a>. Shaded is night, and a glow means the Sun is up there. The red block is the Antarctic claim.',cap0:'Tap a red dot to see a place.',up:'the sun is up',nt:'night',cl:'claimed',sl:'in sunlight',
-  tip:'The Empire here is the UK, the Crown Dependencies and the 14 Overseas Territories. The sunlit total adds up each place where the Sun is up now; Antarctica is counted by sampling the claimed area. The counter starts at the last moment the sun set on every British place at once: the night of 2 February 1762, when the sun went down on the Cayman Islands at 23:19:34 UTC. Britain’s Sumatran posts had been lost to the French in 1760 and the Company only came back on 3 February 1762. The history is known to the day; the second comes from my own calculation of the Sun at each place the Empire held then. If the sun ever sets on all of it again, this counter restarts. The sun left the Cayman Islands at 23:19:34 UTC and reached Chittagong (Bengal) at 00:31:19 UTC, which left 71.8 minutes with no sun on any of it. Areas are land only (no lakes, lagoons or sea) and rounded. The UK uses its land share, 99.3% of 243,610 km². Turks and Caicos uses its 430 km² of land; Wikipedia lists 948 km² as its total. The Antarctic Territory is a claimed 1,709,400 km² of ice and rock, with no land and water split.',
+  tip:'UK, Crown Dependencies and 14 Overseas Territories. Land area only; Antarctica is sampled. The counter starts when the sun last set on every British place at once, 2 February 1762 at 23:19:34 UTC (my own calculation). That gap lasted 71.8 minutes.',
   nm:{uk:'United Kingdom',im:'Isle of Man',je:'Jersey',gg:'Guernsey',bat:'Antarctic Territory',io:'Indian Ocean Terr.',vg:'Virgin Islands',ky:'Cayman Islands',fk:'Falkland Islands',gi:'Gibraltar',ms:'Montserrat',pn:'Pitcairn Islands',sh:'St Helena group',gs:'South Georgia',tc:'Turks and Caicos',ak:'Akrotiri, Dhekelia',ai:'Anguilla',bm:'Bermuda'}},
  es:{h:'El sol nunca se pone en el Imperio Británico',l1:'Desde la última vez que se puso el sol en él',ll:'Con sol',dl:'A oscuras',un:[['año','años'],['mes','meses'],['día','días'],['hora','horas'],['minuto','minutos'],['segundo','segundos']],
   l2:'Con luz del sol ahora mismo',of:t=>'Solo superficie terrestre · '+t+' km² de territorio británico en total',
   dark:'Ahora mismo el sol se ha puesto en todo él.',
   foot:'Solo superficie terrestre, redondeada. De Wikipedia (en inglés): <a href="https://en.wikipedia.org/wiki/Geography_of_the_United_Kingdom" target="_blank" rel="noopener">Reino Unido</a>, <a href="https://en.wikipedia.org/wiki/Crown_dependencies" target="_blank" rel="noopener">Dependencias de la Corona</a>, <a href="https://en.wikipedia.org/wiki/British_Overseas_Territories" target="_blank" rel="noopener">Territorios de Ultramar</a>, <a href="https://en.wikipedia.org/wiki/Turks_and_Caicos_Islands" target="_blank" rel="noopener">Turcas y Caicos</a>, <a href="https://en.wikipedia.org/wiki/British_Antarctic_Territory" target="_blank" rel="noopener">Territorio Antártico</a>. Lo sombreado es noche y un brillo significa que el Sol está arriba. El bloque rojo es la reclamación antártica.',cap0:'Toca un punto rojo para ver un lugar.',up:'es de día',nt:'es de noche',cl:'reclamados',sl:'con sol',
-  tip:'Aquí el Imperio es el Reino Unido, las Dependencias de la Corona y los 14 Territorios de Ultramar. El total con sol suma cada lugar donde el Sol está arriba ahora; la Antártida se cuenta muestreando la superficie reclamada. El contador empieza en el último momento en que se puso el sol en todos los lugares británicos a la vez: la noche del 2 al 3 de febrero de 1762, cuando el sol se puso en las Islas Caimán a las 23:19:34 UTC. Los puestos británicos de Sumatra se perdieron ante los franceses en 1760 y la Compañía no volvió hasta el 3 de febrero de 1762. La historia se conoce por día; el segundo sale de mi propio cálculo del Sol en cada lugar que tenía el Imperio entonces. Si el sol vuelve a ponerse en todo él, este contador empieza de nuevo. El sol dejó las Islas Caimán a las 23:19:34 UTC y llegó a Chittagong (Bengala) a las 00:31:19 UTC: 71,8 minutos sin sol en ninguna parte. Las superficies son solo de tierra (sin lagos, lagunas ni mar) y están redondeadas. El Reino Unido usa su parte terrestre, el 99,3 % de 243.610 km². Turcas y Caicos usa sus 430 km² de tierra; Wikipedia da 948 km² como total. El Territorio Antártico es una reclamación de 1.709.400 km² de hielo y roca, sin separar tierra y agua.',
+  tip:'Reino Unido, Dependencias de la Corona y 14 Territorios de Ultramar. Solo superficie de tierra; la Antártida se muestrea. El contador empieza cuando el sol se puso por última vez en todos los lugares británicos a la vez, el 2 de febrero de 1762 a las 23:19:34 UTC (cálculo propio). Esa pausa duró 71,8 minutos.',
   nm:{uk:'Reino Unido',im:'Isla de Man',je:'Jersey',gg:'Guernsey',bat:'Territorio Antártico',io:'Terr. del Índico',vg:'Islas Vírgenes',ky:'Islas Caimán',fk:'Islas Falkland',gi:'Gibraltar',ms:'Montserrat',pn:'Islas Pitcairn',sh:'Santa Elena y otras',gs:'Georgia del Sur',tc:'Turcas y Caicos',ak:'Akrotiri y Dhekelia',ai:'Anguila',bm:'Bermudas'}}};
 const lang=()=>(document.documentElement.lang||'').startsWith('es')?'es':'en',t=()=>S[lang()];
 const loc=()=>lang()==='es'?'es-ES':'en-US',fmt=n=>Math.round(n).toLocaleString(loc());
@@ -2302,4 +2388,4 @@ fetch('youtube-videos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.re
   show(pick());
 }).catch(()=>{});
 })();
-</script><script src="clocks/home.js?v=5"></script><script src="mobile.js?v=11"></script><script src="quake.js?v=1"></script><script src="layout.js?v=25"></script></body></html>
+</script><script src="clocks/home.js?v=5"></script><script src="mobile.js?v=12"></script><script src="quake.js?v=1"></script><script src="layout.js?v=25"></script></body></html>

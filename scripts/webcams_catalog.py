@@ -6,6 +6,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from discover import cell_of
 
 CHECKED = "2026-12-19"
+NEW = "2026-12-20"   # date the newest YouTube rows were checked
 FI = dict(country="Finland", country_es="Finlandia", countryCode="FI", timezone="Europe/Helsinki", provider="digitraffic",
           source="Fintraffic (digitraffic.fi)", sourceUrl="https://www.digitraffic.fi/en/road-traffic/", refresh=300,
           url="https://weathercam.digitraffic.fi/{id}.jpg")
@@ -36,7 +37,7 @@ ROWS = [
  (AQ, "davis", "Davis Station", "Vestfold Hills", "Colinas Vestfold", "Research station", "Estación de investigación", -68.5767, 77.9673, "Antarctica/Davis"),
  (AQ, "mawson", "Mawson Station", "Mac. Robertson Land", "Tierra de Mac. Robertson", "Research station", "Estación de investigación", -67.6030, 62.8737, "Antarctica/Mawson"),
 ]
-# YouTube live streams: each one was opened and showed "N watching now" on its watch page, and its embed answered YouTube's oEmbed check.
+# YouTube live streams: each one showed "N watching" as a live stream on YouTube and its embed answered YouTube's oEmbed check (a 15th tuple item overrides the check date).
 # (country, country_es, code, timezone, video id, locality, region, region_es, view, view_es, lat, lon, channel name, channel url)
 YT = [
  ("Belgium", "Bélgica", "BE", "Europe/Brussels", "TTrzSdVej30", "Oudenaarde", "East Flanders", "Flandes Oriental", "View from the Leeshuis library", "Vista desde la biblioteca Leeshuis", 50.8427, 3.6020, "Stad Oudenaarde", "https://www.youtube.com/@oudenaardestad"),
@@ -78,9 +79,26 @@ YT = [
  ("Portugal", "Portugal", "PT", "Europe/Lisbon", "GeQVAs9N490", "Albufeira", "Algarve", "Algarve", "Beach from Hotel Sol e Mar", "Playa desde el Hotel Sol e Mar", 37.0878, -8.253, "WEBCAMS ONLINE", "https://www.youtube.com/@WebcamsOnline"),
  ("United States", "Estados Unidos", "US", "America/Denver", "M0B75QEesEU", "Breckenridge", "Colorado", "Colorado", "Main Street looking toward Peak 8", "Calle Main mirando hacia Peak 8", 39.4817, -106.0384, "Gilson TV", "https://www.youtube.com/@gilsongrouptv"),
  ("United States", "Estados Unidos", "US", "America/Chicago", "EbVlhVeD3jA", "Duluth", "Minnesota", "Minnesota", "Bayfront Park and the Aerial Lift Bridge", "Bayfront Park y el puente levadizo", 46.7794, -92.096, "Duluth Harbor Cam", "https://www.youtube.com/@DuluthHarborCam1"),
+ # added 2026-12-20: one per new country, each in a grid cell with no camera yet
+ ("Japan", "Japón", "JP", "Asia/Tokyo", "d1JuNg7knNo", "Shibuya, Tokyo", "Tokyo", "Tokio", "Center Gai main arch", "Arco principal de Center Gai", 35.6597, 139.6990, "渋谷センター商店街", "https://www.youtube.com/@%E6%B8%8B%E8%B0%B7%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC%E5%95%86%E5%BA%97%E8%A1%97", NEW),
+ ("Netherlands", "Países Bajos", "NL", "Europe/Amsterdam", "Gd9d4q6WvUY", "Amsterdam", "North Holland", "Holanda Septentrional", "Dam Square", "Plaza Dam", 52.3731, 4.8926, "Now4Rent", "https://www.youtube.com/@Now4Rent", NEW),
+ ("Hong Kong", "Hong Kong", "HK", "Asia/Hong_Kong", "tsOqrMyzOAA", "Hong Kong", "Hong Kong Island", "Isla de Hong Kong", "View from The Peak", "Vista desde The Peak", 22.2759, 114.1455, "HK360VR", "https://www.youtube.com/@hk360vr", NEW),
+ ("South Korea", "Corea del Sur", "KR", "Asia/Seoul", "vk5BHoDxXf0", "Seoul", "Seoul Capital Area", "Área metropolitana de Seúl", "Han River from Mapo", "Río Han desde Mapo", 37.5583, 126.8990, "RIVERWORKER", "https://www.youtube.com/@riverworker", NEW),
+ ("Taiwan", "Taiwán", "TW", "Asia/Taipei", "pmM2CeSAx0I", "Taipei", "Taipei City", "Ciudad de Taipéi", "Riverside at night", "Ribera de noche", 25.0800, 121.5500, "Taiwan Taipei Jacky", "https://www.youtube.com/@JackyWuTaipei", NEW),
+ ("South Africa", "Sudáfrica", "ZA", "Africa/Johannesburg", "4Zu64CmAjMo", "Cape Town", "Western Cape", "Cabo Occidental", "Sea Point and Lion's Head", "Sea Point y Lion's Head", -33.9170, 18.3860, "Vanilla", "https://www.youtube.com/@VanillaISP", NEW),
+ ("Greece", "Grecia", "GR", "Europe/Athens", "CcnlJI_UXyM", "Arillas, Corfu", "Ionian Islands", "Islas Jónicas", "Arillas beach", "Playa de Arillas", 39.7455, 19.6965, "Arillas Corfu LIVE streaming", "https://www.youtube.com/@arillascorfulivestreaming7536", NEW),
+ ("Türkiye", "Turquía", "TR", "Europe/Istanbul", "mrSFjdir0cM", "Istanbul", "Istanbul", "Estambul", "Galata and the Maiden's Tower", "Galata y la Torre de la Doncella", 41.0256, 28.9744, "Istanbul: Golden Horn Live", "https://www.youtube.com/@Towertotowerlive", NEW),
+ ("Croatia", "Croacia", "HR", "Europe/Zagreb", "jH43yXDmclA", "Hvar", "Split-Dalmatia", "Split-Dalmacia", "Harbour entrance", "Entrada del puerto", 43.1729, 16.4412, "Hvar Live", "https://www.youtube.com/@HvarLive", NEW),
+ ("Poland", "Polonia", "PL", "Europe/Warsaw", "56gp_U1l9U0", "Limanowa", "Lesser Poland", "Pequeña Polonia", "Turbine roundabout", "Rotonda Turbinowe", 49.7054, 20.4224, "EL-SAFE", "https://www.youtube.com/@el-safe", NEW),
+ ("Indonesia", "Indonesia", "ID", "Asia/Makassar", "L1duJDAqbJY", "Jimbaran, Bali", "Bali", "Bali", "Panorama from Bukit Jimbaran", "Panorámica desde Bukit Jimbaran", -8.8070, 115.1650, "Bali Weather Live Stream", "https://www.youtube.com/@Bali_Weather", NEW),
+ ("Kenya", "Kenia", "KE", "Africa/Nairobi", "XyPU5-pNg5E", "Amboseli", "Kajiado County", "Condado de Kajiado", "Waterhole with Mount Kilimanjaro", "Abrevadero con el monte Kilimanjaro", -2.6806, 37.2528, "Africam", "https://www.youtube.com/@Africamvideos", NEW),
+ ("Botswana", "Botsuana", "BW", "Africa/Gaborone", "EdDdTrahHjI", "Kasane", "Chobe District", "Distrito de Chobe", "Waterhole at Senyati Safari Camp", "Abrevadero en Senyati Safari Camp", -17.9500, 25.2500, "Africam", "https://www.youtube.com/@Africamvideos", NEW),
+ ("Tanzania", "Tanzania", "TZ", "Africa/Dar_es_Salaam", "EbdnE0I_Aoo", "Tarangire", "Manyara Region", "Región de Manyara", "Waterhole at Nimali Tarangire", "Abrevadero en Nimali Tarangire", -3.9000, 36.0000, "Africam", "https://www.youtube.com/@Africamvideos", NEW),
+ ("Chile", "Chile", "CL", "America/Santiago", "_Nrt155MExU", "Santiago (Ñuñoa)", "Santiago Metropolitan Region", "Región Metropolitana de Santiago", "The Andes and the Estadio Nacional", "Los Andes y el Estadio Nacional", -33.4639, -70.6102, "Santiago Skyline Live", "https://www.youtube.com/@SCLSkylineLive", NEW),
 ]
 out = []
-for country, country_es, code, tz, vid, loc, reg, reg_es, name, name_es, lat, lon, chan, chan_url in YT:
+for country, country_es, code, tz, vid, loc, reg, reg_es, name, name_es, lat, lon, chan, chan_url, *dt in YT:
+    chk = dt[0] if dt else CHECKED
     out.append({
         "id": f"youtube-{vid}".lower(), "name": name, "name_es": name_es, "locality": loc, "region": reg, "region_es": reg_es,
         "country": country, "country_es": country_es, "countryCode": code,
@@ -88,7 +106,7 @@ for country, country_es, code, tz, vid, loc, reg, reg_es, name, name_es, lat, lo
         "category": "town", "night": True, "provider": "youtube", "providerCameraId": vid, "mediaType": "live_video",
         "refreshSeconds": 0, "embedUrl": f"https://www.youtube-nocookie.com/embed/{vid}", "cameraUrl": f"https://www.youtube.com/watch?v={vid}",
         "sourceUrl": chan_url, "attribution": f"{chan} (YouTube)",
-        "embeddingPermitted": True, "status": "ok", "lastChecked": CHECKED, "lastSuccessfulCheck": CHECKED})
+        "embeddingPermitted": True, "status": "ok", "lastChecked": chk, "lastSuccessfulCheck": chk})
 for row in ROWS:
     P, cid, loc, reg, reg_es, name, name_es, lat, lon = row[:9]
     tzo = row[9] if len(row) > 9 else P["timezone"]

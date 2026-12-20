@@ -1,0 +1,1050 @@
+{
+ "version": 1,
+ "updated": "2026-12-20",
+ "sources": {
+  "ETH26": {
+   "t": "Ethnologue 2026, as tabulated in Wikipedia's “List of languages by total number of speakers”",
+   "u": "https://en.wikipedia.org/wiki/List_of_languages_by_total_number_of_speakers"
+  },
+  "ETH26L1": {
+   "t": "Ethnologue 2026, as tabulated in Wikipedia's “List of languages by number of native speakers”",
+   "u": "https://en.wikipedia.org/wiki/List_of_languages_by_number_of_native_speakers"
+  },
+  "CONLANG": {
+   "t": "Conlang speaker survey compiled from each language's Wikipedia article",
+   "u": "https://tmh.conlang.org/conlang-speakers"
+  },
+  "ESPE": {
+   "t": "Wikipedia, “Esperanto” (c. 100,000 fluent speakers); Wandel 2015 (Facebook-based estimate of up to about 2 million)",
+   "u": "https://en.wikipedia.org/wiki/Esperanto"
+  },
+  "VOLA": {
+   "t": "Paul La Farge, 2000 (about 20 speakers), as cited by Wikipedia and Springer's Esperanto and Volapük discussion",
+   "u": "https://en.wikipedia.org/wiki/Volap%C3%BCk"
+  },
+  "SANS": {
+   "t": "Census of India 2011: people who named Sanskrit as their mother tongue (about 2.36 million report some knowledge)",
+   "u": "https://ar.wal.unesco.org/countries/india/languages/sanskrit"
+  },
+  "HAWA": {
+   "t": "Discover magazine: more than 18,600 people speak Hawaiian as fluently as English",
+   "u": "https://www.discovermagazine.com/planet-earth/how-to-resurrect-dying-languages"
+  },
+  "REVI": {
+   "t": "Wikipedia, “List of revived languages”: about 500 people with some fluency",
+   "u": "https://en.wikipedia.org/wiki/List_of_revived_languages"
+  },
+  "PROV": {
+   "t": "Compiled from Ethnologue (2023–2026 editions), national censuses and the language's English Wikipedia article; rounded to 2 significant figures; not re-checked line by line",
+   "u": ""
+  }
+ },
+ "languages": {
+  "af": {
+   "k": "natural",
+   "n": 17000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "am": {
+   "k": "natural",
+   "n": 57000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "ang": {
+   "k": "historical"
+  },
+  "ar": {
+   "k": "natural",
+   "n": 335000000,
+   "basis": "L1+L2",
+   "src": "ETH26",
+   "st": "checked",
+   "yr": 2026,
+   "unc": true,
+   "note": "Ethnologue counts Modern Standard Arabic as 335 million second-language speakers and none as native; counting the spoken varieties would give a larger total."
+  },
+  "arc": {
+   "k": "historical"
+  },
+  "atj": {
+   "k": "natural",
+   "tags": [
+    "endangered"
+   ]
+  },
+  "avk": {
+   "k": "constructed"
+  },
+  "ay": {
+   "k": "natural",
+   "n": 2000000,
+   "basis": "L1",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "az": {
+   "k": "natural",
+   "n": 24000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional",
+   "unc": true
+  },
+  "ba": {
+   "k": "natural",
+   "n": 1100000,
+   "basis": "L1",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "be": {
+   "k": "natural",
+   "n": 7500000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "bg": {
+   "k": "natural",
+   "n": 8000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "bh": {
+   "k": "natural",
+   "n": 53000000,
+   "basis": "L1",
+   "src": "ETH26L1",
+   "st": "checked",
+   "yr": 2026,
+   "note": "Bhojpuri native speakers only (Ethnologue lists about 53 million; second-language speakers are under 1 million)."
+  },
+  "bn": {
+   "k": "natural",
+   "n": 284000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "br": {
+   "k": "natural",
+   "tags": [
+    "endangered"
+   ],
+   "n": 210000,
+   "basis": "L1",
+   "src": "PROV",
+   "st": "provisional",
+   "unc": true
+  },
+  "bs": {
+   "k": "natural",
+   "n": 2600000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "ca": {
+   "k": "natural",
+   "n": 10000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "ce": {
+   "k": "natural",
+   "n": 1700000,
+   "basis": "L1",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "ceb": {
+   "k": "natural",
+   "n": 28000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "chr": {
+   "k": "natural",
+   "tags": [
+    "endangered"
+   ],
+   "n": 2000,
+   "basis": "fluent",
+   "src": "PROV",
+   "st": "provisional",
+   "unc": true
+  },
+  "ckb": {
+   "k": "natural",
+   "n": 8000000,
+   "basis": "L1",
+   "src": "PROV",
+   "st": "provisional",
+   "unc": true
+  },
+  "cs": {
+   "k": "natural",
+   "n": 11000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "cu": {
+   "k": "historical",
+   "tags": [
+    "liturgical"
+   ]
+  },
+  "cv": {
+   "k": "natural",
+   "n": 1000000,
+   "basis": "L1",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "cy": {
+   "k": "natural",
+   "tags": [
+    "revitalized"
+   ],
+   "n": 540000,
+   "basis": "census",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "da": {
+   "k": "natural",
+   "n": 6000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "de": {
+   "k": "natural",
+   "n": 134000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "el": {
+   "k": "natural",
+   "n": 13000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "en": {
+   "k": "natural",
+   "n": 1493000000,
+   "basis": "L1+L2",
+   "src": "ETH26",
+   "st": "checked",
+   "yr": 2026,
+   "note": "English excluding creoles."
+  },
+  "eo": {
+   "k": "constructed",
+   "n": 100000,
+   "basis": "fluent",
+   "src": "ESPE",
+   "st": "checked",
+   "yr": 2017,
+   "unc": true,
+   "lo": 30000,
+   "hi": 2000000,
+   "note": "Estimates run from about 30,000 to about 2 million depending on who counts as a speaker; about 1,000 to 2,000 people grew up speaking it natively."
+  },
+  "es": {
+   "k": "natural",
+   "n": 561000000,
+   "basis": "L1+L2",
+   "src": "ETH26",
+   "st": "checked",
+   "yr": 2026,
+   "note": "Spanish excluding creoles."
+  },
+  "et": {
+   "k": "natural",
+   "n": 1100000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "eu": {
+   "k": "natural",
+   "n": 800000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional",
+   "unc": true
+  },
+  "fa": {
+   "k": "natural",
+   "n": 83000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional",
+   "unc": true
+  },
+  "fi": {
+   "k": "natural",
+   "n": 5400000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "fo": {
+   "k": "natural",
+   "n": 72000,
+   "basis": "L1",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "fr": {
+   "k": "natural",
+   "n": 310000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "ga": {
+   "k": "natural",
+   "tags": [
+    "revitalized"
+   ],
+   "n": 1900000,
+   "basis": "census",
+   "src": "PROV",
+   "st": "provisional",
+   "unc": true
+  },
+  "gl": {
+   "k": "natural",
+   "n": 2400000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "gn": {
+   "k": "natural",
+   "n": 6000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "got": {
+   "k": "historical"
+  },
+  "gu": {
+   "k": "natural",
+   "n": 62000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "gv": {
+   "k": "natural",
+   "tags": [
+    "revived"
+   ],
+   "n": 1800,
+   "basis": "census",
+   "src": "PROV",
+   "st": "provisional",
+   "unc": true
+  },
+  "ha": {
+   "k": "natural",
+   "n": 80000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "haw": {
+   "k": "natural",
+   "tags": [
+    "revitalized"
+   ],
+   "n": 18600,
+   "basis": "fluent",
+   "src": "HAWA",
+   "st": "checked",
+   "unc": true,
+   "note": "Revitalization programs since the 1980s; the figure counts people who speak it as fluently as English."
+  },
+  "he": {
+   "k": "natural",
+   "tags": [
+    "revived"
+   ],
+   "n": 9500000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "hi": {
+   "k": "natural",
+   "n": 611000000,
+   "basis": "L1+L2",
+   "src": "ETH26",
+   "st": "checked",
+   "yr": 2026,
+   "note": "Hindi excluding Urdu, as Ethnologue counts it."
+  },
+  "hr": {
+   "k": "natural",
+   "n": 5500000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "ht": {
+   "k": "natural",
+   "n": 13000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "hu": {
+   "k": "natural",
+   "n": 13000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "hy": {
+   "k": "natural",
+   "n": 3700000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "ia": {
+   "k": "constructed",
+   "n": 1500,
+   "basis": "fluent",
+   "src": "CONLANG",
+   "st": "checked",
+   "yr": 2000,
+   "unc": true,
+   "note": "Estimate from 2000; counts people able to write it."
+  },
+  "id": {
+   "k": "natural",
+   "n": 200000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "ie": {
+   "k": "constructed"
+  },
+  "ig": {
+   "k": "natural",
+   "n": 31000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "io": {
+   "k": "constructed",
+   "n": 3000,
+   "basis": "fluent",
+   "src": "CONLANG",
+   "st": "checked",
+   "unc": true,
+   "lo": 1000,
+   "hi": 5000,
+   "note": "Published estimates run from 1,000 to 5,000."
+  },
+  "is": {
+   "k": "natural",
+   "n": 350000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "isv": {
+   "k": "constructed",
+   "n": 7000,
+   "basis": "fluent",
+   "src": "CONLANG",
+   "st": "checked",
+   "yr": 2020,
+   "unc": true,
+   "note": "Interslavic estimate from 2020; learners and users, since there are no native speakers."
+  },
+  "it": {
+   "k": "natural",
+   "n": 68000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "ja": {
+   "k": "natural",
+   "n": 123000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "jbo": {
+   "k": "constructed"
+  },
+  "jv": {
+   "k": "natural",
+   "n": 82000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "ka": {
+   "k": "natural",
+   "n": 3700000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "kk": {
+   "k": "natural",
+   "n": 13000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "km": {
+   "k": "natural",
+   "n": 17000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "kn": {
+   "k": "natural",
+   "n": 59000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "ko": {
+   "k": "natural",
+   "n": 82000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "ku": {
+   "k": "natural",
+   "n": 26000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional",
+   "unc": true
+  },
+  "kw": {
+   "k": "natural",
+   "tags": [
+    "revived"
+   ],
+   "n": 500,
+   "basis": "fluent",
+   "src": "REVI",
+   "st": "checked",
+   "unc": true,
+   "note": "Revived language; the number of people with some fluency is hard to pin down."
+  },
+  "la": {
+   "k": "historical",
+   "tags": [
+    "classical",
+    "liturgical"
+   ]
+  },
+  "lb": {
+   "k": "natural",
+   "n": 390000,
+   "basis": "L1",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "lfn": {
+   "k": "constructed"
+  },
+  "ln": {
+   "k": "natural",
+   "n": 45000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "lo": {
+   "k": "natural",
+   "n": 7000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "lt": {
+   "k": "natural",
+   "n": 3000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "lv": {
+   "k": "natural",
+   "n": 1700000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "lzh": {
+   "k": "historical"
+  },
+  "mg": {
+   "k": "natural",
+   "n": 26000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "mi": {
+   "k": "natural",
+   "tags": [
+    "revitalized"
+   ],
+   "n": 190000,
+   "basis": "census",
+   "src": "PROV",
+   "st": "provisional",
+   "unc": true
+  },
+  "mk": {
+   "k": "natural",
+   "n": 2100000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "ml": {
+   "k": "natural",
+   "n": 36000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "mn": {
+   "k": "natural",
+   "n": 6000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "mr": {
+   "k": "natural",
+   "n": 99000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "ms": {
+   "k": "natural",
+   "n": 290000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional",
+   "unc": true
+  },
+  "mt": {
+   "k": "natural",
+   "n": 520000,
+   "basis": "L1",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "my": {
+   "k": "natural",
+   "n": 43000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "ne": {
+   "k": "natural",
+   "n": 25000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "nl": {
+   "k": "natural",
+   "n": 25000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "no": {
+   "k": "natural",
+   "n": 5300000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional",
+   "unc": true
+  },
+  "nov": {
+   "k": "constructed"
+  },
+  "nv": {
+   "k": "natural",
+   "n": 170000,
+   "basis": "L1",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "oc": {
+   "k": "natural",
+   "n": 1900000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional",
+   "unc": true
+  },
+  "pa": {
+   "k": "natural",
+   "n": 113000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional",
+   "unc": true
+  },
+  "pi": {
+   "k": "historical"
+  },
+  "pl": {
+   "k": "natural",
+   "n": 45000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "ps": {
+   "k": "natural",
+   "n": 60000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional",
+   "unc": true
+  },
+  "pt": {
+   "k": "natural",
+   "n": 260000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "qu": {
+   "k": "natural",
+   "n": 7000000,
+   "basis": "L1",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "ro": {
+   "k": "natural",
+   "n": 28000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "ru": {
+   "k": "natural",
+   "n": 255000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "rw": {
+   "k": "natural",
+   "n": 13000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "sa": {
+   "k": "historical",
+   "tags": [
+    "classical",
+    "liturgical"
+   ],
+   "n": 24821,
+   "basis": "census",
+   "src": "SANS",
+   "st": "checked",
+   "yr": 2011,
+   "unc": true,
+   "note": "People who named Sanskrit as their mother tongue in India's 2011 census. India has no consistently reported native community; the census figure is self-reported."
+  },
+  "sd": {
+   "k": "natural",
+   "n": 35000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional",
+   "unc": true
+  },
+  "si": {
+   "k": "natural",
+   "n": 17000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "simple": {
+   "k": "natural",
+   "tags": [
+    "simplified English"
+   ],
+   "note": "Simple English is a controlled register of English; it has no separate population of speakers."
+  },
+  "sk": {
+   "k": "natural",
+   "n": 5200000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "sl": {
+   "k": "natural",
+   "n": 2500000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "smn": {
+   "k": "natural",
+   "tags": [
+    "endangered"
+   ],
+   "n": 400,
+   "basis": "L1",
+   "src": "PROV",
+   "st": "provisional",
+   "unc": true
+  },
+  "sn": {
+   "k": "natural",
+   "n": 15000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "so": {
+   "k": "natural",
+   "n": 24000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "sq": {
+   "k": "natural",
+   "n": 7500000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "sr": {
+   "k": "natural",
+   "n": 9000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional",
+   "unc": true
+  },
+  "stq": {
+   "k": "natural",
+   "tags": [
+    "endangered"
+   ],
+   "n": 2000,
+   "basis": "L1",
+   "src": "PROV",
+   "st": "provisional",
+   "unc": true
+  },
+  "su": {
+   "k": "natural",
+   "n": 42000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "sv": {
+   "k": "natural",
+   "n": 13000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "sw": {
+   "k": "natural",
+   "n": 98000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "ta": {
+   "k": "natural",
+   "n": 87000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "te": {
+   "k": "natural",
+   "n": 96000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "th": {
+   "k": "natural",
+   "n": 61000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "tl": {
+   "k": "natural",
+   "n": 83000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional",
+   "unc": true
+  },
+  "tok": {
+   "k": "constructed",
+   "n": 408,
+   "basis": "fluent",
+   "src": "CONLANG",
+   "st": "checked",
+   "yr": 2021,
+   "unc": true,
+   "note": "Self-reported intermediate, advanced and fluent speakers in the 2021 Toki Pona census: a floor, since not everyone took part."
+  },
+  "tr": {
+   "k": "natural",
+   "n": 90000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "tt": {
+   "k": "natural",
+   "n": 5200000,
+   "basis": "L1",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "uk": {
+   "k": "natural",
+   "n": 41000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "ur": {
+   "k": "natural",
+   "n": 230000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "uz": {
+   "k": "natural",
+   "n": 35000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "vep": {
+   "k": "natural",
+   "tags": [
+    "endangered"
+   ],
+   "n": 3000,
+   "basis": "L1",
+   "src": "PROV",
+   "st": "provisional",
+   "unc": true
+  },
+  "vi": {
+   "k": "natural",
+   "n": 86000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "vo": {
+   "k": "constructed",
+   "n": 20,
+   "basis": "fluent",
+   "src": "VOLA",
+   "st": "checked",
+   "yr": 2000,
+   "unc": true,
+   "note": "The figure dates from 2000 and counts people who can hold a conversation."
+  },
+  "wo": {
+   "k": "natural",
+   "n": 12000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "xh": {
+   "k": "natural",
+   "n": 19000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "yi": {
+   "k": "natural",
+   "n": 1000000,
+   "basis": "L1",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "yo": {
+   "k": "natural",
+   "n": 47000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  },
+  "zh": {
+   "k": "natural",
+   "n": 1183000000,
+   "basis": "L1+L2",
+   "src": "ETH26",
+   "st": "checked",
+   "yr": 2026,
+   "unc": true,
+   "note": "Wikipedia's Chinese edition is written in Standard Chinese. The figure is Ethnologue's for Mandarin Chinese; Wu, Cantonese, Min Nan, Hakka and other varieties have their own editions."
+  },
+  "zu": {
+   "k": "natural",
+   "n": 28000000,
+   "basis": "L1+L2",
+   "src": "PROV",
+   "st": "provisional"
+  }
+ }
+}
