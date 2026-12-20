@@ -150,7 +150,17 @@ a{color:inherit}
 .pair>.stack.one{justify-self:stretch;max-width:none}
 </style><style>.pair{opacity:0;transition:opacity .3s}.pair.ready{opacity:1}.pair.glide{transition:opacity .3s,height .35s ease}</style>
 <noscript><style>.pair{opacity:1}</style></noscript>
-<script>window.__cams=fetch('webcams/cameras.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()});window.__cams.catch(()=>{})</script><script>setTimeout(()=>document.querySelector('.pair')?.classList.add('ready'),4200)</script><script src="es.js?v=3"></script></head><body>
+<script>window.__cams=fetch('webcams/cameras.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()});window.__cams.catch(()=>{})</script><script>setTimeout(()=>document.querySelector('.pair')?.classList.add('ready'),4200)</script><script src="es.js?v=3"></script><script>if(matchMedia('(max-width:759px)').matches)document.documentElement.classList.add('mob')</script>
+<style>
+html.mob .pair{opacity:1!important;display:block!important;position:relative;margin-top:14px;max-width:520px}
+html.mob:not([data-mv=card]) .pair{height:0;overflow:hidden;margin:0}
+html.mob .pair>*:not(.m-on){position:absolute!important;left:-9999px;top:0;width:min(520px,calc(100vw - 40px));visibility:hidden;pointer-events:none}
+html.mob .pair>.m-on{position:static!important;visibility:visible;width:auto;max-width:none}
+html.mob:not([data-mv=home]) .home>.qt{display:none}
+html.mob .qt{margin-top:22px}
+html.mob .shuf::after{content:"";position:absolute;inset:-10px}
+</style>
+</head><body>
 <div class="xp-top" id="xp-top" aria-hidden="true"></div>
 <div class="xp" id="xp" aria-hidden="true"><canvas id="xp-c"></canvas></div>
 <button class="xp-next" id="xp-next" type="button" hidden aria-label="Next wallpaper" title="Next wallpaper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
@@ -1904,4 +1914,4 @@ fetch('youtube-videos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.re
   show(pick());
 }).catch(()=>{});
 })();
-</script><script src="clocks/home.js?v=5"></script><script src="layout.js?v=22"></script></body></html>
+</script><script src="clocks/home.js?v=5"></script><script src="mobile.js?v=1"></script><script src="layout.js?v=23"></script></body></html>

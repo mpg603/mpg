@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 N=12;TZ=ZoneInfo('America/New_York');PLACEHOLDER='2a96cbd8b46e442fc41c2b86b821562f'
 src=sys.argv[1];out=sys.argv[2] if len(sys.argv)>2 else 'songs.json'
 pages=json.load(open(src,encoding='utf8'))
-tr=[t for pg in pages for t in (pg if isinstance(pg,list) else [pg]) if t.get('date')]
+tr=[t for pg in pages for t in (pg if isinstance(pg,list) else pg.get('track',[pg]) if isinstance(pg,dict) else [pg]) if t.get('date')]
 norm=lambda s:re.sub(r'\s+',' ',s.lower().strip())
 key=lambda t:(norm(t['artist']['#text']),norm(t['name']))
 plays=collections.defaultdict(list);meta={}

@@ -5,6 +5,7 @@
 // FOUR COLUMNS: on screens at least 1400px wide the cards go into four columns (a bit narrower). To go back to the
 // three-column page everywhere, change true to false on the next line. Nothing else needs to change.
 const FOUR=false;
+if(matchMedia('(max-width:759px)').matches)return; // phones use mobile.js instead
 const pair=document.querySelector('.pair'),$=i=>document.getElementById(i);
 const wr=$('wr'),sw=$('sw'),clock=$('clockcell');
 if(!pair||!wr||!sw)return;

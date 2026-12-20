@@ -6,7 +6,7 @@ import json,re,sys,secrets,hashlib,collections,unicodedata,datetime as dt
 from zoneinfo import ZoneInfo
 N=12;TZ=ZoneInfo('America/New_York');PH='2a96cbd8b46e442fc41c2b86b821562f'
 pages=json.load(open(sys.argv[1],encoding='utf8'))
-tr=[t for pg in pages for t in (pg if isinstance(pg,list) else [pg]) if t.get('date')]
+tr=[t for pg in pages for t in (pg if isinstance(pg,list) else pg.get('track',[pg]) if isinstance(pg,dict) else [pg]) if t.get('date')]
 def norm(s):
     s=unicodedata.normalize('NFKC',s or '').replace('‘',"'").replace('’',"'").replace('“','"').replace('”','"')
     return re.sub(r'\s+',' ',s.lower()).strip()

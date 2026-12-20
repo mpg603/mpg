@@ -73,6 +73,9 @@ YT = [
  ("Panama", "Panamá", "PA", "America/Panama", "0xFARCdZ3vA", "Semaphore Hill", "Panamá Province", "Provincia de Panamá", "Hummingbird feeders at Canopy Tower", "Comederos de colibríes en Canopy Tower", 9.1608, -79.7469, "Cornell Lab Bird Cams", "https://www.allaboutbirds.org/cams/"),
  ("United States", "Estados Unidos", "US", "America/New_York", "x10vL6_47Dw", "Ithaca", "New York", "Nueva York", "Backyard bird feeder at Sapsucker Woods", "Comedero de aves en Sapsucker Woods", 42.4802, -76.451, "Cornell Lab Bird Cams", "https://www.allaboutbirds.org/cams/"),
  ("United States", "Estados Unidos", "US", "America/Denver", "NeKZVw6-EGg", "Dillon", "Colorado", "Colorado", "Town and reservoir view", "Vista del pueblo y el embalse", 39.63, -106.0434, "Dillon Colorado", "https://www.youtube.com/watch?v=NeKZVw6-EGg"),
+ ("United States", "Estados Unidos", "US", "America/Chicago", "GSL6ltzi5vE", "Duluth", "Minnesota", "Minnesota", "View from the WDIO tower", "Vista desde la torre de WDIO", 46.7867, -92.1005, "WDIO TowerCam", "https://www.youtube.com/@WDIONews"),
+ ("Thailand", "Tailandia", "TH", "Asia/Bangkok", "Fw9hgttWzIg", "Lamai, Koh Samui", "Surat Thani", "Surat Thani", "Beach at Crystal Bay Beach Resort", "Playa del Crystal Bay Beach Resort", 9.4686, 100.0514, "The Real Samui Webcam", "https://www.youtube.com/@TheRealSamuiWebcam"),
+ ("Portugal", "Portugal", "PT", "Europe/Lisbon", "GeQVAs9N490", "Albufeira", "Algarve", "Algarve", "Beach from Hotel Sol e Mar", "Playa desde el Hotel Sol e Mar", 37.0878, -8.253, "WEBCAMS ONLINE", "https://www.youtube.com/@WebcamsOnline"),
 ]
 out = []
 for country, country_es, code, tz, vid, loc, reg, reg_es, name, name_es, lat, lon, chan, chan_url in YT:
