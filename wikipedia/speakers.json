@@ -34,6 +34,10 @@
    "t": "Wikipedia, “List of revived languages”: about 500 people with some fluency",
    "u": "https://en.wikipedia.org/wiki/List_of_revived_languages"
   },
+  "NZ2023": {
+   "t": "Stats NZ, 2023 Census: people who said they can hold a conversation about a lot of everyday things in te reo Māori (213,849)",
+   "u": "https://www.stats.govt.nz/information-releases/2023-census-population-dwelling-and-housing-highlights/"
+  },
   "PROV": {
    "t": "Compiled from Ethnologue (2023–2026 editions), national censuses and the language's English Wikipedia article; rounded to 2 significant figures; not re-checked line by line",
    "u": ""
@@ -620,11 +624,11 @@
    "tags": [
     "revitalized"
    ],
-   "n": 190000,
-   "basis": "census",
-   "src": "PROV",
-   "st": "provisional",
-   "unc": true
+   "n": 213849,
+   "basis": "conv",
+   "src": "NZ2023",
+   "st": "checked",
+   "yr": 2023
   },
   "mk": {
    "k": "natural",

@@ -26,6 +26,7 @@ SRC = {
  "SANS": {"t": "Census of India 2011: people who named Sanskrit as their mother tongue (about 2.36 million report some knowledge)", "u": "https://ar.wal.unesco.org/countries/india/languages/sanskrit"},
  "HAWA": {"t": "Discover magazine: more than 18,600 people speak Hawaiian as fluently as English", "u": "https://www.discovermagazine.com/planet-earth/how-to-resurrect-dying-languages"},
  "REVI": {"t": "Wikipedia, \u201cList of revived languages\u201d: about 500 people with some fluency", "u": "https://en.wikipedia.org/wiki/List_of_revived_languages"},
+ "NZ2023": {"t": "Stats NZ, 2023 Census: people who said they can hold a conversation about a lot of everyday things in te reo M\u0101ori (213,849)", "u": "https://www.stats.govt.nz/information-releases/2023-census-population-dwelling-and-housing-highlights/"},
  "PROV": {"t": "Compiled from Ethnologue (2023\u20132026 editions), national censuses and the language's English Wikipedia article; rounded to 2 significant figures; not re-checked line by line", "u": ""},
 }
 
@@ -93,7 +94,7 @@ R = {
  "da": (6000000, "L1+L2"), "fi": (5400000, "L1+L2"), "no": (5300000, "L1+L2", True), "sk": (5200000, "L1+L2"),
  "lt": (3000000, "L1+L2"), "sl": (2500000, "L1+L2"), "lv": (1700000, "L1+L2"), "et": (1100000, "L1+L2"),
  "ka": (3700000, "L1+L2"), "hy": (3700000, "L1+L2"), "ca": (10000000, "L1+L2"), "gl": (2400000, "L1+L2"),
- "eu": (800000, "L1+L2", True), "cy": (540000, "census"), "ga": (1900000, "census", True), "mi": (190000, "census", True),
+ "eu": (800000, "L1+L2", True), "cy": (540000, "census"), "ga": (1900000, "census", True), "mi": (213849, "conv", "NZ2023", 2023, "checked", False),
  "gv": (1800, "census", True), "br": (210000, "L1", True), "nv": (170000, "L1"), "chr": (2000, "fluent", True),
  "smn": (400, "L1", True), "stq": (2000, "L1", True), "vep": (3000, "L1", True), "oc": (1900000, "L1+L2", True),
  "is": (350000, "L1+L2"), "fo": (72000, "L1"), "lb": (390000, "L1"), "mt": (520000, "L1"), "sq": (7500000, "L1+L2"),
