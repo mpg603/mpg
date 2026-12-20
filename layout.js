@@ -47,8 +47,9 @@ const H=new Map(),hOf=e=>H.has(e)?H.get(e):e.offsetHeight;
 let reserve=true;
 const sz=e=>hOf(e)||(reserve&&e.hidden&&!e.dataset.gone?DEF[e.id]||0:0);
 // Try every way of sharing the free cards between n columns; keep the most even.
-function best(n,base){
-  const k=free.length,total=n**k,score=new Float32Array(total),hs=new Array(n),ht=free.map(e=>tall(e)+GAP);let low=Infinity;
+function best(n,base,T){
+  T=T||tall;
+  const k=free.length,total=n**k,score=new Float32Array(total),hs=new Array(n),ht=free.map(e=>T(e)+GAP);let low=Infinity;
   for(let code=0;code<total;code++){
     for(let i=0;i<n;i++)hs[i]=base[i];
     let c=code;for(let i=0;i<k;i++){const q=c%n;c=(c-q)/n;hs[q]+=ht[i]}
@@ -129,6 +130,18 @@ layout();
 // After the cards have had their chance to load: close the gaps left by any that never came, and note the heights for next time.
 setTimeout(()=>{
   reserve=false;layout();
+  // The columns were chosen from typical heights. Now that every card has its real data, check them against the real heights, and if one
+  // column has ended up clearly longer than the others, move to the most even split once. That split is then kept for the rest of the period.
+  if(mode>=2&&mode<4&&plan){
+    const real=e=>hOf(e)||0,n=mode,bs=n===3?[real(wr)+GAP,real(sw)+GAP,0]:[real(sw)+GAP,0];
+    const hs=bs.slice();free.forEach((e,i)=>{if(real(e))hs[plan[i]]+=real(e)+GAP});
+    const cur=Math.max(...hs)+(Math.max(...hs)-Math.min(...hs)),b=best(n,bs,real);
+    if(cur>b.low+120){
+      plan=b.cols;
+      const key=slot+'|'+n+'|'+Math.round(pair.clientWidth/40)+'|1|'+free.map(e=>e.id).join(',');
+      saved.plan={key,cols:plan};lsSet(saved);layout();
+    }
+  }
   const h={};let any=false;for(const e of all)if(!e.hidden&&e.offsetHeight>40){h[e.id]=Math.round(hOf(e));any=true}
   if(any&&mode>=2){saved.h=Object.assign(saved.h||{},h);saved.hw=pair.clientWidth;lsSet(saved)}
 },5500);

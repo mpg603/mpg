@@ -711,7 +711,7 @@ show();
 const URL_='https://raw.githubusercontent.com/mpg603/mpg/somewhere-data/headlines.json',KEY='mpg-somewhere-original';
 const $=i=>document.getElementById(i);
 let slots=[],original=false,showing=null; // every story, and every visit, starts translated
-function current(){const now=Date.now();let c=null;for(const s of slots){if(/^\W*(commentary|opinion|op-?ed|editorial|letters? to the editor)\s*[:|]/i.test(s.original_headline||''))continue;if(/\brecall(s|ed)?\b|\bpublic notices?\b|\blegal notices?\b/i.test((s.original_headline||'')+' '+(s.english_headline||'')))continue;if(Date.parse(s.display_from)<=now&&(s.image_url||!c||!c.image_url))c=s}return c}
+function current(){const now=Date.now();let c=null;for(const s of slots){if(/^\W*(commentary|opinion|op-?ed|editorial|letters? to the editor)\s*[:|]/i.test(s.original_headline||''))continue;if(/\brecall(s|ed)?\b|\bpublic notices?\b|\blegal notices?\b/i.test((s.original_headline||'')+' '+(s.english_headline||'')))continue;if(Date.parse(s.display_from)<=now&&(s.image_url||!c||!c.image_url||now-Date.parse(c.display_from)>45*6e4))c=s}return c}
 function when(iso){
   const d=new Date(iso),m=Math.round((Date.now()-d)/6e4);
   if(m<60)return m<=1?'Just published':m+' min ago';
@@ -1914,4 +1914,4 @@ fetch('youtube-videos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.re
   show(pick());
 }).catch(()=>{});
 })();
-</script><script src="clocks/home.js?v=5"></script><script src="mobile.js?v=6"></script><script src="layout.js?v=23"></script></body></html>
+</script><script src="clocks/home.js?v=5"></script><script src="mobile.js?v=6"></script><script src="layout.js?v=24"></script></body></html>
