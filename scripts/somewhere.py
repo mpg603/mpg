@@ -290,7 +290,7 @@ def is_blocked(*texts):
 
 
 # Product recalls and legal or public notices read as labels, not stories, and usually come without a photo or text.
-ROUTINE_NOTICE = re.compile(r"\brecall(?:s|ed)?\b|\bpublic notices?\b|\blegal notices?\b|\bnotice of\b|\bobituar(?:y|ies)\b|\bavis de\b|\brappel de produit\b", re.I)
+ROUTINE_NOTICE = re.compile(r"\brecall(?:s|ed)?\b|\bpublic notices?\b|\blegal notices?\b|\bnotice of\b|\bobituar(?:y|ies)\b|\bavis de\b|\brappel de produit\b|\be-?editions?\b|\be-?papers?\b|\bdigital edition\b|\bprint edition\b|\btoday'?s (?:paper|front page)\b|\bfront page\b|\bedici[oó]n (?:digital|impresa)\b|\bpremi[eè]re page\b|\bpapier du jour\b", re.I)
 
 
 def is_opinion(title, link, cats=()):
