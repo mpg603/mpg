@@ -1,0 +1,46 @@
+name: Update Radio Somewhere
+on:
+  workflow_dispatch:
+  schedule:
+    # Twice a day: 04:10 UTC is just after midnight in New York in summer, 05:10 UTC in winter. The job does nothing new on the same New York date.
+    - cron: "10 4,5 * * *"
+  push:
+    branches: [main]
+    paths: ["scripts/update_radio.py", "tests/test_radio.py", ".github/workflows/radio.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: radio-somewhere
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            tests
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Offline tests
+        run: python -m unittest tests.test_radio
+      - name: Restore the state (the cycle of countries and the last good directory) from the radio-data branch
+        run: |
+          mkdir .radio-state
+          if git fetch -q --depth=1 origin radio-data; then git archive FETCH_HEAD | tar -x -C .radio-state; else echo "no radio-data branch yet"; fi
+      - name: Weekly directory refresh and daily pick (exits 3 and publishes nothing if the result looks wrong)
+        run: python scripts/update_radio.py --state-dir .radio-state --output .radio-state/radio.json --timezone America/New_York
+      - name: Publish to the radio-data branch
+        run: |
+          cd .radio-state
+          git init -q -b radio-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add radio.json radio-state.json radio-catalog.json
+          [ -f radio-status.json ] && git add radio-status.json
+          git commit -qm "radio"
+          git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" radio-data
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

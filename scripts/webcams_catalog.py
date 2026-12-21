@@ -114,6 +114,20 @@ for country, country_es, code, tz, vid, loc, reg, reg_es, name, name_es, lat, lo
         "refreshSeconds": 0, "embedUrl": f"https://www.youtube-nocookie.com/embed/{vid}", "cameraUrl": f"https://www.youtube.com/watch?v={vid}",
         "sourceUrl": chan_url, "attribution": f"{chan} (YouTube)",
         "embeddingPermitted": True, "status": "ok", "lastChecked": chk, "lastSuccessfulCheck": chk})
+# Cameras whose owners provide a page but no embeddable player: the card shows a poster and opens the page on tap.
+LINK = [
+ ("Estonia", "Estonia", "EE", "Europe/Tallinn", "narva-two-fortresses", "Narva", "Ida-Viru County", "Condado de Ida-Viru", "Narva Castle and Ivangorod Fortress", "Castillo de Narva y fortaleza de Ivangorod", 59.3761, 28.1961,
+  "BalticLiveCam", "https://balticlivecam.com/", "https://balticlivecam.com/cameras/narva/two-fortresses", TODAY),
+]
+for country, country_es, code, tz, cid, loc, reg, reg_es, name, name_es, lat, lon, chan, chan_url, page, chk in LINK:
+    out.append({
+        "id": f"link-{cid}", "name": name, "name_es": name_es, "locality": loc, "region": reg, "region_es": reg_es,
+        "country": country, "country_es": country_es, "countryCode": code,
+        "latitude": lat, "longitude": lon, "locationKind": "approximate", "timezone": tz, "cellId": cell_of(lat, lon),
+        "category": "town", "night": True, "provider": "balticlivecam", "providerCameraId": cid, "mediaType": "link_out",
+        "refreshSeconds": 0, "embedUrl": page, "cameraUrl": page,
+        "sourceUrl": chan_url, "attribution": chan,
+        "embeddingPermitted": False, "status": "ok", "lastChecked": chk, "lastSuccessfulCheck": chk})
 for row in ROWS:
     P, cid, loc, reg, reg_es, name, name_es, lat, lon = row[:9]
     tzo = row[9] if len(row) > 9 else P["timezone"]

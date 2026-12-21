@@ -608,7 +608,13 @@ def build(api, now, prev=None, zones=None, log=print):
             if not html:
                 stats["failed"].append(title)
                 continue
-            items = parse_calendar(html, y, title)
+            try:
+                items = parse_calendar(html, y, title)
+            except Exception:
+                import traceback
+                log("PARSE CRASH on %s (skipping this page):\n%s" % (title, traceback.format_exc()))
+                stats["failed"].append(title)
+                continue
             stats["calendars"].append({"title": title, "entries": len(items)})
             raw.extend(items)
     log("parsed %d raw entries from %d pages (%d failed)" % (len(raw), len(stats["calendars"]), len(stats["failed"])))
@@ -701,7 +707,11 @@ def build(api, now, prev=None, zones=None, log=print):
     # enrich the nearest
     prev_by = {x["id"]: x for x in (prev or {}).get("elections", [])}
     near = sorted([e for e in elections if dt.date.fromisoformat(e["date_start"]) <= near_cut], key=lambda e: e["date_start"])[:ENRICH_MAX]
-    enrich(api, near, countries, zones, prev_by, stats, today, log)
+    try:
+        enrich(api, near, countries, zones, prev_by, stats, today, log)
+    except Exception:
+        import traceback
+        log("ENRICH CRASH (publishing without the extra details):\n%s" % traceback.format_exc())
 
     for e in elections:
         e.pop("_src", None)
@@ -842,7 +852,12 @@ def main(argv):
         except Exception as e:
             print("no usable previous file:", e, file=sys.stderr)
     now = dt.datetime.now(dt.timezone.utc)
-    doc = finish(build(Api(), now, prev))
+    try:
+        doc = finish(build(Api(), now, prev))
+    except Exception:
+        import traceback
+        print("BUILD CRASH, nothing published:\n" + traceback.format_exc(), file=sys.stderr)
+        return 3
     bad = sane(doc, prev)
     if bad:
         print("NOT PUBLISHING:", bad, file=sys.stderr)

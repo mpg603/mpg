@@ -644,14 +644,14 @@ const color=i=>i<COL.length?COL[i]:'hsl('+((i*137.508)%360).toFixed(0)+' 46% '+(
 const S={
  en:{h:'Wikipedia',edits:'Edits',pages:'Pages',subE:'edits so far, in every language',subP:'pages so far, in every language',
   tick:'counting at the pace of the past year',since:'since you opened this page',all:'Wikipedia',editions:'language editions',other:'Other languages',more:n=>n+' more editions',
-  latest:'Latest edit',wiki:n=>n+' Wikipedia',
+  latest:'Latest edit',latestP:'Latest new page',wiki:n=>n+' Wikipedia',
   shareE:p=>p+' of all edits',shareP:p=>p+' of all pages',rank:r=>'#'+r,search:n=>'Search all '+n+' languages',prev:'Previous language',next:'Next language',
   peE:'Most edits per speaker',peP:'Most pages per speaker',pn:n=>'Among the '+n+' languages with a speaker figure.',go:'Explore all languages \u2192',rk:n=>'All '+n+' languages, ranked',gh:'Fastest growing, past 12 months',gn:'Share added over the past 12 months, among editions with 10,000+ articles.',
   addE:n=>'+'+n+' edits',addP:n=>'+'+n+' pages',foot:d=>'Counts from <a href="https://stats.wikimedia.org/" target="_blank" rel="noopener">Wikimedia</a>, updated '+d+'.',
   tip:'You may have noticed the counter runs much faster than the latest edit changes. That’s because the counter counts every edit, bots included, while the middle shows one article edit by a person every few seconds. Wedges are to scale. Tap one for a rank.'},
  es:{h:'Wikipedia',edits:'Ediciones',pages:'Páginas',subE:'ediciones hasta ahora, en todos los idiomas',subP:'páginas hasta ahora, en todos los idiomas',
   tick:'contando al ritmo del último año',since:'desde que abriste esta página',all:'Wikipedia',editions:'ediciones de idioma',other:'Otros idiomas',more:n=>n+' ediciones más',
-  latest:'Última edición',wiki:n=>'Wikipedia en '+n,
+  latest:'Última edición',latestP:'Última página nueva',wiki:n=>'Wikipedia en '+n,
   shareE:p=>p+' de todas las ediciones',shareP:p=>p+' de todas las páginas',rank:r=>'N.º '+r,search:n=>'Buscar entre los '+n+' idiomas',prev:'Idioma anterior',next:'Idioma siguiente',
   peE:'Más ediciones por hablante',peP:'Más páginas por hablante',pn:n=>'Entre los '+n+' idiomas con cifra de hablantes.',go:'Explorar todos los idiomas \u2192',rk:n=>'Los '+n+' idiomas, por orden',gh:'Los que más crecen, últimos 12 meses',gn:'Porcentaje añadido en los últimos 12 meses, entre las ediciones con más de 10.000 artículos.',
   addE:n=>'+'+n+' ediciones',addP:n=>'+'+n+' páginas',foot:d=>'Cifras de <a href="https://stats.wikimedia.org/" target="_blank" rel="noopener">Wikimedia</a>, actualizadas el '+d+'.',
@@ -664,7 +664,7 @@ const pct=x=>{if(x<1e-4)return (lang()==='es'?'<0,01':'<0.01')+'%';const d=x>=.1
 const fR=v=>{const a=Math.abs(v),d=a>=100?0:a>=10?1:a>=1?2:a>=.1?3:a>=.01?4:5;return v.toLocaleString(loc(),{minimumFractionDigits:d,maximumFractionDigits:d})};
 let DN=null;
 function nameOf(w){try{DN=DN||new Intl.DisplayNames([lang()],{type:'language'});const n=DN.of(w.code);if(n&&n.toLowerCase()!==w.code.toLowerCase())return n}catch(e){}return w.name}
-let D=null,mode='edits',hov=null,sel=null,R=[],tot=0,rankOf=new Map,sliceOf=new Map,OUT=[],NM=new Map,latest=null,pending=null;
+let D=null,mode='edits',hov=null,sel=null,R=[],tot=0,rankOf=new Map,sliceOf=new Map,OUT=[],NM=new Map,latest=null,pending=null,latestP=null,pendingP=null;
 
 /* ---------- the running totals: estimated from the past year's pace, and counted from real edits while the live feed is open ---------- */
 const mk=(total,rate,gen)=>({snap:total,rate,gen:gen*1000,adj:0,base:0,live:0,seen:0,on:false});
@@ -680,15 +680,15 @@ function openFeed(){
   if(!/\.wikipedia\.org$/.test(d.server_name||''))return;
   if(d.type==='edit'||d.type==='new'){C.edits.live++;C.edits.seen++}
   if(d.type==='new'){C.pages.live++;C.pages.seen++}
-  /* only edits to existing articles are shown by name: brand-new pages are the ones most often junk or attacks */
-  if(d.type==='edit'&&d.namespace===0&&!d.bot&&typeof d.title==='string'&&d.title.length<=80&&/^[a-z0-9-]+\.wikipedia\.org$/.test(d.server_name))pending={title:d.title,host:d.server_name}};
+  /* the middle of the wheel shows the latest edit in Edits mode and the latest new page in Pages mode, by people only (no bots), in the main article space */
+  if((d.type==='edit'||d.type==='new')&&d.namespace===0&&!d.bot&&typeof d.title==='string'&&d.title.length>=2&&d.title.length<=60&&!/[<>{}\[\]|]|https?:/i.test(d.title)&&/^[a-z0-9-]+\.wikipedia\.org$/.test(d.server_name)){const o={title:d.title,host:d.server_name};if(d.type==='edit')pending=o;else pendingP=o}};
  src.onerror=()=>{if(C){go(C.edits,false);go(C.pages,false)}};
 }
-function closeFeed(){if(src){src.close();src=null}latest=null;pending=null;if(C){go(C.edits,false);go(C.pages,false)}}
+function closeFeed(){if(src){src.close();src=null}latest=null;pending=null;latestP=null;pendingP=null;if(C){go(C.edits,false);go(C.pages,false)}}
 const sync=()=>{if(inView&&!document.hidden)openFeed();else closeFeed()};
 if('IntersectionObserver' in window)new IntersectionObserver(es=>{inView=es.some(x=>x.isIntersecting);sync()}).observe(sec);else inView=true;
 document.addEventListener('visibilitychange',sync);
-setInterval(()=>{if(pending&&src){latest=pending;pending=null;if(D&&hov==null&&!sel)mark()}},2500);
+setInterval(()=>{if(!src)return;let ch=false;if(pending){latest=pending;pending=null;ch=ch||mode==='edits'}if(pendingP){latestP=pendingP;pendingP=null;ch=ch||mode==='pages'}if(ch&&D&&hov==null&&!sel)mark()},2500);
 
 /* ---------- ranking and slices ---------- */
 function rank(){
@@ -731,13 +731,13 @@ function mark(){
  if(f){
   c1.textContent=cut(f.name,17);one(0,106,compact(f.val));
   c3.textContent=cut((f.rank?T.rank(f.rank)+' · ':'')+(mode==='edits'?T.shareE:T.shareP)(pct(f.share))+(f.n?' · '+T.more(f.n):''),34);
- }else if(latest&&src){
-  const w=R.find(x=>x.code===latest.host.split('.')[0]),ln=lines(latest.title);
-  c1.textContent=T.latest;c2.setAttribute('class','wk-c2 sm');
+ }else if((mode==='pages'?latestP:latest)&&src){
+  const L=mode==='pages'?latestP:latest,w=R.find(x=>x.code===L.host.split('.')[0]),ln=lines(L.title);
+  c1.textContent=mode==='pages'?T.latestP:T.latest;c2.setAttribute('class','wk-c2 sm');
   if(ln.length===1)one(0,106,ln[0]);else{one(0,102,ln[0]);one(0,118,ln[1])}
   c3.setAttribute('y',ln.length===1?'123':'133');
-  c3.textContent=cut(w?T.wiki(NM.get(w.code)):latest.host,28);
-  ca.setAttribute('href','https://'+latest.host+'/wiki/'+encodeURIComponent(latest.title.replace(/ /g,'_')));ca.setAttribute('aria-label',T.latest+': '+latest.title);
+  c3.textContent=cut(w?T.wiki(NM.get(w.code)):L.host,28);
+  ca.setAttribute('href','https://'+L.host+'/wiki/'+encodeURIComponent(L.title.replace(/ /g,'_')));ca.setAttribute('aria-label',(mode==='pages'?T.latestP:T.latest)+': '+L.title);
  }else{c1.textContent=T.all;one(0,106,String(D.total.editions));c3.textContent=T.editions}
  $('wk-rl').querySelectorAll('button').forEach(b=>b.classList.toggle('on',!!sel&&b.dataset.c===sel));
  $('wk-prev').disabled=!!sel&&rankOf.get(sel)<=1;$('wk-next').disabled=!!sel&&rankOf.get(sel)>=R.length;
@@ -1458,17 +1458,18 @@ show();
 
 <section class="nc" id="sm" hidden aria-labelledby="sm-h">
 <style>
-#sm{text-align:left;padding:16px 20px 14px}
+#sm{text-align:left;padding:16px 20px 14px;container-type:inline-size}
 #sm .nc-h{text-align:center;font-size:16px;padding:0 24px}
 #sm .hint{position:absolute;z-index:3;top:13px;right:14px;color:var(--muted)}
 #sm .hint-note{margin:10px 0 0;text-align:center}
 .sm-img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-top:14px;background:var(--line)}
 .sm-img[hidden]{display:none}
-.sm-place a{position:relative;z-index:1;color:inherit;text-decoration:none}.sm-place a:hover,.sm-place a:focus-visible{text-decoration:underline;text-underline-offset:.18em}.sm-place{margin:16px 0 0;font:400 15px/1.3 var(--text);color:var(--muted)}
-.sm-title{margin:5px 0 0;font:600 22px/1.25 var(--text);text-wrap:pretty;overflow-wrap:anywhere}
+.sm-place a{position:relative;z-index:1;color:inherit;text-decoration:none}.sm-place a:hover,.sm-place a:focus-visible{text-decoration:underline;text-underline-offset:.18em}.sm-place{margin:14px 0 0;font:700 clamp(24px,7cqw,32px)/1.12 var(--text);letter-spacing:-.01em;color:var(--ink);text-wrap:balance;overflow-wrap:anywhere}.sm-place+.sm-img{margin-top:12px}
+.sm-title{margin:12px 0 0;font:500 19px/1.28 var(--text);text-wrap:pretty;overflow-wrap:anywhere}
 .sm-title a{text-decoration:none}
 .sm-title a:hover{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.16em}
 .sm-title a::after{content:"";position:absolute;inset:0;border-radius:16px}
+html.mob .sm-title a::after{display:none}
 .sm-foot button{position:relative;z-index:1}
 #sm:hover .sm-title a{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.16em}
 .sm-x{margin:9px 0 0;font:400 15px/1.45 var(--text);color:#2f3a38;text-wrap:pretty;overflow-wrap:anywhere}
@@ -1484,8 +1485,8 @@ show();
 </style>
 <h2 class="nc-h" id="sm-h">Local News, Somewhere</h2>
 <button class="hint" id="sm-q" type="button" aria-expanded="false" aria-label="About this" data-tip="A recent story from a local newspaper somewhere in the world, picked from a map grid that covers the whole planet. Switch between the original language and English.">?</button>
-<img class="sm-img" id="sm-img" alt="" referrerpolicy="no-referrer" hidden>
 <p class="sm-place" id="sm-place"></p>
+<img class="sm-img" id="sm-img" alt="" referrerpolicy="no-referrer" hidden>
 <h3 class="sm-title"><a id="sm-link" target="_blank" rel="noopener" dir="auto"></a></h3>
 <p class="sm-x" id="sm-x" dir="auto" hidden></p>
 <div class="sm-foot"><span id="sm-meta"></span><button type="button" id="sm-toggle" hidden></button><span class="sm-none" id="sm-none" hidden>English translation unavailable</span></div>
@@ -1861,6 +1862,185 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 })();
 </script>
 </section>
+<section class="nc" id="rd" hidden aria-labelledby="rd-h">
+<style>
+#rd{--card:#eee5d1;--line:#cdbf9f;--muted:#5b5440;--shell:#344d3d;--metal:#c6b28a;--screen:#28231f;--amber:#ffe0a0;--orange:#e7793c;text-align:center}
+#rd .nc-h{padding:0 24px}
+#rd .hint{position:absolute;z-index:3;top:13px;right:14px;color:var(--muted)}
+#rd .hint-note{margin:10px 0 0;text-align:center}
+.rd-cab{margin-top:14px;padding:12px;background:var(--shell);border:2px solid var(--metal);border-radius:15px 15px 8px 8px;box-shadow:inset 0 2px 0 #ffffff20,0 5px 8px #0002;display:grid;grid-template-columns:1fr 2.5fr;gap:10px;text-align:left}
+.rd-grille{min-height:105px;border-radius:8px;background-color:#252c24;background-image:radial-gradient(circle,#0e1710 1px,transparent 1.7px);background-size:6px 6px;box-shadow:inset 0 2px 6px #0008}
+.rd-disp{min-width:0;border-radius:6px;background:var(--screen);border:2px solid #827253;padding:9px 10px;color:var(--amber);overflow-wrap:anywhere;box-shadow:inset 0 2px 5px #0009}
+.rd-country{display:flex;align-items:center;gap:7px;min-height:18px;font:700 13px/1.25 var(--ui);white-space:nowrap;overflow:hidden}
+.rd-country img{width:20px;height:15px;object-fit:cover;border-radius:2px;flex:none;box-shadow:0 0 0 1px #ffffff40}
+.rd-country span{overflow:hidden;text-overflow:ellipsis}
+.rd-station{margin:6px 0 0;min-height:2.4em;font:600 15px/1.2 var(--text);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.rd-ctx{margin:4px 0 0;min-height:2.6em;font:400 11.5px/1.3 var(--ui);opacity:.92;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.rd-scale{margin-top:7px;height:9px;border-bottom:1px solid #e6bb70;background:repeating-linear-gradient(90deg,#e6bb70 0 1px,transparent 1px 13px);opacity:.7}
+.rd-ctl{grid-column:1/-1;display:grid;grid-template-columns:44px minmax(0,1fr) 44px 48px;gap:7px;align-items:center}
+.rd-ctl button{all:unset;box-sizing:border-box;min-height:44px;min-width:0;display:flex;align-items:center;justify-content:center;border-radius:6px;background:#d1bea0;border:1px solid #8a7855;color:#26231e;font:700 14px/1 var(--ui);box-shadow:0 2px 0 #131911;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.rd-ctl button:active{transform:translateY(1px);box-shadow:none}
+.rd-ctl button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.rd-ctl button:disabled{opacity:.45;cursor:default}
+.rd-ctl button svg{width:20px;height:20px;flex:none}
+.rd-ctl .rd-power{background:var(--orange);color:#1b1b16;border-color:#cb5b26}
+.rd-ctl .rd-dial{width:48px;height:48px;border-radius:50%;background:conic-gradient(#e2d2b4 0 8%,#b9a583 0 16%,#e2d2b4 0 24%,#b9a583 0 32%,#e2d2b4 0 40%,#b9a583 0 48%,#e2d2b4 0 56%,#b9a583 0 64%,#e2d2b4 0 72%,#b9a583 0 80%,#e2d2b4 0 88%,#b9a583 0 100%)}
+.rd-ctl .rd-dial svg{background:#d7c6a8;border-radius:50%;width:30px;height:30px;padding:5px;box-sizing:border-box}
+.rd-stat{grid-column:1/-1;display:flex;align-items:center;gap:7px;min-height:16px;font:400 12px/1.3 var(--ui);color:#fff2d6}
+.rd-lamp{width:10px;height:10px;border:1px solid #e3d8b7;border-radius:50%;background:#272f27;flex:none}
+.rd-lamp.on{background:#ffe19a;box-shadow:0 0 8px #ffe19a}
+.rd-foot{margin:11px 0 0;padding-top:9px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:5px 14px;font:400 11px/1.35 var(--ui);color:var(--muted);text-align:left}
+.rd-foot a{color:inherit}.rd-links{display:flex;gap:14px}.rd-links a{font:700 13px/1 var(--ui);color:var(--ink);text-decoration:none;white-space:nowrap}.rd-links a:hover{text-decoration:underline}.rd-links a[hidden]{display:none}
+.rd-note{margin:6px 0 0;font:400 11px/1.35 var(--ui);color:var(--muted);text-align:left}
+@media(max-width:365px){.rd-cab{padding:8px;grid-template-columns:1fr 3fr;gap:7px}.rd-ctl{gap:5px;grid-template-columns:44px minmax(0,1fr) 44px 46px}}
+@media(prefers-reduced-motion:reduce){.rd-ctl button:active{transform:none}}
+</style>
+<h2 class="nc-h" id="rd-h">Radio Somewhere</h2>
+<button class="hint" id="rd-q" type="button" aria-expanded="false" aria-label="About this" data-tip="">?</button>
+<div class="rd-cab">
+<div class="rd-grille" aria-hidden="true"></div>
+<div class="rd-disp">
+<div class="rd-country" id="rd-country"><span>—</span></div>
+<p class="rd-station" id="rd-station" dir="auto">—</p>
+<p class="rd-ctx" id="rd-ctx"></p>
+<div class="rd-scale" aria-hidden="true"></div>
+</div>
+<div class="rd-ctl">
+<button type="button" id="rd-prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+<button type="button" id="rd-play" class="rd-power" aria-pressed="false"></button>
+<button type="button" id="rd-next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+<button type="button" id="rd-shuf" class="rd-dial"><svg viewBox="0 0 24 24" fill="none" stroke="#26231e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
+</div>
+<div class="rd-stat"><span class="rd-lamp" id="rd-lamp" aria-hidden="true"></span><span id="rd-status" role="status" aria-live="polite"></span></div>
+</div>
+<div class="rd-foot"><span id="rd-src"></span><span class="rd-links"><a id="rd-map" target="_blank" rel="noopener"></a><a id="rd-home" target="_blank" rel="noopener" hidden></a></span></div>
+<p class="rd-note" id="rd-note" hidden></p>
+<script>
+/* Radio Somewhere. Silent until the person taps Tune in: no audio source is set, nothing preloads, and no stream host is contacted before that tap.
+   Next, Previous and Shuffle only change what is selected. The daily pick comes from radio.json (built by scripts/update_radio.py). */
+(()=>{
+const URL_='https://raw.githubusercontent.com/mpg603/mpg/radio-data/radio.json';
+const $=i=>document.getElementById(i),sec=$('rd'),es=()=>document.documentElement.lang==='es';
+const TX={
+ title:['Radio Somewhere','Radio en algún lugar'],
+ tip:['A radio station from a different country or territory every day. Next, Back and Shuffle change the country. Nothing plays until you tap Tune in.','Una emisora de un país o territorio distinto cada día. Siguiente, Atrás y Mezclar cambian el país. No suena nada hasta que pulsas Sintonizar.'],
+ tune:['Tune in','Sintonizar'],stop:['Stop','Parar'],
+ prev:['Previous country','País anterior'],next:['Next country','País siguiente'],shuf:['Random country','País al azar'],
+ idle:['Live station · press Tune in','Emisora en directo · pulsa Sintonizar'],tuning:['Tuning…','Sintonizando…'],live:['On the air','En directo'],buf:['Buffering…','Cargando…'],
+ fail:['Station unavailable. Tune in again to try another.','Emisora no disponible. Pulsa Sintonizar para probar otra.'],fail1:['Station unavailable. Try another country.','Emisora no disponible. Prueba otro país.'],
+ drop:['Stream disconnected.','Emisión desconectada.'],
+ map:['Map','Mapa'],home:['Station','Emisora'],pick:['Pick of the day','Selección del día'],
+ src:['Directory:','Directorio:'],cover:['countries and territories','países y territorios'],age:['updated','actualizado'],
+ days:['days ago','días'],none:['Radio directory unavailable.','Directorio de emisoras no disponible.']};
+const t=k=>TX[k][es()?1:0];
+let data=null,pool=[],cur=null,trail=[],state='idle',token=0,failed=new Set(),reported=0,to=0,audio=null;
+const el={play:$('rd-play'),prev:$('rd-prev'),next:$('rd-next'),shuf:$('rd-shuf'),lamp:$('rd-lamp'),stat:$('rd-status'),country:$('rd-country'),station:$('rd-station'),ctx:$('rd-ctx'),map:$('rd-map'),home:$('rd-home'),src:$('rd-src'),note:$('rd-note')};
+const loc=()=>es()?'es':'en';
+function region(code,fb){try{return new Intl.DisplayNames([loc()],{type:'region'}).of(code)||fb}catch(e){return fb}}
+function langs(s){
+  const out=[];const codes=(s.lc||'').split(',').map(x=>x.trim()).filter(Boolean);
+  for(const c of codes.slice(0,2)){try{const n=new Intl.DisplayNames([loc()],{type:'language'}).of(c);if(n&&n!==c)out.push(n.charAt(0).toLocaleUpperCase(loc())+n.slice(1))}catch(e){}}
+  if(!out.length&&s.language)for(const w of s.language.split(',').slice(0,2)){const x=w.trim();if(x)out.push(x.charAt(0).toLocaleUpperCase()+x.slice(1))}
+  return out;
+}
+function flagEl(code){
+  const f=document.createElement('img');f.alt='';f.width=20;f.height=15;f.decoding='async';f.referrerPolicy='no-referrer';
+  f.src='https://flagcdn.com/w40/'+code.toLowerCase()+'.png';
+  f.onerror=()=>{const s=document.createElement('span');s.setAttribute('aria-hidden','true');s.textContent=String.fromCodePoint(...[...code].map(c=>127397+c.charCodeAt(0)));f.replaceWith(s)};
+  return f;
+}
+function setState(s){state=s;renderStatus()}
+function renderStatus(){
+  const k=state==='idle'?'idle':state;
+  el.stat.textContent=t(k==='fail1'?'fail1':k);
+  el.lamp.classList.toggle('on',state==='live');
+  const on=state==='tuning'||state==='live'||state==='buf';
+  el.play.textContent=on?t('stop'):t('tune');el.play.setAttribute('aria-pressed',on?'true':'false');
+}
+function paintText(){
+  sec.querySelector('#rd-h').textContent=t('title');
+  const q=$('rd-q');q.setAttribute('data-tip',t('tip'));
+  el.prev.setAttribute('aria-label',t('prev'));el.prev.title=t('prev');el.next.setAttribute('aria-label',t('next'));el.next.title=t('next');el.shuf.setAttribute('aria-label',t('shuf'));el.shuf.title=t('shuf');
+  el.map.textContent=t('map')+' ↗';el.home.textContent=t('home')+' ↗';
+  renderStatus();
+  if(!data)return;
+  const n=data.count||pool.length;
+  let age='';const d=Date.parse(data.catalog_updated);if(d){const days=Math.floor((Date.now()-d)/864e5);if(days>=10)age=' · '+t('age')+' '+days+' '+t('days')}
+  el.src.textContent='';const a=document.createElement('a');a.href='https://www.radio-browser.info/';a.target='_blank';a.rel='noopener';a.textContent='Radio Browser';
+  el.src.append(t('src')+' ',a,' · '+n+' '+t('cover')+age);
+  if(cur)paint();
+}
+function paint(){
+  const {code,station:s}=cur,label=region(code,s.country);
+  el.country.replaceChildren(flagEl(code),Object.assign(document.createElement('span'),{textContent:label}));
+  el.station.textContent=s.name;
+  const bits=[s.region,langs(s).join(' / ')].filter(Boolean);
+  if(data.featured&&data.featured.station.id===s.id)bits.unshift(t('pick'));
+  el.ctx.textContent=bits.join(' · ');
+  el.map.href=s.coords?'https://www.google.com/maps/place/'+s.coords.join(',')+'/@'+s.coords.join(',')+',7z':'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([s.region,label].filter(Boolean).join(', '));
+  if(s.homepage){el.home.href=s.homepage;el.home.hidden=false}else{el.home.removeAttribute('href');el.home.hidden=true}
+  el.prev.disabled=trail.length<2;el.shuf.disabled=el.next.disabled=pool.length<2;
+}
+function stop(){
+  ++token;clearTimeout(to);
+  if(audio){try{audio.pause()}catch(e){}audio.removeAttribute('src');try{audio.load()}catch(e){}}
+  state='idle';
+}
+function select(item,push){
+  stop();cur=item;
+  if(push)trail.push(item);
+  paint();renderStatus();
+}
+function pickStation(code,avoid){
+  const all=data.groups[code]||[],ok=all.filter(s=>!(avoid&&avoid.has(s.id)));
+  const from=ok.length?ok:all;return from[Math.floor(Math.random()*from.length)];
+}
+function tuneCountry(code){const s=pickStation(code,null);if(s)select({code,station:s},true)}
+function nextCountry(){const i=pool.indexOf(cur.code);tuneCountry(pool[(i+1)%pool.length])}
+function randomCountry(){const c=pool.filter(x=>x!==cur.code);if(c.length)tuneCountry(c[Math.floor(Math.random()*c.length)])}
+function back(){if(trail.length>1){trail.pop();select(trail[trail.length-1],false)}}
+function ensureAudio(){if(!audio){audio=new Audio();audio.preload='none';
+  audio.addEventListener('error',()=>{if(state==='idle')return;const was=state;stop();failed.add(cur.station.id);setState(was==='tuning'?'fail':'drop')});
+  audio.addEventListener('waiting',()=>{if(state==='live')setState('buf')});
+  audio.addEventListener('playing',()=>{if(state==='tuning'||state==='buf'){setState('live');report()}})}
+  return audio}
+function report(){   /* one best-effort listening report per successful tune-in, as Radio Browser asks */
+  if(reported===token)return;reported=token;
+  try{fetch('https://all.api.radio-browser.info/json/url/'+encodeURIComponent(cur.station.id),{keepalive:true,mode:'no-cors'}).catch(()=>{})}catch(e){}
+}
+async function tuneIn(){
+  if(state==='tuning'||state==='live'||state==='buf'){stop();setState('idle');return}
+  if(!cur)return;
+  if(failed.has(cur.station.id)){   /* this tap is an explicit request, so trying a different station of the same country is allowed */
+    const alt=pickStation(cur.code,failed);if(alt&&!failed.has(alt.id)){cur={code:cur.code,station:alt};trail[trail.length-1]=cur;paint()}else failed.clear()}
+  const my=++token,s=cur.station,a=ensureAudio();
+  setState('tuning');
+  a.src=s.stream;   /* the only place a stream address is ever assigned */
+  clearTimeout(to);to=setTimeout(()=>{if(my===token&&state==='tuning'){stop();failed.add(s.id);setState('fail')}},12000);
+  try{await a.play();clearTimeout(to)}
+  catch(e){if(my!==token)return;clearTimeout(to);stop();failed.add(s.id);setState('fail')}
+}
+el.play.addEventListener('click',tuneIn);el.prev.addEventListener('click',back);el.next.addEventListener('click',nextCountry);el.shuf.addEventListener('click',randomCountry);
+new MutationObserver(paintText).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+addEventListener('pagehide',stop);
+new MutationObserver(()=>{if(!sec.isConnected){stop();audio=null}}).observe(document.body,{childList:true,subtree:true});
+async function load(){
+  try{
+    const r=await fetch(URL_+'?v='+Math.floor(Date.now()/36e5));if(!r.ok)throw 0;
+    const d=await r.json();if(!d||!d.groups||!d.featured||!d.groups[d.featured.code])throw 0;
+    data=d;
+    const names=c=>region(c,(d.groups[c][0]||{}).country||c);
+    pool=Object.keys(d.groups).filter(c=>d.groups[c]&&d.groups[c].length).sort((a,b)=>names(a).localeCompare(names(b),loc()));
+    if(!cur){cur=d.featured;trail=[cur]}
+    sec.hidden=false;delete sec.dataset.gone;paintText();dispatchEvent(new Event('mpg:layout'));
+  }catch(e){if(!data){sec.hidden=true;sec.dataset.gone='1'}}
+}
+paintText();
+setTimeout(load,1500);setInterval(load,36e5);
+})();
+</script>
+</section>
+
 <section class="nc" id="sr" hidden aria-labelledby="sr-h">
 <style>
 #sr{--card:#e9e2d0;--line:#cdc4a9;--muted:#5b5440;text-align:center}
@@ -1870,7 +2050,9 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 .sr-frame{cursor:pointer;position:relative;aspect-ratio:16/9;margin-top:14px;border-radius:10px;overflow:hidden;background:#1d1b16}
 .sr-frame .sr-live iframe{pointer-events:none;inset:auto;left:0;top:-30%;width:100%;height:160%}
 .sr-frame img,.sr-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover;display:block}
-.sr-pill{position:absolute;left:9px;top:9px;display:inline-flex;align-items:center;gap:6px;padding:4px 9px 4px 7px;border-radius:999px;background:rgba(20,18,14,.66);color:#fff;font:700 10.5px/1 var(--ui);letter-spacing:.06em;text-transform:uppercase;pointer-events:none}
+.sr-pill{z-index:2;position:absolute;left:9px;top:9px;display:inline-flex;align-items:center;gap:6px;padding:4px 9px 4px 7px;border-radius:999px;background:rgba(20,18,14,.66);color:#fff;font:700 10.5px/1 var(--ui);letter-spacing:.06em;text-transform:uppercase;pointer-events:none}
+.sr-poster{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;text-align:center;color:#fff;background:linear-gradient(160deg,#2c3a46,#1d1b16)}
+.sr-poster b{font:600 20px/1.2 var(--text);text-wrap:balance}.sr-poster span{font:700 12px/1.2 var(--ui);letter-spacing:.06em;text-transform:uppercase;padding:7px 12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.7)}
 .sr-pill i{width:7px;height:7px;border-radius:50%;background:#e7b84a;flex:none}
 .sr-pill.live i{background:#e23b2e}
 .sr-ctl{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:14px}
@@ -1878,7 +2060,7 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 .sr-frame img{transition:opacity .2s;cursor:pointer}.sr-frame.busy img{opacity:.45}
 .sr-frame.busy::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:srspin .8s linear infinite}
 @keyframes srspin{to{transform:rotate(360deg)}}
-.sr-nav,.sr-shuf{all:unset;box-sizing:border-box;height:36px;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;font:700 13px/1 var(--ui);-webkit-tap-highlight-color:transparent}
+.sr-nav,.sr-shuf{all:unset;box-sizing:border-box;height:36px;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;font:700 13px/1 var(--ui);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .sr-nav{width:36px;border-radius:50%;border:1.5px solid var(--muted);color:var(--ink)}
 .sr-shuf{padding:0 18px;border-radius:999px;background:var(--ink);color:#fff}
 .sr-nav:hover:not(:disabled){background:rgba(0,0,0,.07)}.sr-shuf:hover{background:#000}
@@ -1919,8 +2101,8 @@ const OFFSET=7*60e3;           /* changes at :07, :22, :37 and :52 past the hour
 const slotOf=ms=>Math.floor((ms-OFFSET)/SLOT),slotAt=n=>n*SLOT+OFFSET;
 const NEAR=650,COOL=10,BAD=6*3600e3;
 const es=()=>document.documentElement.lang==='es';
-const T={en:{still:'Photo, updates every',min:'min',live:'Live',time:'local time',day:'daytime',tw:'twilight',night:'night',src:'Source',shuf:'Shuffle',back:'Previous place',fwd:'Next place',map:'Map',cam:'Camera',maplbl:'Open this place in Google Maps',camlbl:'Open the camera itself'},
-         es:{still:'Foto, se actualiza cada',min:'min',live:'En directo',time:'hora local',day:'de día',tw:'crepúsculo',night:'de noche',src:'Fuente',shuf:'Mezclar',back:'Lugar anterior',fwd:'Lugar siguiente',map:'Mapa',cam:'Cámara',maplbl:'Abrir este lugar en Google Maps',camlbl:'Abrir la cámara'}};
+const T={en:{still:'Photo, updates every',ext:'Live, on another site',open:'Watch on',min:'min',live:'Live',time:'local time',day:'daytime',tw:'twilight',night:'night',src:'Source',shuf:'Shuffle',back:'Previous place',fwd:'Next place',map:'Map',cam:'Camera',maplbl:'Open this place in Google Maps',camlbl:'Open the camera itself'},
+         es:{still:'Foto, se actualiza cada',ext:'En directo, en otro sitio',open:'Ver en',min:'min',live:'En directo',time:'hora local',day:'de día',tw:'crepúsculo',night:'de noche',src:'Fuente',shuf:'Mezclar',back:'Lugar anterior',fwd:'Lugar siguiente',map:'Mapa',cam:'Cámara',maplbl:'Abrir este lugar en Google Maps',camlbl:'Abrir la cámara'}};
 const t=k=>T[es()?'es':'en'][k];
 const R=Math.PI/180;
 let CAMS=[],BYCELL=new Map(),cur=null,seq=0,refreshT=0,onScreen=true,lastUser=0,fails=0,slotNow=0,early=false;
@@ -1938,8 +2120,10 @@ const bad=()=>{const b=store.get('mpg-sr-bad',{}),n=Date.now();for(const k in b)
 const lit=(c,ms)=>c.night||elev(c.latitude,c.longitude,ms)>-3;
 /* Pick one camera. Cell first (every cell with a usable camera is equally likely), then a camera inside it.
    Rules are relaxed one step at a time, never to an error: not the same cell or a neighbour of the last one, not a recent camera. */
+const NAMIBIA='youtube-ydydqzqpim8';   /* the Namibian waterhole: one pick in ten, whatever the spread, cooldown and daylight rules say */
 function choose(rnd,ms,prev,recent,skip){
-  const ok=c=>!skip.has(c.id);
+  {const na=CAMS.find(c=>c.id===NAMIBIA);if(na&&rnd()<.1&&!skip.has(NAMIBIA))return na}
+  const ok=c=>!skip.has(c.id)&&c.id!==NAMIBIA;   /* it only comes up through the one-in-ten draw above */
   const run=(noRecent,noNear,noSame)=>{
     const cells=[];
     for(const [cell,list] of BYCELL){
@@ -1999,7 +2183,7 @@ function text(){
   $('sr-spot').textContent=spotOf(c);
   $('sr-time').textContent=when(c);
   shrink($('sr-place'),22,15);shrink($('sr-spot'),14,11);
-  $('sr-pilltxt').textContent=c.mediaType==='live_video'?t('live'):`${t('still')} ${Math.round(c.refreshSeconds/60)} ${t('min')}`;
+  $('sr-pilltxt').textContent=c.mediaType==='live_video'?t('live'):c.mediaType==='link_out'?t('ext'):`${t('still')} ${Math.round(c.refreshSeconds/60)} ${t('min')}`;
   $('sr-pill').classList.toggle('live',c.mediaType==='live_video');
   const f=$('sr-foot'),src=document.createElement('span'),a=document.createElement('a');
   a.href=c.sourceUrl;a.target='_blank';a.rel='noopener';a.textContent=c.attribution;src.append(`${t('src')}: `,a);
@@ -2078,7 +2262,11 @@ function loadLive(c,done,fail){
 function dropLive(l){if(!l)return;try{l.player.destroy()}catch(e){}l.holder.remove()}
 function showMedia(c,im){
   const img=$('sr-img');
-  if(im&&im.live){dropLive(LIVE);LIVE=im;img.hidden=true;requestAnimationFrame(()=>{im.holder.style.opacity=1})}
+  const old=frame.querySelector('.sr-poster');if(old)old.remove();
+  if(im&&im.link){dropLive(LIVE);LIVE=null;img.hidden=true;img.removeAttribute('src');
+    const p=document.createElement('div');p.className='sr-poster';const b=document.createElement('b'),s=document.createElement('span');
+    b.textContent=es()?c.name_es||c.name:c.name;s.textContent=t('open')+' '+c.attribution+' ↗';p.append(b,s);frame.append(p)}
+  else if(im&&im.live){dropLive(LIVE);LIVE=im;img.hidden=true;requestAnimationFrame(()=>{im.holder.style.opacity=1})}
   else{dropLive(LIVE);LIVE=null;img.hidden=false;img.src=im.src}
 }
 function quarantine(c){if(slotNow&&seededPick(slotNow)===c)return;   /* the official camera of the slot is never benched for a local hiccup */
@@ -2093,6 +2281,7 @@ function prefetch(){
   const c=shuffled();if(!c)return;
   const o={c,im:null,t:0,want:null};NEXT=o;
   if(c.mediaType==='live_video'){o.im='live';o.t=Date.now();return}
+  if(c.mediaType==='link_out'){o.im={link:true};o.t=Date.now();return}
   load(c,im=>{o.im=im;o.t=Date.now();if(o.want)o.want(im)},()=>{quarantine(c);if(NEXT===o)NEXT=null;if(o.want)o.want(null);else setTimeout(prefetch,600)});
 }
 function shuffleNow(){
@@ -2106,7 +2295,7 @@ function shuffleNow(){
 function show(c,at,pre){             /* at: index in HIST when walking back or forward; empty for a new place */
   const my=++seq;
   frame.classList.add('busy');
-  const go=(ok,fail)=>c.mediaType==='live_video'?loadLive(c,ok,fail):(pre&&pre!=='live'?ok(pre):load(c,ok,fail));
+  const go=(ok,fail)=>c.mediaType==='link_out'?ok({link:true}):c.mediaType==='live_video'?loadLive(c,ok,fail):(pre&&pre!=='live'?ok(pre):load(c,ok,fail));
   go(im=>{
     if(my!==seq){if(im&&im.live)dropLive(im);return}
     frame.classList.remove('busy');
@@ -2136,7 +2325,7 @@ function shuffled2(c){
     const n=CAMS.filter(x=>!b[x.id]).sort((p,q)=>h(p.id)-h(q.id))[0];if(n)return n}
   return choose(Math.random,Date.now(),c,[],new Set(Object.keys(b)))}
 function refresh(){
-  if(!cur||cur.mediaType==='live_video')return;
+  if(!cur||cur.mediaType!=='still_image')return;
   if(document.hidden||!onScreen){refreshT=setTimeout(refresh,30000);return}
   const c=cur,my=seq;
   load(c,im=>{if(my!==seq)return;fails=0;$('sr-img').src=im.src;refreshT=setTimeout(refresh,c.refreshSeconds*1000)},
@@ -2148,13 +2337,17 @@ function tick(){
   if(s!==slotNow){slotNow=s;
     if(Date.now()-lastUser>60000&&onScreen&&!document.hidden||!cur){const n=seededPick(s);if(n&&(!cur||n.id!==cur.id))show(n)}}
 }
-$('sr-shuf').addEventListener('click',shuffleNow);
+/* On phones a tap on Shuffle, Back or Next once also opened the Local News headline. Any link outside this card that gets a click within a moment of a tap on its controls is a stray one and is ignored. */
+{let tapAt=0;const mark=()=>{tapAt=Date.now()};
+ for(const id of ['sr-shuf','sr-prev','sr-next'])for(const ev of ['touchstart','touchend','pointerdown','click'])$(id).addEventListener(ev,mark,{capture:true,passive:true});
+ document.addEventListener('click',e=>{const a=e.target&&e.target.closest&&e.target.closest('a');if(a&&!a.closest('#sr')&&Date.now()-tapAt<1200){e.preventDefault();e.stopPropagation()}},true)}
+$('sr-shuf').addEventListener('click',e=>{e.preventDefault();shuffleNow()});
 $('sr-prev').addEventListener('click',()=>{if(pos>0){lastUser=Date.now();show(HIST[pos-1],pos-1)}});
 $('sr-next').addEventListener('click',()=>{if(pos<HIST.length-1){lastUser=Date.now();show(HIST[pos+1],pos+1)}});
 new MutationObserver(()=>text()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-if('IntersectionObserver' in window)new IntersectionObserver(e=>{const was=onScreen;onScreen=e[e.length-1].isIntersecting;if(onScreen&&!was&&cur&&cur.mediaType!=='live_video'){clearTimeout(refreshT);refreshT=setTimeout(refresh,500)}},{rootMargin:'300px'}).observe(sec);
+if('IntersectionObserver' in window)new IntersectionObserver(e=>{const was=onScreen;onScreen=e[e.length-1].isIntersecting;if(onScreen&&!was&&cur&&cur.mediaType==='still_image'){clearTimeout(refreshT);refreshT=setTimeout(refresh,500)}},{rootMargin:'300px'}).observe(sec);
 (window.__cams||fetch('webcams/cameras.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()})).then(d=>{
-  CAMS=(d.cameras||[]).filter(c=>c.status==='ok'&&c.embeddingPermitted&&/^https:\/\//.test(c.embedUrl));
+  CAMS=(d.cameras||[]).filter(c=>c.status==='ok'&&/^https:\/\//.test(c.embedUrl)&&(c.embeddingPermitted||c.mediaType==='link_out'));
   for(const c of CAMS){if(!BYCELL.has(c.cellId))BYCELL.set(c.cellId,[]);BYCELL.get(c.cellId).push(c)}
   slotNow=slotOf(Date.now());
   const b=bad(),first=seededPick(slotNow),hash=x=>{let h=2166136261;for(const ch of x+':'+slotNow){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0},
@@ -2262,7 +2455,7 @@ function shake(m){
   const me=el.getBoundingClientRect(),pr=el.parentElement.getBoundingClientRect();
   const kids=[...el.parentElement.children].filter(e=>e!==el&&e.offsetHeight&&!e.hidden);
   const walls=kids.map(e=>({el:e,r:e.getBoundingClientRect()}));
-  const lo=pr.left-14-me.left,hi=pr.right+14-me.right;
+  const lo=pr.left-14-me.left,hi=pr.right+14-me.right,up=pr.top-14-me.top;   /* the white quote bar above the cards is a wall too */
   /* ---- the ground ---- */
   const D=9*Math.pow(1.7,m-2.5),             /* how far the ground moves, px */
         Td=Math.min(16,4*Math.pow(1.5,m-2.5)),            /* how long the strong shaking lasts, s */
@@ -2313,6 +2506,7 @@ function shake(m){
       else if(mn===dt){y-=dt;if(vy>0){hit(w.el,vy,'y');vy=-E*vy}}else{y+=db;if(vy<0){hit(w.el,-vy,'y');vy=-E*vy}}
       stuck=false}
     if(x<lo){x=lo;if(vx<0){hit(0,-vx,'x');vx=-E*vx}}else if(x>hi){x=hi;if(vx>0){hit(0,vx,'x');vx=-E*vx}}
+    if(y<up){y=up;if(vy<0){hit(0,-vy,'y');vy=-E*vy}}
   }
   (function frame(now){
     acc+=Math.min(.05,(now-last)/1000);last=now;
@@ -2697,4 +2891,4 @@ fetch('youtube-videos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.re
   show(pick());
 }).catch(()=>{});
 })();
-</script><script src="clocks/home.js?v=5"></script><script src="mobile.js?v=15"></script><script src="quake.js?v=1"></script><script src="layout.js?v=26"></script></body></html>
+</script><script src="clocks/home.js?v=5"></script><script src="mobile.js?v=15"></script><script src="quake.js?v=2"></script><script src="layout.js?v=26"></script></body></html>

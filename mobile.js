@@ -15,8 +15,8 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 
 /* ---------- what lives where ---------- */
 const CATS=[
- {k:'where',en:'Where?',es:'¿Dónde?',ids:['sr','iss','eq','sm','wx','sw'],acc:'#2b6e7f',
-  sub:['Cameras, space, quakes, news, extremes and trains.','Cámaras, espacio, sismos, noticias, extremos y trenes.']},
+ {k:'where',en:'Where?',es:'¿Dónde?',ids:['sr','iss','eq','sm','rd','wx','sw'],acc:'#2b6e7f',
+  sub:['Cameras, space, quakes, news, radio, extremes and trains.','Cámaras, espacio, sismos, noticias, radio, extremos y trenes.']},
  {k:'when',en:'When?',es:'¿Cuándo?',ids:['cell','clockcell','wv','sw'],acc:'#b8452c',
   sub:['Calendars, clocks, the next election and the next train.','Calendarios, relojes, la próxima elección y el próximo tren.']},
  {k:'what',en:'What?',es:'¿Qué?',ids:['an','ipa','fs','yt'],acc:'#5f7a22',
@@ -25,7 +25,7 @@ const CATS=[
   sub:['People, Wikipedia, the sun on the Empire, waits, extremes and quakes.','Personas, Wikipedia, el sol en el Imperio, esperas, extremos y sismos.']}];
 const T={sr:['Webcam','Cámara web'],iss:['Space station','Estación espacial'],eq:['Earthquakes','Terremotos'],wx:['World extremes','Extremos del mundo'],sm:['Local news, somewhere','Noticias locales, en algún lugar'],
  cell:['Calendar of the day','Calendario del día'],clockcell:['Clock of the day','Reloj del día'],an:['Newest animals','Animales nuevos'],ipa:['IPA sound of the day','Sonido IPA del día'],
- fs:['First Spins','Primeras escuchas'],yt:['Que viva YouTube','Que viva YouTube'],wr:['Latest writing','Última escritura'],hu:['Humans','Humanos'],emp:['The British Empire','El Imperio Británico'],wv:['The World Votes','El mundo vota'],sw:['NYC Subwaits','NYC Subwaits']};
+ fs:['First Spins','Primeras escuchas'],yt:['Que viva YouTube','Que viva YouTube'],wr:['Latest writing','Última escritura'],hu:['Humans','Humanos'],emp:['The British Empire','El Imperio Británico'],wv:['The World Votes','El mundo vota'],rd:['Radio Somewhere','Radio en algún lugar'],sw:['NYC Subwaits','NYC Subwaits']};
 const title=id=>T[id][es()?1:0],L=o=>es()?o.es:o.en;
 const avail=id=>{const e=$(id);return !!e&&!e.hidden&&!e.dataset.gone};
 
@@ -69,6 +69,7 @@ const ICON={
  wk:()=>arc([[.44,'#4b3fa8'],[.13,'#1f7c8c'],[.1,'#c4472a'],[.08,'#d4a82a']],'#b9b6c9'),
  emp:()=>{const f=parseFloat((tx('emp-lp')||'').replace(',','.'))/100||0;return arc([[f,'#E9D7A2']],'#020E30')+'<circle cx="26" cy="26" r="21.8" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/><circle cx="26" cy="26" r="12.2" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/>'},
  wv:()=>'<rect x="6" y="26" width="40" height="22" rx="4" fill="currentColor"/><rect x="17" y="31" width="18" height="3.6" rx="1.8" fill="#fffdf8"/><path d="M15 22 18.5 5h15L37 22z" fill="#fffdf8" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="m21.5 13 3.2 3.2 6-6.7" fill="none" stroke="#b8452c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+ rd:()=>'<rect x="4" y="15" width="44" height="31" rx="7" fill="currentColor"/><path d="M33 15 44 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><rect x="26" y="21" width="17" height="8" rx="2" fill="#ffe0a0"/><g fill="#fffdf8" opacity=".85"><circle cx="12" cy="24" r="1.6"/><circle cx="18" cy="24" r="1.6"/><circle cx="12" cy="30" r="1.6"/><circle cx="18" cy="30" r="1.6"/><circle cx="12" cy="36" r="1.6"/><circle cx="18" cy="36" r="1.6"/></g><circle cx="38" cy="37" r="5" fill="#e7793c"/>',
  hu:()=>'<circle cx="26" cy="15" r="8.5" fill="currentColor"/><path d="M8 47c0-11 8-17.5 18-17.5S44 36 44 47z" fill="currentColor"/>'};
 const symHTML=x=>{if(!x||x.img||x.kind==='ipa'||!ICON[x.id])return '';let h='';try{h=ICON[x.id](x)}catch(e){}return h?'<svg class="pn-sym" data-sym="'+x.id+'" viewBox="0 0 52 52" aria-hidden="true">'+h+'</svg>':''};
 const clockHM=()=>{const m=/(\d{1,2}):(\d{2})/.exec(clockNow()||'');if(m)return[+m[1]%24,+m[2]];const d=new Date();return[d.getHours(),d.getMinutes()]};
@@ -78,6 +79,7 @@ const C={
    return{id:'sr',k:es()?'Cámara web':'Webcam',v:place,s:tx('sr-spot'),img:id?'https://i.ytimg.com/vi/'+id+'/hqdefault_live.jpg':img,live:'tag'}},
  iss:()=>{if(!avail('iss'))return null;const v=tx('iss-over')||tx('iss-reg');return v?{id:'iss',k:es()?'Estación espacial':'Space station',v,s:es()?'Pasando por encima ahora':'Passing overhead now'}:null},
  eq:()=>{if(!avail('eq'))return null;const v=tx('eq-big');return v?{id:'eq',k:es()?'Terremotos':'Earthquakes',v,s:''}:null},
+ rd:()=>{if(!avail('rd'))return null;const v=tx('rd-country'),s=tx('rd-station');return v&&v!=='—'?{id:'rd',k:es()?'Radio en algún lugar':'Radio somewhere',v,s}:null},
  sm:()=>{if(!avail('sm'))return null;const v=tx('sm-place');return v?{id:'sm',k:es()?'Noticias locales':'Local news',v,s:first('sm','.sm-title'),img:imgOf('#sm-img')}:null},
  wx:()=>{const v=first('wx','.wx-value'),k=first('wx','.wx-label');return avail('wx')&&v&&k?{id:'wx',k:(es()?'Extremos del mundo · ':'World extremes · ')+k,v,s:first('wx','.wx-place')}:null},
  sw:()=>{const w=avail('sw')&&longestWait();if(!w)return null;const to=/^to\s/i.test(w.to)?w.to:(es()?'Hacia ':'To ')+w.to;return{id:'sw',kind:'sw',k:es()?'La espera más larga en Nueva York':'Longest wait in New York City',v:w.n+' min',s:w.st?w.st+(w.to?' · '+to:''):to,r:w.r}},
@@ -173,7 +175,7 @@ document.head.appendChild(css);
 const nav=document.createElement('div');nav.id='mn';home.insertBefore(nav,pair);
 const hrl=document.createElement('p');hrl.id='mn-hrl';home.insertBefore(hrl,pair);
 /* one widget picked at random each hour sits above the four questions. The pick is fixed by the clock hour (same for every visit within it), never repeats last hour's, and skips widgets already featured in a tile. */
-const POOL=['sr','iss','eq','sm','wx','sw','cell','clockcell','an','ipa','fs','yt','hu','wk','emp','wv'];
+const POOL=['sr','iss','eq','sm','rd','wx','sw','cell','clockcell','an','ipa','fs','yt','hu','wk','emp','wv'];
 const hourNo=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*-6e4)/36e5);
 const hourOrder=h=>perm(h*7919+101,POOL.length).map(i=>POOL[i]);
 function hourPick(){const h=hourNo(),prev=hourOrder(h-1)[0],tiles=new Set(feats().map(f=>f.x.id));
