@@ -79,7 +79,7 @@ const C={
    return{id:'sr',k:es()?'Cámara web':'Webcam',v:place,s:tx('sr-spot'),img:id?'https://i.ytimg.com/vi/'+id+'/hqdefault_live.jpg':img,live:'tag'}},
  iss:()=>{if(!avail('iss'))return null;const v=tx('iss-over')||tx('iss-reg');return v?{id:'iss',k:es()?'Estación espacial':'Space station',v,s:es()?'Pasando por encima ahora':'Passing overhead now'}:null},
  eq:()=>{if(!avail('eq'))return null;const v=tx('eq-big');return v?{id:'eq',k:es()?'Terremotos':'Earthquakes',v,s:''}:null},
- rd:()=>{if(!avail('rd'))return null;const v=tx('rd-country'),s=tx('rd-station');return v&&v!=='—'?{id:'rd',k:es()?'Radio en algún lugar':'Radio somewhere',v,s}:null},
+ rd:()=>{if(!avail('rd'))return null;const w=document.getElementById('rd'),v=(w&&w.dataset.where)||tx('rd-country'),s=tx('rd-station');return v&&v!=='—'?{id:'rd',k:es()?'Radio en algún lugar':'Radio somewhere',v,s}:null},
  sm:()=>{if(!avail('sm'))return null;const v=tx('sm-place');return v?{id:'sm',k:es()?'Noticias locales':'Local news',v,s:first('sm','.sm-title'),img:imgOf('#sm-img')}:null},
  wx:()=>{const v=first('wx','.wx-value'),k=first('wx','.wx-label');return avail('wx')&&v&&k?{id:'wx',k:(es()?'Extremos del mundo · ':'World extremes · ')+k,v,s:first('wx','.wx-place')}:null},
  sw:()=>{const w=avail('sw')&&longestWait();if(!w)return null;const to=/^to\s/i.test(w.to)?w.to:(es()?'Hacia ':'To ')+w.to;return{id:'sw',kind:'sw',k:es()?'La espera más larga en Nueva York':'Longest wait in New York City',v:w.n+' min',s:w.st?w.st+(w.to?' · '+to:''):to,r:w.r}},

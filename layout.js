@@ -30,7 +30,7 @@ css.textContent='.pair.placed{display:block;position:relative}.pair.placed>*{pos
  +'@media(prefers-reduced-motion:reduce){.pair.placed>*{scale:1}.pair.placed>.in{transition:none}}';
 document.head.appendChild(css);pair.classList.add('placed');
 // Typical heights. Columns are chosen from these and never from what happened to load this time.
-const DEF={wv:470,rd:370,emp:560,wk:780,wr:490,sw:390,cell:640,yt:430,fs:118,wx:395,clockcell:420,hu:282,ipa:290,an:250,sm:520,iss:420,eq:600,sr:450};
+const DEF={wv:470,rd:405,emp:560,wk:780,wr:490,sw:390,cell:640,yt:430,fs:118,wx:395,clockcell:420,hu:282,ipa:290,an:250,sm:520,iss:420,eq:600,sr:450};
 const start=Date.now();let mode=0,plan=null,width=0,shown=false;
 // Planning uses typical heights, or the heights this device measured on an earlier visit. It never uses what happened to be loaded
 // this time, and the finished plan is kept for the whole 8-hour period, so reloading the page never rearranges the cards.

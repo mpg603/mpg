@@ -245,3 +245,36 @@ class TestBrandCap(unittest.TestCase):
         self.assertEqual(R.brand_of('RRI Jakarta'), 'rri')
         self.assertEqual(R.brand_of('Radio Zet'), '')
         self.assertEqual(R.brand_of('FM 1'), '')
+
+
+class TestPlaces(unittest.TestCase):
+    def rows(self, spec):
+        return [dict(BASE, stationuuid=f'u{i}', name=f'Name{i} Radio', url_resolved=f'https://h{i}.example.fo/s.mp3', homepage=f'https://h{i}.example.fo/',
+                     state=state, geo_lat=lat, geo_long=lon) for i, (state, lat, lon) in enumerate(spec)]
+
+    def test_stations_group_by_documented_region_without_padding(self):
+        places = {}
+        R.simplify(self.rows([('Streymoy', 62.0, -6.8), ('Streymoy (Faroe)', 62.0, -6.8), ('Eysturoy', 62.2, -6.9), ('', 62, -7)]), places=places)
+        names = {p['name']: sorted(s['id'] for s in p['stations']) for p in places['FO']}
+        self.assertEqual(names, {'Streymoy': ['u0', 'u1'], 'Eysturoy': ['u2']})      # the station with no region is not used as filler
+
+    def test_country_without_any_region_gets_one_nationwide_place(self):
+        places = {}
+        R.simplify(self.rows([('', 62, -7), ('', 62, -7)]), places=places)
+        self.assertEqual([p['name'] for p in places['FO']], [None])
+
+    def test_place_coordinates_come_from_its_stations_only(self):
+        places = {}
+        R.simplify(self.rows([('Streymoy', 62.0, -6.8)]), places=places)
+        self.assertEqual(places['FO'][0]['coords'], [62.0, -6.8])
+
+    def test_place_is_capped_at_eight_stations(self):
+        places = {}
+        R.simplify(self.rows([('Streymoy', 62, -7)] * 12), places=places)
+        self.assertEqual(len(places['FO'][0]['stations']), R.MAX_PER_PLACE)
+
+    def test_featured_station_comes_from_a_place_of_its_country(self):
+        places = {'FO': [{'name': 'Streymoy', 'coords': None, 'tz': None, 'stations': [{'id': 'a'}]}, {'name': 'Eysturoy', 'coords': None, 'tz': None, 'stations': [{'id': 'b'}]}]}
+        catalog = {'fetched_epoch': 0, 'fetched_at': 'x', 'groups': {'FO': [{'id': 'a'}, {'id': 'b'}]}, 'places': places}
+        f = R.select_day(catalog, {}, '2026-12-21')['featured']
+        self.assertIn((f['place'], f['station']['id']), {('Streymoy', 'a'), ('Eysturoy', 'b')})

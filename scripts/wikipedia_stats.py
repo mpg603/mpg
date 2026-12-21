@@ -108,6 +108,19 @@ def last_year(project, kind, start, end):
     return sum(int(r[kind]) for r in rows), rows[0]["timestamp"][:7], rows[-1]["timestamp"][:7]
 
 
+def latest_page():
+    """The newest page created on the English Wikipedia (one small request per run); None if it cannot be read."""
+    try:
+        q = {"action": "query", "list": "recentchanges", "rctype": "new", "rcnamespace": "0", "rclimit": "1",
+             "rcprop": "title|timestamp", "format": "json"}
+        d = get("https://en.wikipedia.org/w/api.php?" + urllib.parse.urlencode(q), tries=2)
+        r = d["query"]["recentchanges"][0]
+        title = str(r["title"])[:120]
+        return {"host": "en.wikipedia.org", "title": title, "at": str(r["timestamp"])[:20]} if title else None
+    except Exception:
+        return None
+
+
 def main(path, prev_path=None):
     now = datetime.datetime.utcnow()
     now_epoch = int(now.replace(tzinfo=datetime.timezone.utc).timestamp())
@@ -190,6 +203,9 @@ def main(path, prev_path=None):
                                      "edits12", "pages12", "human", "humanThrough", "slowAt") if k in w} for w in got],
         "growth": {"edits": growth("edits12", "edits"), "pages": growth("pages12", "pages")},
     }
+    page = latest_page()
+    if page:
+        out["latestPage"] = page      # so the card has a newest page to show before the live feed delivers one
     json.dump(out, open(path, "w"), ensure_ascii=False, separators=(",", ":"))
     print("total edits", out["total"]["edits"], "pages", out["total"]["pages"], "rate/s", out["rate"])
 

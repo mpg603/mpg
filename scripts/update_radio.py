@@ -33,6 +33,8 @@ RNG = random.SystemRandom()
 WEEK = 7 * 86400
 FAIL_COOLDOWN = 24 * 3600          # after a failed weekly download, do not try again for a day
 MAX_PER_COUNTRY = 8
+MAX_PER_PLACE = 8                  # stations offered for one city or region
+MAX_PLACES = 6                     # places kept per country, the best-served ones
 RECENT_DAYS = 3                    # Radio Browser must have seen the stream working within this many days
 MIN_BITRATE = 32                   # kbit/s: lower or unknown bitrates are very often silence, test tones or static
 POPULAR_CLICKS, POPULAR_VOTES = 25, 3   # a station people actually open; others are only used when a country has no such station
@@ -290,7 +292,40 @@ def recent_ok(row, now):
     return (now - when).days <= RECENT_DAYS
 
 
-def simplify(rows, max_per_country=MAX_PER_COUNTRY, resolve=False, blocklist=None, blocked=None, zones=None, now=None):
+def place_name(region):
+    """A station's documented region or city as the directory gives it, without a trailing parenthetical; '' when there is none."""
+    return re.sub(r'\s*\([^)]*\)\s*$', '', region or '').strip()
+
+
+def build_places(items, take, zones=None):
+    """Groups a country's stations by the region or city the directory documents for them, so a visitor lands somewhere rather than just in a country.
+    A place holds only stations documented for it (up to MAX_PER_PLACE); nothing is padded with stations from elsewhere, and no location is invented.
+    Stations without a documented region form a single nationwide place only when the country has no documented region at all."""
+    buckets = {}
+    for sc, st in items:
+        name = place_name(st.get('region'))
+        if name:
+            buckets.setdefault(name.casefold(), (name, []))[1].append((sc, st))
+    result = []
+    for name, seq in sorted(buckets.values(), key=lambda b: -b[1][0][0])[:MAX_PLACES * 2]:
+        stations = take(seq, MAX_PER_PLACE)
+        if not stations:
+            continue
+        zones_seen = [s['tz'] for s in stations if s.get('tz')]
+        tz = max(set(zones_seen), key=zones_seen.count) if zones_seen else None
+        pts = [s['coords'] for s in stations if s.get('coords')]
+        coords = [round(sorted(p[0] for p in pts)[len(pts) // 2], 3), round(sorted(p[1] for p in pts)[len(pts) // 2], 3)] if pts else None
+        result.append({'name': name[:60], 'coords': coords, 'tz': tz, 'stations': stations})
+        if len(result) == MAX_PLACES:
+            break
+    if not result:
+        stations = take(items, MAX_PER_PLACE)
+        if stations:
+            result.append({'name': None, 'coords': None, 'tz': None, 'stations': stations})
+    return result
+
+
+def simplify(rows, max_per_country=MAX_PER_COUNTRY, resolve=False, blocklist=None, blocked=None, zones=None, now=None, places=None):
     blocklist = blocklist or {'domains': [], 'ids': set()}
     now = now or dt.datetime.now(UTC)
     zones = zones or Zones('/nonexistent')
@@ -329,28 +364,35 @@ def simplify(rows, max_per_country=MAX_PER_COUNTRY, resolve=False, blocklist=Non
     out = {}
     for code, items in groups.items():
         items.sort(key=lambda x: -x[0])
-        picked, per_host, per_brand = [], {}, {}
         has_popular = items[0][0] >= 10
+
+        def take(seq, limit):
+            picked, per_host, per_brand = [], {}, {}
+            for sc, st in seq:
+                if has_popular and sc < 10:
+                    break
+                host = (urlsplit(st['homepage'] or st['stream']).hostname or '').lower()
+                if per_host.get(host, 0) >= MAX_PER_HOST:
+                    continue
+                brand = brand_of(st['name'])
+                if brand and per_brand.get(brand, 0) >= MAX_PER_BRAND:
+                    continue
+                if not public_host(urlsplit(st['stream']).hostname, resolve):     # DNS is only asked about stations that would be kept
+                    continue
+                per_host[host] = per_host.get(host, 0) + 1
+                if brand:
+                    per_brand[brand] = per_brand.get(brand, 0) + 1
+                picked.append(st)
+                if len(picked) == limit:
+                    break
+            return picked
+
         limit = max_per_country if has_popular else min(2, max_per_country)     # a country with no well-used station gets at most two lesser ones
-        for sc, st in items:
-            if has_popular and sc < 10:
-                break
-            host = (urlsplit(st['homepage'] or st['stream']).hostname or '').lower()
-            if per_host.get(host, 0) >= MAX_PER_HOST:
-                continue
-            brand = brand_of(st['name'])
-            if brand and per_brand.get(brand, 0) >= MAX_PER_BRAND:
-                continue
-            if not public_host(urlsplit(st['stream']).hostname, resolve):     # DNS is only asked about stations that would be kept
-                continue
-            per_host[host] = per_host.get(host, 0) + 1
-            if brand:
-                per_brand[brand] = per_brand.get(brand, 0) + 1
-            picked.append(st)
-            if len(picked) == limit:
-                break
+        picked = take(items, limit)
         if picked:
             out[code] = picked
+        if places is not None and picked:
+            places[code] = build_places(items, take, zones)
     return out
 
 
@@ -372,12 +414,13 @@ def update_catalog(path, status_path, now, **opts):
         for host in hosts[:2]:         # one alternate mirror at most
             try:
                 rows = get_json(f'https://{host}/json/stations?hidebroken=true&limit=100000')
-                groups = simplify(rows, now=now, **opts)
+                places = {}
+                groups = simplify(rows, now=now, places=places, **opts)
                 if len(groups) < 30:
                     raise ValueError('Unexpectedly small catalog; refusing to replace cache')
                 if old and len(groups) < len(old['groups']) * .4:
                     raise ValueError('Large coverage drop; refusing to replace cache')
-                catalog = {'fetched_epoch': t, 'fetched_at': now.isoformat(), 'groups': groups}
+                catalog = {'fetched_epoch': t, 'fetched_at': now.isoformat(), 'groups': groups, 'places': places}
                 atomic_json(path, catalog)
                 atomic_json(status_path, {})
                 return catalog
@@ -420,13 +463,21 @@ def select_day(catalog, state, day):
             pool = [c for c in pool if c != previous]
     code = RNG.choice(pool)
     seen.add(code)
+    spots = (catalog.get('places') or {}).get(code) or []
+    if spots:
+        spot = RNG.choice(spots)       # every place of the country is equally likely, whatever its size
+        return {'date': day, 'seen': sorted(seen), 'featured': {'code': code, 'place': spot['name'], 'station': RNG.choice(spot['stations'])}}
     return {'date': day, 'seen': sorted(seen), 'featured': {'code': code, 'station': RNG.choice(groups[code])}}
 
 
 def build_output(catalog, state):
-    return {'date': state['date'], 'catalog_updated': catalog['fetched_at'], 'count': len(catalog['groups']),
-            'stations': sum(len(v) for v in catalog['groups'].values()),
-            'featured': state['featured'], 'groups': catalog['groups']}
+    out = {'date': state['date'], 'catalog_updated': catalog['fetched_at'], 'count': len(catalog['groups']),
+           'stations': sum(len(v) for v in catalog['groups'].values()),
+           'featured': state['featured'], 'groups': catalog['groups']}
+    if catalog.get('places'):
+        out['places'] = catalog['places']      # the page uses these when present and falls back to groups otherwise
+        out['groups'] = {c: v[:3] for c, v in catalog['groups'].items()}      # kept only so an older cached page still works; it keeps the file small
+    return out
 
 
 def main(argv=None):
@@ -436,7 +487,7 @@ def main(argv=None):
     ap.add_argument('--output', type=Path, required=True, help='public radio.json path')
     ap.add_argument('--timezone', default='America/New_York')
     ap.add_argument('--no-word-filter', action='store_true', help='testing only')
-    ap.add_argument('--max-bytes', type=int, default=1_500_000)
+    ap.add_argument('--max-bytes', type=int, default=2_000_000)
     args = ap.parse_args(argv)
     now = dt.datetime.now(UTC)
     day = now.astimezone(ZoneInfo(args.timezone)).date().isoformat()
