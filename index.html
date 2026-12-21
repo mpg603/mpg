@@ -2002,7 +2002,7 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 <script>
 /* Radio Somewhere: a little radio left on the page. Everything here is plain rules, with no AI.
    Silence until the visitor presses Power: no audio source is set, nothing preloads, and no station is contacted before that press.
-   The dial and the keys change the station within the country; World moves to another country (silently); the daily country comes from radio.json,
+   The dial and the keys change the station within the country; New place moves to another place (silently); the daily place comes from radio.json,
    which scripts/update_radio.py builds. Station text is always inserted as plain text.
    The casing colours come from the country's flag (FLAGS, built by scripts/flag_colours.py) through fixed rules, and change only when the country does. */
 (()=>{
@@ -2011,7 +2011,7 @@ const FLAGS=/*flags:start*/{"AD":"d0103a31 0018a831 fdde0025 b3986905","AE":"c81
 const $=i=>document.getElementById(i),sec=$('rd'),es=()=>document.documentElement.lang==='es';
 const TX={
  title:['Radio Somewhere','Radio en algún lugar'],
- tip:n=>['A radio station from a different country or territory every day, then a city or region in it. Countries come in a shuffled order so none repeats until every one has had a turn'+n[0]+'. Press the power button to listen. The numbered keys and the dial change station, New place takes you somewhere else, Today brings you back. The colours follow the place: its own or its region’s flag where one is known (from Wikidata). Only stations tied to that place are offered. Place names come from GeoNames (CC BY 4.0). Stations stream straight to you, so they can see your IP address, and live radio is unfiltered: it may include profanity or ads.','Una emisora de un país o territorio distinto cada día, y luego una ciudad o región de él. Los países salen en orden aleatorio, sin repetir hasta que todos han tenido su turno'+n[1]+'. Pulsa el botón de encendido para escuchar. Las teclas numeradas y el dial cambian de emisora, Nuevo lugar te lleva a otro sitio y Hoy te devuelve. Los colores siguen al lugar: su bandera o la de su región cuando se conoce (según Wikidata). Solo se ofrecen emisoras vinculadas a ese lugar. Los topónimos vienen de GeoNames (CC BY 4.0). Las emisoras te envían el audio directamente, así que pueden ver tu dirección IP, y la radio en directo no está filtrada: puede haber palabrotas o anuncios.'],
+ tip:n=>['A radio station from a different place every day'+n[0]+'. Every city or region has the same odds, so a country with more places comes up more often, and none repeats until all have had a turn. Press the power button to listen. The numbered keys and the dial change station, New place takes you somewhere else, Today brings you back. The colours follow the place: its own or its region’s flag where one is known (from Wikidata). Only stations tied to that place are offered. Place names come from GeoNames (CC BY 4.0). Stations stream straight to you, so they can see your IP address, and live radio is unfiltered: it may include profanity or ads.','Una emisora de un lugar distinto cada día'+n[1]+'. Cada ciudad o región tiene las mismas probabilidades, así que un país con más lugares sale más a menudo, y ninguno se repite hasta que todos han tenido su turno. Pulsa el botón de encendido para escuchar. Las teclas numeradas y el dial cambian de emisora, Nuevo lugar te lleva a otro sitio y Hoy te devuelve. Los colores siguen al lugar: su bandera o la de su región cuando se conoce (según Wikidata). Solo se ofrecen emisoras vinculadas a ese lugar. Los topónimos vienen de GeoNames (CC BY 4.0). Las emisoras te envían el audio directamente, así que pueden ver tu dirección IP, y la radio en directo no está filtrada: puede haber palabrotas o anuncios.'],
  power:['Power','Encendido'],volume:['Volume','Volumen'],pwl:['POWER','ENCENDER'],tune:['‹ TUNE ›','‹ SINTONÍA ›'],vol:['− VOL +','− VOL +'],world:['NEW PLACE','NUEVO LUGAR'],
  dial:['Tuning dial: turn right for the next station, left for the previous one','Dial de sintonía: gira a la derecha para la siguiente emisora, a la izquierda para la anterior'],today:['↺ Today’s place','↺ Lugar de hoy'],sfxon:['Click sounds: on','Sonidos sí'],sfxoff:['Click sounds: off','Sonidos no'],sfxl:['Switch the click sound on or off','Activar o desactivar el sonido de clic'],todayl:['Back to today’s place','Volver al lugar de hoy'],shuf:['New place: go somewhere else in the world','Nuevo lugar: ir a otro sitio del mundo'],volname:['Volume: drag up to turn it up, down to turn it down','Volumen: arrastra hacia arriba para subirlo, hacia abajo para bajarlo'],
  chan:n=>['Channel '+n,'Canal '+n],chans:['Channels','Canales'],
@@ -2095,7 +2095,7 @@ const spots=code=>{   /* the places of a country; data from before places existe
   return[{name:null,coords:null,tz:null,stations:g}];
 };
 const where=()=>{const sp=cur.sp||{};return{sp,place:sp.name||''}};
-const here=(code,id,name)=>{const sp=spots(code),has=p=>p.stations.some(s=>s.id===id);let pi=sp.findIndex(p=>p.name===name&&has(p));if(pi<0)pi=Math.max(0,sp.findIndex(has));return{pi,idx:Math.max(0,sp[pi].stations.findIndex(s=>s.id===id))}};
+const here=(code,id,name)=>{const sp=spots(code),has=p=>p.stations.some(s=>s.id===id);let pi=sp.findIndex(p=>p.name===name&&has(p));if(pi<0)pi=Math.max(0,sp.findIndex(has));return{pi}};
 function setState(s){state=s;renderStatus()}
 function renderStatus(){
   el.status.textContent=tx(state);el.lamp.classList.toggle('lit',state==='live');el.lamp.dataset.s=state;
@@ -2177,10 +2177,12 @@ function stop(){
   if(audio){try{audio.pause()}catch(e){}audio.removeAttribute('src');try{audio.load()}catch(e){}}
   state='off';
 }
-function enter(code,pi,idx){
+/* every place opens on key 01; in today's place, today's station is the one put there */
+const order=(code,sp)=>{const f=data&&data.featured,list=sp.stations.slice(),i=f&&f.code===code?list.findIndex(s=>s.id===f.station.id):-1;if(i>0)list.unshift(...list.splice(i,1));return list.slice(0,8)};
+function enter(code,pi){
   stop();powered=false;const sp=spots(code);if(!sp.length)return;
-  pi=Math.max(0,Math.min(sp.length-1,pi));const list=sp[pi].stations.slice(0,8);if(!list.length)return;
-  cur={code,pi,sp:sp[pi],list,idx:Math.max(0,Math.min(list.length-1,idx))};
+  pi=Math.max(0,Math.min(sp.length-1,pi));const list=order(code,sp[pi]);if(!list.length)return;
+  cur={code,pi,sp:sp[pi],list,idx:0};
   paintPalette(code,cur.sp);paintKeys();paint(true);renderStatus();
 }
 function pickIdx(i){
@@ -2189,13 +2191,13 @@ function pickIdx(i){
   if(powered)tune();else{stop();renderStatus()}     /* while the radio is on, a key or the dial changes the station and keeps playing (or tries again after a failure); while it is off it only selects */
 }
 function step(d){if(!cur)return;const n=cur.list.length;if(n<2)return;feedback();pickIdx((cur.idx+d+n)%n)}
-function world(){   /* somewhere else: a country from a shuffled deck so every country comes up before any repeats, then one of its places; always silent */
+function world(){   /* somewhere else: a place from a shuffled deck of every place in every country, so each has the same odds; always silent */
   if(!pool.length)return;
-  if(!deck.length){deck=pool.slice();for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}}
-  let c=deck.pop();if(c===cur.code&&deck.length)c=deck.pop();
-  const sp=spots(c),cities=sp.filter(p=>p.level==='city'),from=cities.length?cities:sp;
-  const open=from.filter(p=>c!==cur.code||p.name!==where().place),list=open.length?open:from,chosen=list[Math.floor(Math.random()*list.length)];
-  failed.clear();feedback(true);enter(c,sp.indexOf(chosen),Math.floor(Math.random()*chosen.stations.length));
+  if(!deck.length){deck=pool.flatMap(c=>spots(c).map(p=>c+'|'+(p.name||'')));for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}}
+  const here_=cur.code+'|'+where().place;
+  let k=deck.pop();if(k===here_&&deck.length)k=deck.pop();
+  const c=k.slice(0,2),name=k.slice(3),pi=Math.max(0,spots(c).findIndex(p=>(p.name||'')===name));
+  failed.clear();feedback(true);enter(c,pi);
 }
 function ensureAudio(){if(!audio){audio=new Audio();audio.preload='none';audio.volume=Math.pow(vol/10,1.5);
   audio.addEventListener('error',()=>{if(state==='off')return;const was=state;const id=cur.list[cur.idx].id;stop();failed.add(id);setState(was==='tuning'?'fail':'drop')});
@@ -2244,7 +2246,7 @@ el.dial.addEventListener('click',e=>{if(e.detail===0)step(1)});   /* Enter or Sp
 el.dial.addEventListener('wheel',e=>{e.preventDefault();const t=Date.now();if(t-wheelAt<140)return;wheelAt=t;step(e.deltaY>0||e.deltaX>0?1:-1)},{passive:false});
 el.dial.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowDown'){e.preventDefault();step(-1)}else if(e.key==='ArrowRight'||e.key==='ArrowUp'){e.preventDefault();step(1)}});
 el.shuf.addEventListener('click',world);
-el.today.addEventListener('click',()=>{if(!data||!data.featured)return;failed.clear();const f=data.featured,h=here(f.code,f.station.id,f.place);feedback(true);enter(f.code,h.pi,h.idx)});   /* back to the day's station, silently */
+el.today.addEventListener('click',()=>{if(!data||!data.featured)return;failed.clear();const f=data.featured,h=here(f.code,f.station.id,f.place);feedback(true);enter(f.code,h.pi)});   /* back to the day's station, silently */
 /* volume dial: drag it, use the arrow keys, or tap its right (louder) or left (quieter) half. iPhone and iPad play at the device volume, so it is hidden there. */
 let volT=0;
 function setVol(v,show){vol=Math.max(0,Math.min(10,v));
@@ -2266,10 +2268,10 @@ async function load(){
   try{
     const r=await fetch(URL_+'?v='+Math.floor(Date.now()/36e5));if(!r.ok)throw 0;
     const d=await r.json();if(!d||!d.groups||!d.featured||!d.groups[d.featured.code])throw 0;
-    data=d;
+    data=d;deck=[];
     const names=c=>region(c,(d.groups[c][0]||{}).country||c);
     pool=Object.keys(d.groups).filter(c=>Array.isArray(d.groups[c])&&d.groups[c].length).sort((a,b)=>names(a).localeCompare(names(b),loc()));
-    if(!cur){const f=d.featured,h=here(f.code,f.station.id,f.place),sp=spots(f.code)[h.pi];cur={code:f.code,pi:h.pi,sp,list:sp.stations.slice(0,8),idx:h.idx};paintPalette(cur.code,cur.sp);paintKeys()}
+    if(!cur){const f=d.featured,h=here(f.code,f.station.id,f.place),sp=spots(f.code)[h.pi];cur={code:f.code,pi:h.pi,sp,list:order(f.code,sp),idx:0};paintPalette(cur.code,cur.sp);paintKeys()}
     sec.hidden=false;delete sec.dataset.gone;paintText();dispatchEvent(new Event('mpg:layout'));
   }catch(e){if(!data){sec.hidden=true;sec.dataset.gone='1'}}
 }

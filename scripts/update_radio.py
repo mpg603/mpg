@@ -2,7 +2,7 @@
 """Radio Somewhere data job. Standard library only (Python 3.9+).
 
 Weekly: download the Radio Browser directory once, keep at most 8 browser-friendly stations per country or territory.
-Daily:  pick the featured country (no repeats until every eligible one has appeared), then a station in it.
+Daily:  pick the featured place from all places of all countries (no repeats until every one has appeared), then a station in it.
 The featured station of a day never changes once it is chosen, even if the directory is refreshed that day.
 
   python3 scripts/update_radio.py --state-dir .radio-state --output .radio-state/radio.json --timezone America/New_York
@@ -40,11 +40,11 @@ DISCOVERY = 'https://all.api.radio-browser.info/json/servers'
 UTC = dt.timezone.utc
 RNG = random.SystemRandom()
 WEEK = 7 * 86400
-CATALOG_VERSION = 4                # raise this whenever the way the catalog is built changes, so a cached one is rebuilt at once
+CATALOG_VERSION = 5                # raise this whenever the way the catalog is built changes, so a cached one is rebuilt at once
 FAIL_COOLDOWN = 24 * 3600          # after a failed weekly download, do not try again for a day
 MAX_PER_COUNTRY = 8
 MAX_PER_PLACE = 8                  # stations offered for one city or region
-MAX_PLACES = 6                     # places kept per country: cities first, then regions, best-served first
+MAX_PLACES = 50                    # places kept per country (cities first, then regions); every place gets the same odds of being picked
 RECENT_DAYS = 3                    # Radio Browser must have seen the stream working within this many days
 MIN_BITRATE = 32                   # kbit/s: lower or unknown bitrates are very often silence, test tones or static
 POPULAR_CLICKS, POPULAR_VOTES = 25, 3   # a station people actually open; others are only used when a country has no such station
@@ -577,6 +577,20 @@ def build_places(items, take, zones=None, gaz=None, code=None):
             bucket[2].append((sc, st))
             if c:
                 bucket[4].append(c)
+    # One place must not be listed twice under two spellings (Tirana, Tiranë): that would double its odds.
+    cities = [(k, b) for k, b in buckets.items() if b[1] == 'city']
+    for key, bucket in [(k, b) for k, b in buckets.items() if b[1] == 'region']:
+        for ck, city_bucket in cities:
+            city, low = city_bucket[3], fold(bucket[0])
+            if low != fold(city_bucket[0]) and low not in gaz.alternates.get(city[4], ()):
+                continue
+            if all(haversine(c, city[1:3]) <= NAMED_CITY_KM for c in bucket[4]):
+                city_bucket[2].extend(bucket[2])
+                city_bucket[2].sort(key=lambda x: -x[0])
+                del buckets[key]
+            elif low == fold(city_bucket[0]):
+                del buckets[key]              # same label, somewhere else in the region: keep only the city
+            break
     result = []
     for key, (name, level, seq, city, points) in sorted(buckets.items(), key=lambda b: (b[1][1] != 'city', -b[1][2][0][0])):
         stations = take(seq, MAX_PER_PLACE, local=True)
@@ -681,7 +695,7 @@ def stable_colors(code, name):
     return ' '.join('%02x%02x%02x%02d' % (*(round(v * 255) for v in colorsys.hls_to_rgb(h / 360, .45, .5)), share) for h, share in pair)
 
 
-def add_colors(places, cache_path, lookup=flag_files, image=flag_image, limit=600, pause=.2):
+def add_colors(places, cache_path, lookup=flag_files, image=flag_image, limit=2000, pause=.2):
     """Gives every named place its colours: the city's own flag, else its region's flag, else stable colours of its own.
     Country-level places get none, so the page uses the national flag only there. Results are cached on the data branch."""
     cache = read_json(cache_path, {}) or {}
@@ -933,46 +947,41 @@ def keep_old(path):
     return old
 
 
-def preferred_places(spots):
-    """Cities and towns if the country has any, else its named regions, else the whole country."""
-    return [p for p in spots if p.get('level') == 'city'] or [p for p in spots if p.get('name')] or spots
-
-
-def pick_place(code, spots):
-    spot = RNG.choice(preferred_places(spots))       # equally likely, whatever its size
-    return {'code': code, 'place': spot['name'], 'station': RNG.choice(spot['stations'])}
+def all_places(catalog):
+    """{"CC|name": (country code, place)} for every place. A country with no known locality counts as one."""
+    found = {}
+    for code in sorted(catalog['groups']):
+        spots = (catalog.get('places') or {}).get(code) or [{'name': None, 'stations': catalog['groups'][code]}]
+        for p in spots:
+            found.setdefault(f"{code}|{p['name'] or ''}", (code, p))
+    return found
 
 
 def select_day(catalog, state, day):
-    groups = catalog['groups']
-    codes = sorted(groups)
-    if not codes:
+    places = all_places(catalog)
+    if not places:
         raise ValueError('No eligible radio stations')
     if state.get('date') == day and state.get('featured'):
         f = state['featured']
         spots = (catalog.get('places') or {}).get(f['code']) or []
-        if not spots or ('place' in f and any(p['name'] == f['place'] and any(s['id'] == f['station']['id'] for s in p['stations']) for p in spots)):
+        holds = [p for p in spots if any(s['id'] == f['station']['id'] for s in p['stations'])]
+        if not spots or ('place' in f and any(p['name'] == f['place'] for p in holds)):
             return state               # the day's choice is final
-        # The catalog was rebuilt and today's choice has no place in it: keep the country, choose a place.
-        for p in preferred_places(spots):
-            for st in p['stations']:
-                if st['id'] == f['station']['id']:
-                    return dict(state, featured={'code': f['code'], 'place': p['name'], 'station': st})
-        return dict(state, featured=pick_place(f['code'], spots))
-    seen = set(state.get('seen', [])) & set(codes)      # territories that have left the catalog no longer count
-    pool = [c for c in codes if c not in seen]
+        # The catalog was rebuilt: keep today's station if it still has a place, else keep the country.
+        spot = holds[0] if holds else RNG.choice(spots)
+        station = next((s for s in spot['stations'] if s['id'] == f['station']['id']), None) or RNG.choice(spot['stations'])
+        return dict(state, featured={'code': f['code'], 'place': spot['name'], 'station': station})
+    seen = set(state.get('seen', [])) & set(places)      # places that have left the catalog no longer count
+    pool = [k for k in places if k not in seen]
     if not pool:
         seen.clear()
-        pool = codes
-        previous = state.get('featured', {}).get('code')
-        if len(pool) > 1:
-            pool = [c for c in pool if c != previous]
-    code = RNG.choice(pool)
-    seen.add(code)
-    spots = (catalog.get('places') or {}).get(code) or []
-    if spots:
-        return {'date': day, 'seen': sorted(seen), 'featured': pick_place(code, spots)}
-    return {'date': day, 'seen': sorted(seen), 'featured': {'code': code, 'station': RNG.choice(groups[code])}}
+        last = state.get('featured') or {}
+        previous = f"{last.get('code')}|{last.get('place') or ''}"
+        pool = [k for k in places if k != previous] or list(places)
+    key = RNG.choice(pool)             # one ticket per place, so a country with nine places comes up nine times as often as one with one
+    seen.add(key)
+    code, spot = places[key]
+    return {'date': day, 'seen': sorted(seen), 'featured': {'code': code, 'place': spot['name'], 'station': RNG.choice(spot['stations'])}}
 
 
 def public(station):
@@ -1008,7 +1017,7 @@ def main(argv=None):
     ap.add_argument('--output', type=Path, required=True, help='public radio.json path')
     ap.add_argument('--timezone', default='America/New_York')
     ap.add_argument('--no-word-filter', action='store_true', help='testing only')
-    ap.add_argument('--max-bytes', type=int, default=2_000_000)
+    ap.add_argument('--max-bytes', type=int, default=5_000_000)
     args = ap.parse_args(argv)
     now = dt.datetime.now(UTC)
     day = now.astimezone(ZoneInfo(args.timezone)).date().isoformat()

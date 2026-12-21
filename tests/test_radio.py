@@ -414,7 +414,7 @@ class TestNationsAndCache(unittest.TestCase):
                                  {'name': 'Manchester', 'level': 'city', 'stations': [{'id': 'b'}]}]}}
         state = {'date': 'd', 'seen': ['GB'], 'featured': {'code': 'GB', 'station': {'id': 'a'}}}
         new = R.select_day(cat, state, 'd')
-        self.assertEqual((new['featured']['place'], new['seen']), ('Manchester', ['GB']))
+        self.assertEqual((new['featured']['place'], new['featured']['station']['id'], new['seen']), ('Dorset', 'a', ['GB']))
         self.assertIs(R.select_day(cat, new, 'd'), new)
 
 
@@ -478,3 +478,24 @@ class TestColors(unittest.TestCase):
         self.assertTrue(a['colors'] and b['colors'])
         self.assertEqual(c['colors'], R.stable_colors('ES', 'C'))
         self.assertNotIn('colors', country)
+
+
+class TestEveryPlaceHasEqualOdds(unittest.TestCase):
+    def test_cycle_covers_each_place_once(self):
+        spot = lambda n: {'name': n, 'level': 'city', 'stations': [{'id': n}]}
+        cat = {'groups': {'AA': [{'id': 'x'}], 'BB': [{'id': 'y'}]}, 'places': {'AA': [spot(f'c{i}') for i in range(9)], 'BB': [spot('only')]}}
+        state, picks = {}, []
+        for d in range(10):
+            state = R.select_day(cat, state, f'day{d}')
+            picks.append(state['featured']['code'])
+        self.assertEqual((picks.count('AA'), picks.count('BB'), len(state['seen'])), (9, 1, 10))
+        self.assertIn(R.select_day(cat, state, 'next')['featured']['place'], {p['name'] for c in cat['places'].values() for p in c})
+
+
+class TestNoDoubleListing(unittest.TestCase):
+    def test_second_spelling_joins_the_city(self):
+        line = '1\tTirana\tTirana\tTirane,Tiranë\t41.3275\t19.8189\tP\tPPLC\tAL\t\t50\t\t\t\t370000'
+        items = [(2, {'id': 'a', 'name': 'A', 'region': 'Tirana', 'coords': None, 'tz': None}),
+                 (1, {'id': 'b', 'name': 'B', 'region': 'Tiranë', 'coords': None, 'tz': None})]
+        places = R.build_places(items, lambda q, n, local=False: [s for _, s in q], None, R.Gazetteer(loader=lambda: [line]), 'AL')
+        self.assertEqual([(p['name'], len(p['stations'])) for p in places], [('Tirana', 2)])
