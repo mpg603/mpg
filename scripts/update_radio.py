@@ -22,6 +22,8 @@ import sys
 import unicodedata
 import urllib.error
 import urllib.request
+import zipfile
+import io
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -229,6 +231,70 @@ class Zones:
         return min(zs, key=lambda z: haversine(coords, z[1]))[0]
 
 
+GEONAMES_URL = 'https://download.geonames.org/export/dump/cities15000.zip'
+CITY_RADIUS_KM = 25
+PLACEHOLDER_REPEATS = 3          # the same exact coordinates on this many stations of one country is a stand-in point, not a location
+
+
+class Gazetteer:
+    """Cities of 15,000 people or more (GeoNames, CC BY 4.0), downloaded by this job only when the directory is rebuilt.
+    A station is given a city only when its own coordinates lie within CITY_RADIUS_KM of a city in the same country; the name is the
+    city's, never guessed from the station's name. If the download fails every station simply stays at region level."""
+
+    def __init__(self, loader=None):
+        self.loader, self.grid, self.ready = loader or self._download, None, False
+
+    @staticmethod
+    def _download():
+        with urlopen(Request(GEONAMES_URL, headers={'User-Agent': 'RadioSomewhere/1.0 (miguelpg.org)'}), timeout=60) as r:
+            data = r.read()
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            return z.read('cities15000.txt').decode('utf-8').splitlines()
+
+    def _load(self):
+        self.ready = True
+        self.grid = {}
+        try:
+            lines = self.loader()
+        except Exception as error:
+            print(f'Gazetteer unavailable ({error}); places stay at region level.', file=sys.stderr)
+            self.grid = None
+            return
+        for line in lines:
+            f = line.split('\t')
+            if len(f) < 15:
+                continue
+            try:
+                lat, lon, pop = float(f[4]), float(f[5]), int(f[14] or 0)
+            except ValueError:
+                continue
+            self.grid.setdefault((country_key(f[8]), int(math.floor(lat)), int(math.floor(lon))), []).append((f[1], lat, lon, pop))
+
+    def nearest(self, code, coords, radius=CITY_RADIUS_KM):
+        """(name, lat, lon, distance_km) of the best city within the radius, or None. Larger cities win over nearer small ones."""
+        if not coords:
+            return None
+        if not self.ready:
+            self._load()
+        if not self.grid:
+            return None
+        la, lo = int(math.floor(coords[0])), int(math.floor(coords[1]))
+        best = None
+        for dla in (-1, 0, 1):
+            for dlo in (-1, 0, 1):
+                for name, clat, clon, pop in self.grid.get((country_key(code), la + dla, lo + dlo), ()):
+                    d = haversine(coords, (clat, clon))
+                    if d <= radius:
+                        sc = (pop + 1000) / (d + 5) ** 2
+                        if best is None or sc > best[0]:
+                            best = (sc, name, clat, clon, d)
+        return best[1:] if best else None
+
+
+def country_key(code):
+    return str(code or '').upper()
+
+
 def score(station, tags, code, clicks=0):
     """Higher means more likely to be a genuine local broadcaster. Only used for ordering inside one country."""
     s = 0.0
@@ -299,32 +365,60 @@ def place_name(region):
     return re.sub(r'\s*\([^)]*\)\s*$', '', region or '').strip()
 
 
-def build_places(items, take, zones=None):
-    """Groups a country's stations by the region or city the directory documents for them, so a visitor lands somewhere rather than just in a country.
-    A place holds only stations documented for it (up to MAX_PER_PLACE); nothing is padded with stations from elsewhere, and no location is invented.
-    Stations without a documented region form a single nationwide place only when the country has no documented region at all."""
+def build_places(items, take, zones=None, gaz=None, code=None):
+    """Groups a country's stations into places: a city when the station's own coordinates fall within reach of one, otherwise the region the
+    directory documents. A place holds only stations documented for it (up to MAX_PER_PLACE); nothing is padded with stations from elsewhere and
+    no location is invented. Stations with neither form a single nationwide place only when the country has no documented place at all.
+    Each place records its level: 'city', 'region' or 'country'."""
+    stand_in = {}
+    for _, st in items:
+        if st.get('coords'):
+            stand_in[tuple(st['coords'])] = stand_in.get(tuple(st['coords']), 0) + 1
     buckets = {}
     for sc, st in items:
-        name = place_name(st.get('region'))
+        city = None
+        c = st.get('coords')
+        if gaz is not None and c and stand_in.get(tuple(c), 0) < PLACEHOLDER_REPEATS:
+            city = gaz.nearest(code, c)
+        if city:
+            key, name, level = ('c', city[0].casefold(), round(city[1], 1), round(city[2], 1)), city[0], 'city'
+        else:
+            name = place_name(st.get('region'))
+            key, level = ('r', name.casefold()), 'region'
         if name:
-            buckets.setdefault(name.casefold(), (name, []))[1].append((sc, st))
+            buckets.setdefault(key, (name, level, [], city))[2].append((sc, st))
     result = []
-    for name, seq in sorted(buckets.values(), key=lambda b: -b[1][0][0])[:MAX_PLACES * 2]:
+    for name, level, seq, city in sorted(buckets.values(), key=lambda b: -b[2][0][0])[:MAX_PLACES * 2]:
         stations = take(seq, MAX_PER_PLACE)
         if not stations:
             continue
         zones_seen = [s['tz'] for s in stations if s.get('tz')]
         tz = max(set(zones_seen), key=zones_seen.count) if zones_seen else None
-        pts = [s['coords'] for s in stations if s.get('coords')]
-        coords = [round(sorted(p[0] for p in pts)[len(pts) // 2], 3), round(sorted(p[1] for p in pts)[len(pts) // 2], 3)] if pts else None
-        result.append({'name': name[:60], 'coords': coords, 'tz': tz, 'stations': stations})
+        if city:
+            coords = [round(city[1], 3), round(city[2], 3)]      # the city's own point, so the map link lands on it
+        else:
+            pts = [s['coords'] for s in stations if s.get('coords')]
+            coords = [round(sorted(p[0] for p in pts)[len(pts) // 2], 3), round(sorted(p[1] for p in pts)[len(pts) // 2], 3)] if pts else None
+        result.append({'name': name[:60], 'coords': coords, 'tz': tz, 'level': level, 'stations': stations})
         if len(result) == MAX_PLACES:
             break
     if not result:
         stations = take(items, MAX_PER_PLACE)
         if stations:
-            result.append({'name': None, 'coords': None, 'tz': None, 'stations': stations})
+            result.append({'name': None, 'coords': None, 'tz': None, 'level': 'country', 'stations': stations})
     return result
+
+
+def place_levels(catalog):
+    """Share of places, and of the stations in them, found at each level."""
+    tally = {'city': [0, 0], 'region': [0, 0], 'country': [0, 0]}
+    for places in (catalog.get('places') or {}).values():
+        for p in places:
+            lv = p.get('level') or ('country' if not p.get('name') else 'region')
+            tally[lv][0] += 1
+            tally[lv][1] += len(p['stations'])
+    np_, ns = sum(v[0] for v in tally.values()) or 1, sum(v[1] for v in tally.values()) or 1
+    return {k: {'places': v[0], 'places_pct': round(100 * v[0] / np_, 1), 'stations': v[1], 'stations_pct': round(100 * v[1] / ns, 1)} for k, v in tally.items()}
 
 
 STREAM_PATH = re.compile(r'(/stream(/|$|\?)|/listen(/|$)|/live(/|$)|\.(mp3|aac|aacp|ogg|opus|m3u8?|pls|xspf)(\?|$)|[;?&]type=)', re.I)
@@ -399,11 +493,11 @@ def verify_catalog(catalog, cache_path, now, probe=probe_stream, workers=16):
             else:
                 del catalog['places'][c]
         for c in [c for c in catalog['groups'] if c not in (catalog.get('places') or {})] if catalog.get('places') else []:
-            catalog['places'][c] = [{'name': c, 'coords': None, 'tz': None, 'stations': catalog['groups'][c]}]
+            catalog['places'][c] = [{'name': None, 'coords': None, 'tz': None, 'level': 'country', 'stations': catalog['groups'][c]}]
     return len(bad & set(stations))
 
 
-def simplify(rows, max_per_country=MAX_PER_COUNTRY, resolve=False, blocklist=None, blocked=None, zones=None, now=None, places=None):
+def simplify(rows, max_per_country=MAX_PER_COUNTRY, resolve=False, blocklist=None, blocked=None, zones=None, now=None, places=None, gaz=None):
     blocklist = blocklist or {'domains': [], 'ids': set()}
     now = now or dt.datetime.now(UTC)
     zones = zones or Zones('/nonexistent')
@@ -472,7 +566,7 @@ def simplify(rows, max_per_country=MAX_PER_COUNTRY, resolve=False, blocklist=Non
         if picked:
             out[code] = picked
         if places is not None and picked:
-            places[code] = build_places(items, take, zones)
+            places[code] = build_places(items, take, zones, gaz, code)
     return out
 
 
@@ -571,7 +665,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     now = dt.datetime.now(UTC)
     day = now.astimezone(ZoneInfo(args.timezone)).date().isoformat()
-    opts = {'resolve': True, 'blocklist': load_blocklist(Path(__file__).with_name('radio_blocklist.json')), 'zones': Zones()}
+    opts = {'resolve': True, 'blocklist': load_blocklist(Path(__file__).with_name('radio_blocklist.json')), 'zones': Zones(), 'gaz': Gazetteer()}
     if not args.no_word_filter:
         opts['blocked'] = load_word_filter()
         if not opts['blocked']:
@@ -588,6 +682,8 @@ def main(argv=None):
     out = build_output(catalog, state)
     atomic_json(args.output, out)
     size = args.output.stat().st_size
+    lv = place_levels(catalog)
+    print('Places by level: ' + '; '.join(f"{k}: {v['places']} places ({v['places_pct']}%), {v['stations']} stations ({v['stations_pct']}%)" for k, v in lv.items()))
     print(f'{day}: {state["featured"]["code"]} - {out["count"]} countries and territories, {out["stations"]} stations, {size} bytes')
     if size > args.max_bytes:
         print('radio.json is larger than expected; not publishing', file=sys.stderr)

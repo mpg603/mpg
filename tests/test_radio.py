@@ -318,3 +318,53 @@ class TestStreamSafety(unittest.TestCase):
             cat2 = {'groups': {'ID': [{'id': 'a', 'stream': 'https://a.example.org/x'}]}, 'places': {}}
             R.verify_catalog(cat2, R.Path(d) / 'p.json', R.dt.datetime(2026, 12, 2, tzinfo=R.UTC), probe=lambda u: 1 / 0)
             self.assertEqual(cat2['groups'], {})
+
+
+class TestLocalities(unittest.TestCase):
+    CITIES = ['1\tPalembang\tPalembang\t\t-2.9167\t104.7458\tP\tPPLA\tID\t\t32\t\t\t\t1500000',
+              '2\tBogor\tBogor\t\t-6.5944\t106.7892\tP\tPPLA2\tID\t\t30\t\t\t\t950000',
+              '3\tTiny Town\tTiny Town\t\t10.0\t10.0\tP\tPPL\tID\t\t30\t\t\t\t16000']
+
+    def items(self, spec):
+        out = []
+        for i, (c, region) in enumerate(spec):
+            out.append((100 - i, {'id': f's{i}', 'name': f'Radio {i}', 'region': region, 'coords': c, 'tz': None}))
+        return out
+
+    def take(self, seq, limit):
+        return [st for _, st in seq[:limit]]
+
+    def test_city_from_coordinates(self):
+        g = R.Gazetteer(loader=lambda: self.CITIES)
+        near = g.nearest('ID', [-2.95, 104.76])
+        self.assertEqual(near[0], 'Palembang')
+        self.assertIsNone(g.nearest('MY', [-2.95, 104.76]))          # never a city of another country
+        self.assertIsNone(g.nearest('ID', [-4.5, 106.0]))            # nothing within reach: no invented city
+
+    def test_places_levels(self):
+        g = R.Gazetteer(loader=lambda: self.CITIES)
+        spec = [([-2.95, 104.76], 'Sumatera Selatan'), ([-2.90, 104.70], 'Sumatera Selatan'), ([-6.60, 106.80], 'Jawa Barat'),
+                (None, 'Bali'), (None, '')]
+        places = R.build_places(self.items(spec), self.take, None, g, 'ID')
+        by = {p['name']: p for p in places}
+        self.assertEqual(by['Palembang']['level'], 'city')
+        self.assertEqual(len(by['Palembang']['stations']), 2)
+        self.assertEqual(by['Bogor']['level'], 'city')
+        self.assertEqual(by['Bali']['level'], 'region')
+        self.assertEqual(by['Palembang']['coords'], [-2.917, 104.746])
+        lv = R.place_levels({'places': {'ID': places}})
+        self.assertEqual(lv['city']['places'], 2)
+        self.assertEqual(lv['region']['places'], 1)
+
+    def test_stand_in_coordinates_are_not_a_location(self):
+        g = R.Gazetteer(loader=lambda: self.CITIES)
+        spec = [([-2.95, 104.76], 'Sumatera Selatan')] * 3
+        places = R.build_places(self.items(spec), self.take, None, g, 'ID')
+        self.assertEqual([p['level'] for p in places], ['region'])
+
+    def test_no_gazetteer_falls_back_to_regions(self):
+        def boom():
+            raise OSError('offline')
+        g = R.Gazetteer(loader=boom)
+        places = R.build_places(self.items([([-2.95, 104.76], 'Sumatera Selatan')]), self.take, None, g, 'ID')
+        self.assertEqual((places[0]['name'], places[0]['level']), ('Sumatera Selatan', 'region'))

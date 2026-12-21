@@ -119,7 +119,22 @@ def opening(text):
         out += " " + parts[1]
     if len(out) > 700:
         out = out[:700].rsplit(" ", 1)[0].rstrip(",;:") + "…"
-    return out or None
+    return tidy_end(dateline_free(out)) or None
+
+
+def dateline_free(text):
+    """Drops a leading byline and dateline such as 'By: A. Name KOROR, Palau (Dec. 17, 2026) —'."""
+    return re.sub(r"^By:?\s+[^—–]{0,120}?\([^)]{3,30}\d{4}\)\s*[—–-]\s*", "", text or "")
+
+
+def tidy_end(text):
+    """An excerpt never stops mid-sentence: cut back to the last full sentence, or mark the cut with an ellipsis."""
+    if not text or re.search(r"[.!?。…][\"”’)]?$", text):
+        return text
+    cut = max(text.rfind(". "), text.rfind("! "), text.rfind("? "))
+    if cut >= 60:
+        return text[:cut + 1]
+    return text.rstrip(" ,;:—-") + "…"
 
 
 def fuller(desc, paragraphs):
