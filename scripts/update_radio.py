@@ -21,6 +21,8 @@ import socket
 import sys
 import unicodedata
 import urllib.error
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
@@ -325,6 +327,82 @@ def build_places(items, take, zones=None):
     return result
 
 
+STREAM_PATH = re.compile(r'(/stream(/|$|\?)|/listen(/|$)|/live(/|$)|\.(mp3|aac|aacp|ogg|opus|m3u8?|pls|xspf)(\?|$)|[;?&]type=)', re.I)
+
+
+def stream_like(url, stream=None):
+    """True when an address looks like (or is) an audio stream rather than a station's web page."""
+    p = urlsplit(url or '')
+    host = (p.hostname or '').lower()
+    return bool(url) and (url == stream or bool(STREAM_PATH.search(p.path + ('?' + p.query if p.query else '')))
+                          or host.split('.')[0] in ('listen', 'stream', 'streams', 'play', 'radio-stream'))
+
+
+PROBE_TTL = 3 * 86400
+PROBE_MAX = 4000
+
+
+class _Hops(urllib.request.HTTPRedirectHandler):
+    """Follows at most four redirects, and only to public https addresses."""
+    max_redirections = 4
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not https_url(newurl) or not public_host(urlsplit(newurl).hostname, True):
+            raise urllib.error.URLError('redirect to an unsafe address')
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def probe_stream(url, timeout=8):
+    """False when a stream must not be offered: it asks for a login, answers with an error or a web page, or leaves https.
+    None when it simply could not be reached from here (not proof of a fault). No credentials are ever sent."""
+    try:
+        if not https_url(url) or not public_host(urlsplit(url).hostname, True):
+            return False
+        opener = urllib.request.build_opener(_Hops())
+        req = Request(url, headers={'User-Agent': 'RadioSomewhere/1.0 (miguelpg.org)', 'Icy-MetaData': '0', 'Range': 'bytes=0-0'})
+        with opener.open(req, timeout=timeout) as r:
+            final = r.geturl()
+            kind = (r.headers.get('Content-Type') or '').lower()
+            ok = r.status in (200, 206) and bool(https_url(final)) and not r.headers.get('WWW-Authenticate') and 'text/html' not in kind
+            return ok
+    except urllib.error.HTTPError as error:
+        return False if error.code in (401, 403, 404, 407, 410, 451) or error.code >= 500 and error.code != 503 else None
+    except Exception:
+        return None
+
+
+def verify_catalog(catalog, cache_path, now, probe=probe_stream, workers=16):
+    """Drops stations whose streams fail the probe. Results are cached so each run only checks new or stale ones."""
+    cache = read_json(cache_path, {}) or {}
+    t = now.timestamp()
+    stations = {}
+    for lst in list(catalog['groups'].values()) + [x for pl in (catalog.get('places') or {}).values() for p in pl for x in [p['stations']]]:
+        for st in lst:
+            stations[st['id']] = st
+    todo = [st for uid, st in stations.items() if t - (cache.get(uid) or {}).get('t', 0) > PROBE_TTL][:PROBE_MAX]
+    if todo:
+        with ThreadPoolExecutor(workers) as ex:
+            for st, res in zip(todo, ex.map(lambda x: probe(x['stream']), todo)):
+                if res is not None:
+                    cache[st['id']] = {'ok': bool(res), 't': t}
+    bad = {uid for uid, v in cache.items() if v.get('ok') is False}
+    cache = {k: v for k, v in cache.items() if k in stations}
+    atomic_json(cache_path, cache)
+    if bad & set(stations):
+        keep = lambda lst: [st for st in lst if st['id'] not in bad]
+        catalog['groups'] = {c: keep(v) for c, v in catalog['groups'].items() if keep(v)}
+        for c in list(catalog.get('places') or {}):
+            pls = [dict(p, stations=keep(p['stations'])) for p in catalog['places'][c]]
+            pls = [p for p in pls if p['stations']]
+            if pls:
+                catalog['places'][c] = pls
+            else:
+                del catalog['places'][c]
+        for c in [c for c in catalog['groups'] if c not in (catalog.get('places') or {})] if catalog.get('places') else []:
+            catalog['places'][c] = [{'name': c, 'coords': None, 'tz': None, 'stations': catalog['groups'][c]}]
+    return len(bad & set(stations))
+
+
 def simplify(rows, max_per_country=MAX_PER_COUNTRY, resolve=False, blocklist=None, blocked=None, zones=None, now=None, places=None):
     blocklist = blocklist or {'domains': [], 'ids': set()}
     now = now or dt.datetime.now(UTC)
@@ -346,6 +424,8 @@ def simplify(rows, max_per_country=MAX_PER_COUNTRY, resolve=False, blocklist=Non
         if not name or JUNK_NAME.search(name) or not reliable_stream(stream, row):
             continue
         home = https_url(row.get('homepage'))
+        if home and stream_like(home, stream):
+            home = None          # a station's website is never its raw audio address
         if home and (host_is_blocked((urlsplit(home).hostname or '').lower(), blocklist) or not public_host(urlsplit(home).hostname)):
             home = None
         if blocked and blocked(name, row.get('tags'), row.get('language'), row.get('state')):
@@ -498,6 +578,10 @@ def main(argv=None):
             print('The private blocked-word list is missing or unreadable (SOMEWHERE_BLOCKED_WORDS); not refreshing the directory.', file=sys.stderr)
             opts = None
     catalog = update_catalog(args.state_dir / 'radio-catalog.json', args.state_dir / 'radio-status.json', now, **(opts or {})) if opts else keep_old(args.state_dir / 'radio-catalog.json')
+    dropped = verify_catalog(catalog, args.state_dir / 'radio-probe.json', now)
+    if dropped:
+        print(f'{dropped} stations failed the safety probe and were removed.')
+        atomic_json(args.state_dir / 'radio-catalog.json', catalog)
     state_path = args.state_dir / 'radio-state.json'
     state = select_day(catalog, read_json(state_path, {}), day)
     atomic_json(state_path, state)

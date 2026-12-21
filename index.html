@@ -34,7 +34,7 @@ a{color:inherit}
 .cl{position:relative;display:inline-block}.cl .hint{position:absolute;left:100%;top:calc(50% - 8px);margin-left:7px;width:16px;height:16px;font-size:10px}.cap.cap2{margin:16px 0 0}.cap{display:flex;justify-content:center;align-items:center;gap:8px;margin:0 0 10px;font:700 11px/1 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .qrow{display:flex;align-items:center;gap:16px}
 .qrow i{flex:1 1 24px;height:0;border-top:1.5px solid var(--ink)}
-.qrow blockquote{flex:0 1 auto;max-width:48em;margin:0;font:italic 400 17px/1.45 var(--text);color:#403f3b;text-wrap:pretty}
+.qrow blockquote{flex:0 1 auto;max-width:48em;margin:0;font:italic 400 17px/1.45 var(--text);color:#403f3b;text-wrap:balance}
 .qrow blockquote .qo{display:block}.qrow blockquote .qd{display:block;margin:4px 0;font-style:normal;font-size:11px;line-height:1;color:var(--muted)}.qrow blockquote .qe{display:block}.qrow:has(blockquote.two){justify-content:center}.qrow:has(blockquote.two) i{display:none}.qrow blockquote.two{flex:0 1 auto;width:fit-content;max-width:min(100%,40em)}.qrow blockquote .qo,.qrow blockquote .qe,.qrow blockquote .qd{text-align:center}
 @media(min-width:760px){.qrow blockquote.two{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);column-gap:28px;align-items:center;width:100%;max-width:min(100%,1000px)}.qrow blockquote.two .qo{text-align:right}.qrow blockquote.two .qe{text-align:left}.qrow blockquote.two .qd{margin:0;align-self:stretch;width:0;border-left:1px solid var(--line);font-size:0;line-height:0;overflow:hidden}}.qname{margin:6px 0 0;font:400 14px/1.3 var(--text);color:var(--muted)}
 @media(max-width:759px){.qt{margin-top:44px}.qrow blockquote{font-size:15px;line-height:1.45}.qname{font-size:13px}}
@@ -143,7 +143,7 @@ a{color:inherit}
 .chead .hint{position:absolute;right:14px;top:10px}
 .cell iframe{display:block;width:100%;border:0;background:transparent;margin-top:2px}
 .hit{position:absolute;left:0;right:0;top:40px;bottom:46px;z-index:1}
-.more{display:block;position:relative;z-index:2;text-align:center;padding:10px 0 18px;font:700 14px/1 var(--ui);text-decoration:none}
+.more{display:block;position:relative;z-index:2;text-align:center;padding:6px 0 14px;font:700 14px/1 var(--ui);text-decoration:none}
 .more:hover{text-decoration:underline}
 /* layout.js: writing and subway are fixed; the other cards are placed in a random order */
 .col>.wx{width:100%;max-width:none;margin:0}
@@ -308,11 +308,11 @@ addEventListener('resize',under);
 .wx [hidden]{display:none}
 .wx-step{width:34px;height:34px;margin:0 6px;padding:0;border:0;border-radius:50%;background:#ffffff2e;color:#fff;font:400 22px/1 Helvetica,Arial,sans-serif;cursor:pointer}
 .wx-step:hover,.wx-step:focus-visible{background:#ffffff52}
-.wx h2{margin:0 24px 16px;font:800 14px/1.3 var(--ui);letter-spacing:.14em;text-transform:uppercase;text-align:center;text-wrap:balance}
+.wx h2{margin:0 24px 12px;font:800 14px/1.3 var(--ui);letter-spacing:.14em;text-transform:uppercase;text-align:center;text-wrap:balance}
 .wx-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .wx-track::-webkit-scrollbar{display:none}
 .wx-row{flex:0 0 100%;box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;gap:12px;scroll-snap-align:start;scroll-snap-stop:always}
-.wx-nav{display:flex;justify-content:center;align-items:center;gap:4px;margin-top:12px}
+.wx-nav{display:flex;justify-content:center;align-items:center;gap:4px;margin-top:6px}
 .wx-dot{width:20px;height:20px;padding:6px;border:0;background:none;cursor:pointer}
 .wx-dot::before{content:"";display:block;width:8px;height:8px;border-radius:50%;background:#ffffff66}
 .wx-dot[aria-current="true"]::before{background:#fff}
@@ -320,23 +320,23 @@ addEventListener('resize',under);
 .wx-ring{position:absolute;top:14px;right:14px;width:18px;height:18px;transform:rotate(-90deg)}
 .wx-ring circle{fill:none;stroke:#ffffff55;stroke-width:3}
 .wx-ring .wx-fill{stroke:#fff;stroke-dasharray:100;stroke-dashoffset:100}
-.wx-cell{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:14px 8px 8px;border-radius:16px;background:#ffffff24;color:inherit;text-decoration:none;text-align:center;overflow-wrap:anywhere}
+.wx-cell{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:10px 8px 8px;border-radius:16px;background:#ffffff24;color:inherit;text-decoration:none;text-align:center;overflow-wrap:anywhere}
 a.wx-cell:hover,a.wx-cell:focus-visible{background:#ffffff3d}
 .wx-label{font-size:.7rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:#d6e8ff}
-.wx-value{font-size:1.3rem;font-weight:700;line-height:1.3;margin:8px 0 4px}
+.wx-value{font-size:1.3rem;font-weight:700;line-height:1.3;margin:5px 0 3px}
 .wx-value span{display:inline-block;white-space:nowrap}
 .wx-note{font-size:.76rem;color:#d6e8ff}
-.wx-where{padding-top:12px}
-.wx-spot{padding:9px 6px;border-radius:10px;background:#0a2c5740}
+.wx-where{padding-top:8px}
+.wx-spot{padding:7px 4px 0;border-top:1px solid #ffffff3d}
 .wx-place{font-size:.8rem;font-weight:500;line-height:1.35}
-.wx-time{font-size:.72rem;color:#d6e8ff;margin-top:5px}
-.wx-switch{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px auto 0;padding:4px 10px;border:0;background:none;color:#fff;font:600 .76rem/1 "Inter Tight",Helvetica,Arial,sans-serif;cursor:pointer}
+.wx-time{font-size:.72rem;color:#d6e8ff;margin-top:3px}
+.wx-switch{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px auto 0;padding:4px 10px;border:0;background:none;color:#fff;font:600 .76rem/1 "Inter Tight",Helvetica,Arial,sans-serif;cursor:pointer}
 .wx-switch span{opacity:.6}
 .wx-switch[aria-checked="false"] .wx-on-land,.wx-switch[aria-checked="true"] .wx-on-all{opacity:1}
 .wx-switch i{position:relative;width:38px;height:22px;border-radius:11px;background:#ffffff40}
 .wx-switch i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
 .wx-switch[aria-checked="true"] i::after{transform:translateX(16px)}
-.wx-foot{font:400 11px/1.35 var(--ui);margin:14px 4px 0;text-align:center;opacity:.85}
+.wx-foot{font:400 11px/1.35 var(--ui);margin:8px 4px 0;text-align:center;opacity:.85}
 .wx-foot a{color:inherit}
 </style>
 <h2>World Extremes Right Now</h2>
@@ -568,14 +568,15 @@ tick();setInterval(tick,40);
 .wk-sw button{all:unset;box-sizing:border-box;cursor:pointer;padding:7px 16px;border-radius:999px;font:700 12px/1 var(--ui);letter-spacing:.04em;color:#6b6396}
 .wk-sw button[aria-pressed=true]{background:#24204a;color:#fff}
 .wk-sw button:focus-visible{outline:2px solid #4a3fa3;outline-offset:2px}
-.wk-n{display:block;margin-top:12px;text-align:center;font:600 clamp(27px,9.4cqw,44px)/1.05 var(--text);font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.02em;color:#1d1a3b}
+.wk-n{display:block;margin-top:9px;text-align:center;font:600 clamp(27px,9.4cqw,44px)/1.05 var(--text);font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.02em;color:#1d1a3b}
 .wk-sub{display:block;margin-top:6px;text-align:center;font:700 10.5px/1.25 var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .wk-live{display:block;min-height:15px;margin-top:4px;text-align:center;font:400 12px/1.25 var(--ui);color:var(--muted);font-variant-numeric:tabular-nums}
 .wk-live i{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#e0483a;vertical-align:1px;animation:wkpulse 1.8s ease-in-out infinite}
 @keyframes wkpulse{50%{opacity:.3}}
-.wk-pie{display:block;width:min(100%,272px);height:auto;margin:6px auto 0;overflow:visible;touch-action:manipulation}
+.wk-pie{display:block;width:min(100%,348px);height:auto;margin:2px auto 0;overflow:visible;touch-action:manipulation}
 .wk-pie path.s{cursor:pointer;stroke:var(--card);stroke-width:.8;transition:opacity .15s;outline:none}
 .wk-pie.dim path.s{opacity:.3}
+.wk-pie path.s.tiny{stroke:none}
 .wk-pie path.ring{pointer-events:none;stroke:#1d1a3b;stroke-width:2.4;stroke-linejoin:round;transform-origin:100px 100px;transform:scale(1.06)}
 .wk-pie text{text-anchor:middle;pointer-events:none;fill:#1d1a3b}
 .wk-c1{font:700 8.5px var(--ui);letter-spacing:.1em;text-transform:uppercase;fill:var(--muted)!important}
@@ -584,14 +585,14 @@ tick();setInterval(tick,40);
 .wk-c3{font:400 9.5px var(--ui);fill:var(--muted)!important}
 #wk-ca{outline:none}#wk-ca circle{pointer-events:none}#wk-ca[href]{cursor:pointer}#wk-ca[href] circle{pointer-events:all}
 #wk-ca[href]:hover .wk-c2,#wk-ca[href]:focus-visible .wk-c2{text-decoration:underline}
-.wk-find{display:grid;grid-template-columns:34px 1fr 34px;gap:6px;align-items:center;margin-top:12px}
+.wk-find{display:grid;grid-template-columns:34px 1fr 34px;gap:6px;align-items:center;margin-top:8px}
 .wk-find button{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;height:34px;border-radius:999px;border:1px solid var(--line);background:#f4f1fa;cursor:pointer;font:700 18px/1 var(--ui);color:#24204a}
 .wk-find button:hover:not(:disabled){background:#d7d0ec}.wk-find button:disabled{opacity:.35;cursor:default}
 .wk-find button:focus-visible,.wk-find input:focus-visible{outline:2px solid #4a3fa3;outline-offset:2px}
 .wk-find input{box-sizing:border-box;width:100%;min-width:0;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#f4f1fa;font:400 13px/1 var(--ui);color:#1d1a3b}
 .wk-find input::placeholder{color:var(--muted)}
-.wk-fb{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:10px;padding:10px 2px 8px;border-top:1px solid var(--line);cursor:pointer;font:800 11.5px/1.2 var(--ui);letter-spacing:.1em;text-transform:uppercase;color:#1d1a3b}
-.wk-go{display:block;margin-top:12px;padding:11px 16px;border-radius:999px;background:#24204a;color:#fff;text-align:center;text-decoration:none;font:800 13px/1.1 var(--ui);letter-spacing:.04em;transition:background .15s,transform .15s}
+.wk-fb{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:6px;padding:9px 2px 7px;border-top:1px solid var(--line);cursor:pointer;font:800 11.5px/1.2 var(--ui);letter-spacing:.1em;text-transform:uppercase;color:#1d1a3b}
+.wk-go{display:block;margin-top:8px;padding:11px 16px;border-radius:999px;background:#24204a;color:#fff;text-align:center;text-decoration:none;font:800 13px/1.1 var(--ui);letter-spacing:.04em;transition:background .15s,transform .15s}
 .wk-go:hover{background:#3b2f94}.wk-go:active{transform:scale(.98)}.wk-go:focus-visible{outline:2px solid #4a3fa3;outline-offset:2px}
 .wk-fb:focus-visible{outline:2px solid #4a3fa3;outline-offset:2px}
 .wk-fb i{flex:none;width:8px;height:8px;margin-right:4px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .3s}
@@ -638,7 +639,7 @@ tick();setInterval(tick,40);
 (()=>{
 const sec=document.getElementById('wk'),$=i=>document.getElementById(i);
 const URL_='https://raw.githubusercontent.com/mpg603/mpg/wikipedia-data/wikipedia.json';
-const TOPN=36; // languages drawn one by one; every other edition is searchable and in the full ranking
+const TOPN=1e4; // every language edition gets its own slice; there is no combined 'other' bucket
 const COL=['#4a3fa3','#2b6e7f','#b8452c','#5f7a22','#d19a1f','#7b4b8a','#3c8d6e','#c2577a','#58718a','#a65f35','#8a7f2c'],OTHER='#b4afc4';
 const color=i=>i<COL.length?COL[i]:'hsl('+((i*137.508)%360).toFixed(0)+' 46% '+(33+(i%3)*9)+'%)';
 const S={
@@ -707,7 +708,7 @@ function drawPie(){
  const g=$('wk-slices');g.textContent='';ARCS=[];let a=-Math.PI/2;
  OUT.forEach((s,i)=>{
   const a1=a+s.share*Math.PI*2,d=arc(a,Math.min(a1,a+Math.PI*2-1e-4));ARCS.push(d);
-  const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);p.setAttribute('fill',s.color);p.setAttribute('class','s');
+  const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);p.setAttribute('fill',s.color);p.setAttribute('class',s.share<.0025?'s tiny':'s');
   p.setAttribute('role','img');p.setAttribute('aria-label',s.name+', '+fmt(s.val)+', '+pct(s.share));p.dataset.i=i;g.appendChild(p);a=a1;
  });
  /* the grey block is many small editions: thin dividers show each one's own wedge, so it does not read as empty space */
@@ -854,14 +855,14 @@ new MutationObserver(()=>{if(D)renderAll()}).observe(document.documentElement,{a
 
 <section class="nc" id="emp" aria-labelledby="emp-h">
 <style>
-#emp{--card:#012169;--line:#27428d;--muted:#b4c2e6;--ink:#fff;color:#fff;container-type:inline-size;padding:16px 20px 16px}
+#emp{--card:#012169;--line:#27428d;--muted:#b4c2e6;--ink:#fff;color:#fff;container-type:inline-size;padding:16px 20px 13px}
 #emp .nc-h{padding:0 24px}
 #emp .hint{position:absolute;z-index:3;top:13px;right:14px;color:var(--muted)}
 #emp .hint:hover,#emp .hint:focus-visible,#emp .hint[aria-expanded=true]{color:#fff}
 #emp .hint-note{margin:10px 0 0;text-align:center;color:#fff;border-color:#c8102e}
 .emp-jack{height:8px;margin:12px 0 0;border-radius:2px;background:linear-gradient(#fff 0 3px,#c8102e 3px 5px,#fff 5px 8px)}
-.emp-l{margin:12px 0 0;font:700 10.5px/1.25 var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.emp-row{display:grid;grid-template-columns:1fr 1fr 1.3fr;margin-top:12px;container-type:inline-size}
+.emp-l{margin:9px 0 0;font:700 10.5px/1.25 var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.emp-row{display:grid;grid-template-columns:1fr 1fr 1.3fr;margin-top:9px;container-type:inline-size}
 .emp-col{min-width:0;padding:0 3px}
 .emp-col+.emp-col{border-left:1px solid var(--line)}
 .emp-n{display:block;font:600 clamp(17px,7.4cqw,30px)/1.1 var(--text);font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.02em;white-space:nowrap}
@@ -869,10 +870,10 @@ new MutationObserver(()=>{if(D)renderAll()}).observe(document.documentElement,{a
 .emp-w{margin:12px 0 0;font:400 12px/1.4 var(--ui);color:var(--muted);text-wrap:balance}
 .emp-w b{font-weight:700;color:#fff}
 .emp-km{display:block;margin-top:10px;font:600 clamp(26px,10cqw,44px)/1.05 var(--text);font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.02em}
-.emp-of{display:block;margin-top:6px;font:400 12px/1.3 var(--ui);color:var(--muted)}
-.emp-bar{height:10px;margin-top:12px;border-radius:5px;overflow:hidden;background:#020E30}
+.emp-of{display:block;margin-top:4px;font:400 12px/1.3 var(--ui);color:var(--muted)}
+.emp-bar{height:10px;margin-top:9px;border-radius:5px;overflow:hidden;background:#020E30}
 .emp-bar{position:relative}.emp-bar i{display:block;height:100%;width:0;border-radius:0;background:linear-gradient(to bottom,#FFFFFF 0 35%,#C8102E 35% 65%,#FFFFFF 65% 100%);transition:width .6s ease}
-.emp-map{display:block;width:100%;height:auto;margin:12px 0 0;border-radius:10px;overflow:visible;touch-action:manipulation}
+.emp-map{display:block;width:100%;height:auto;margin:9px 0 0;border-radius:10px;overflow:visible;touch-action:manipulation}
 .emp-map .sea{fill:#011a57}
 .emp-map .land{fill:#E9D7A2}
 .emp-map .landn{fill:#263B60;stroke:#8da3cf;stroke-opacity:.55;stroke-width:.35;pointer-events:none}
@@ -893,12 +894,12 @@ new MutationObserver(()=>{if(D)renderAll()}).observe(document.documentElement,{a
 .emp-map .d .hit{fill:transparent}
 .emp-map .d.sel .dot,.emp-map .d:focus-visible .dot,.emp-map .d.sel .sq,.emp-map .d:focus-visible .sq{stroke-width:1.6;fill:#ff3b57}
 .emp-map .d.sel .halo{fill-opacity:.55}
-.emp-cap{min-height:34px;margin:6px 0 0;font:400 12.5px/1.35 var(--ui);color:var(--muted);text-wrap:balance}
+.emp-cap{min-height:34px;margin:4px 0 0;font:400 12.5px/1.35 var(--ui);color:var(--muted);text-wrap:balance}
 .emp-cap b{color:#fff;font-weight:700}
 .emp-cap i{display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:50%;background:#e4233f;border:1px solid #fff;vertical-align:0}
 .emp-cap i.on{box-shadow:0 0 0 3px rgba(255,255,255,.45)}
 .emp-cap i.dk,.emp-lg i.dk{border-radius:1px;transform:rotate(45deg) scale(.85);background:#c8102e}
-.emp-lg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:8px 0 0;font:400 11.5px/1.2 var(--ui);color:var(--muted)}
+.emp-lg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:6px 0 0;font:400 11.5px/1.2 var(--ui);color:var(--muted)}
 .emp-lg span{display:inline-flex;align-items:center}
 .emp-lg em,.emp-tg em{font-style:normal}
 .emp-lg i{display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:50%;background:#e4233f;border:1px solid #fff}
@@ -1359,7 +1360,10 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()})
 .ipa-info p+p{margin-top:3px}
 .ipa-info p:empty{display:none}
 .ipa-also{font-size:14px;color:var(--muted)}
-.ipa-btns{display:flex;align-items:baseline;gap:18px;margin-top:10px}
+.ipa-btns{display:flex;align-items:center;gap:18px;margin-top:12px}
+.ipa-btns #ipa-play{display:inline-flex;align-items:center;gap:8px;padding:10px 18px 10px 14px;border-radius:999px;background:var(--ink);color:var(--card);font:700 15px/1 var(--text);text-decoration:none}
+.ipa-btns #ipa-play:hover{filter:brightness(1.25)}
+.ipa-btns #ipa-play:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .ipa-btns button{font:400 15px/1 var(--text);color:var(--ink);background:none;border:0;padding:8px 0;cursor:pointer;text-decoration:underline;text-decoration-color:#c9c3ad;text-underline-offset:4px}
 .ipa-btns button:hover{text-decoration-color:var(--ink)}
 .ipa-btns a{margin-left:auto;font:400 10px/1 var(--text);color:#9b998f;text-decoration:none}
@@ -1372,7 +1376,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()})
 <div><p class="ipa-name" id="ipa-name"></p><p class="ipa-how" id="ipa-how"></p></div>
 </div>
 <div class="ipa-info"><p id="ipa-ex"></p><p class="ipa-also" id="ipa-also"></p></div>
-<div class="ipa-btns"><button type="button" id="ipa-play">&#9654;&#xFE0E; Listen</button><button type="button" id="ipa-next">Random sound</button><a id="ipa-src" target="_blank" rel="noopener">Audio: Commons</a></div>
+<div class="ipa-btns"><button type="button" id="ipa-play"><svg viewBox="0 0 24 20" width="22" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="6" r="3.4" fill="currentColor" stroke="none"/><path d="M1.6 18c.4-4 3-6.2 6.4-6.2s6 2.2 6.4 6.2" fill="currentColor" stroke="none"/><path d="M15.4 3.6a4.6 4.6 0 0 1 0 6.8M18.6 1.4a8 8 0 0 1 0 11.2"/></svg><span>Listen</span></button><button type="button" id="ipa-next">Random sound</button><a id="ipa-src" target="_blank" rel="noopener">Audio: Commons</a></div>
 <script>
 (()=>{
 // [symbol, name / Commons file, how, language, word, IPA, meaning, other languages]
@@ -1693,16 +1697,18 @@ if(saved?.a&&Date.now()-saved.t<6*3600e3)return;
 #iss{--card:#14223f;--line:#2b3f66;--muted:#9fb0cf;--ink:#f3efe2}
 #iss .hint{position:absolute;top:13px;right:14px;color:var(--muted)}
 #iss .hint:hover,#iss .hint[aria-expanded=true]{color:var(--ink)}
-#iss-map{display:block;width:100%;aspect-ratio:12/5;margin:14px 0 0}
-.iss-where{margin:14px 0 0;min-height:calc(2.3em * 25 / 16 + 1.25em + 4px);display:flex;flex-direction:column;justify-content:center}
+#iss-map{display:block;width:100%;aspect-ratio:12/5;margin:10px 0 0}
+.iss-where{margin:8px 0 0;min-height:70px;display:flex;flex-direction:column;justify-content:center}
 .iss-over{display:block;margin:0;font:600 25px/1.15 var(--text);text-wrap:balance}
 .iss-reg{display:block;margin:4px 0 0;font:italic 400 16px/1.25 var(--text);color:#d8d3c4;text-wrap:balance}
 .iss-reg:empty{display:none}
-.iss-k{display:block;margin:7px 0 0;font:700 11px/1.3 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-#iss .hu-row{margin-top:16px}
+.iss-k{display:block;margin:5px 0 0;font:700 11px/1.3 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+#iss .hu-row{margin-top:10px}
 #iss .hu-col+.hu-col{border-left-color:var(--line)}
-#iss .iss-sun{margin:14px 0 0;min-height:calc(2 * 1.35 * 15px);font:italic 400 15px/1.35 var(--text);color:#d8d3c4}
+#iss .iss-sun{margin:8px 0 0;min-height:calc(1.35 * 15px);font:italic 400 15px/1.35 var(--text);color:#d8d3c4}
 #iss .nc-foot a{color:inherit}
+#iss .nc-foot{margin-top:10px}
+@media(max-width:520px){#iss .iss-sun{min-height:calc(2 * 1.35 * 15px)}}
 </style>
 <span class="nc-h" id="iss-h" role="heading" aria-level="2" style="display:block">Space Station</span>
 <button class="hint" id="iss-q" type="button" aria-expanded="false" aria-label="About this" data-tip="The International Space Station circles Earth about every 93 minutes. The bright dots on the map are where it is daytime. The dotted line is where it will pass next.">?</button>
@@ -1885,9 +1891,9 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 #rd .nc-h{padding:0 26px;text-align:center;color:var(--ink);font:800 12.5px/1.1 var(--ui);letter-spacing:.1em}
 #rd .hint{position:absolute;z-index:3;top:8px;right:14px;width:18px;height:18px;font-size:10px;color:var(--ink);opacity:.9}
 #rd .hint-note{margin:10px 0 0;text-align:left;color:var(--ink);border-color:currentColor}
-.rd-top{display:grid;grid-template-columns:minmax(80px,27%) minmax(0,1fr);gap:14px;margin-top:11px;align-items:center}
+.rd-top{display:grid;grid-template-columns:minmax(80px,27%) minmax(0,1fr);gap:14px;margin-top:8px;align-items:center}
 .rd-grille{box-sizing:border-box;width:calc(100% - 10px);aspect-ratio:1;margin:5px;border-radius:50%;background-color:var(--grille);background-image:radial-gradient(circle,#070606 0 1.7px,rgba(255,255,255,.22) 2.1px 2.7px,transparent 3.1px);background-size:8.5px 8.5px;background-position:center;box-shadow:0 0 0 4px var(--face)}
-.rd-disp{min-width:0;margin:3px;padding:9px 11px 8px;border-radius:12px;background:var(--disp);color:var(--lit-off);box-shadow:0 0 0 3px var(--face)}
+.rd-disp{min-width:0;margin:3px;padding:7px 11px 6px;border-radius:12px;background:var(--disp);color:var(--lit-off);box-shadow:0 0 0 3px var(--face)}
 #rd.on .rd-disp{color:var(--lit)}
 .rd-l1{display:flex;align-items:center;gap:7px;min-height:22px}
 .rd-flag{flex:none;display:inline-flex;align-items:center;font-size:17px;line-height:1}
@@ -1896,18 +1902,18 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 .rd-time{flex:none;font:700 13px/1 var(--ui);font-variant-numeric:tabular-nums}
 .rd-time:empty{display:none}
 .rd-ctx{margin:2px 0 0;min-height:1.3em;font:700 11.5px/1.3 var(--ui);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.95}
-.rd-station{margin:4px 0 0;min-height:2.4em;font:700 clamp(14px,4.2cqw,16.5px)/1.2 var(--ui);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
-.rd-l4{margin:4px 0 0;display:flex;align-items:center;gap:7px;font:700 12px/1.2 var(--ui)}
+.rd-station{margin:2px 0 0;min-height:2.4em;font:700 clamp(14px,4.2cqw,16.5px)/1.2 var(--ui);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.rd-l4{margin:2px 0 0;display:flex;align-items:center;gap:7px;font:700 12px/1.2 var(--ui)}
 .rd-lamp{width:9px;height:9px;border-radius:50%;flex:none;border:1.5px solid currentColor;background:transparent}
 .rd-lamp.lit{background:var(--lit);border-color:var(--lit)}
-.rd-face{margin-top:12px}
+.rd-face{margin-top:9px}
 .rd-keys{display:flex;gap:5px}
 .rd-key{all:unset;box-sizing:border-box;flex:1 1 0;min-width:0;height:32px;display:flex;align-items:center;justify-content:center;border-radius:7px;background:var(--key);color:var(--key-ink);font:800 12px/1 var(--ui);cursor:pointer;box-shadow:0 2px 0 var(--key-edge);-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;transition:transform .07s,box-shadow .07s}
 .rd-key[aria-pressed=true]{background:var(--sel);color:var(--sel-ink);transform:translateY(1px);box-shadow:0 0 0 2px var(--case),0 0 0 4px var(--ink);position:relative;z-index:1}
 .rd-key[aria-pressed=true]::after{content:"";position:absolute;left:30%;right:30%;bottom:4px;height:2px;border-radius:2px;background:currentColor}
 .rd-key:disabled{cursor:default;background:var(--case-d);box-shadow:none;color:transparent;opacity:.5}
 .rd-key:not(:disabled):active{transform:translateY(1px);box-shadow:0 1px 0 var(--key-edge)}
-.rd-ctl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding:0 2px}
+.rd-ctl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:0 2px}
 .rd-cell{display:flex;flex-direction:column;align-items:center;gap:8px}
 .rd-lab{font:700 9.5px/1 var(--ui);letter-spacing:.08em;color:var(--ink)}
 .rd-btn{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;transition:transform .07s,box-shadow .07s}
@@ -1930,7 +1936,7 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 .rd-world{width:60px;height:38px;border-radius:9px;background:var(--key);color:var(--key-ink);box-shadow:0 3px 0 var(--key-edge)}
 .rd-world svg{width:22px;height:22px}
 .rd-world:active{transform:translateY(2px);box-shadow:0 1px 0 var(--key-edge)}
-.rd-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;column-gap:10px;margin-top:9px;padding-top:4px;border-top:1px solid var(--case-d);font:400 11.5px/1.3 var(--ui);color:var(--ink)}
+.rd-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;column-gap:10px;margin-top:6px;padding-top:3px;border-top:1px solid var(--case-d);font:400 11.5px/1.3 var(--ui);color:var(--ink)}
 .rd-foot a{color:inherit;text-decoration:underline;text-underline-offset:2px;display:inline-flex;align-items:center;min-height:28px}
 .rd-foot a[hidden],.rd-foot span[hidden]{display:none}
 .rd-today{all:unset;box-sizing:border-box;margin-left:10px;cursor:pointer;text-decoration:underline;text-underline-offset:2px;min-height:28px;display:inline-flex;align-items:center}
@@ -2091,7 +2097,7 @@ function paint(jump){
   el.map.textContent=tx('map')+' ↗';el.home.textContent=tx('home')+' ↗';
   const pt=s.coords||sp.coords;
   el.map.href=pt?'https://www.google.com/maps/place/'+pt.join(',')+'/@'+pt.join(',')+',6z':'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([place,label].filter(Boolean).join(', '));
-  if(s.homepage){el.home.href=s.homepage;el.home.hidden=false;el.sep.hidden=false}else{el.home.removeAttribute('href');el.home.hidden=true;el.sep.hidden=true}
+  if(s.homepage&&safeHome(s.homepage,s.stream)){el.home.href=s.homepage;el.home.hidden=false;el.sep.hidden=false}else{el.home.removeAttribute('href');el.home.hidden=true;el.sep.hidden=true}
   turnDial(jump);
   const f=data&&data.featured,away=!!(f&&!(code===f.code&&s.id===f.station.id));el.today.hidden=!away;
   el.keys.querySelectorAll('.rd-key').forEach((b,i)=>{if(!b.disabled)b.setAttribute('aria-pressed',i===idx?'true':'false')});
@@ -2168,18 +2174,23 @@ function report(){   /* one best-effort listening report per successful tune-in,
   if(reported===token)return;reported=token;
   try{fetch('https://all.api.radio-browser.info/json/url/'+encodeURIComponent(cur.list[cur.idx].id),{keepalive:true,mode:'no-cors'}).catch(()=>{})}catch(e){}
 }
+/* a stream is accepted only as a plain https address without embedded credentials */
+function safeStream(u){try{const p=new URL(u);return p.protocol==='https:'&&!p.username&&!p.password}catch(e){return false}}
+/* a station's website link must be a web page: never the audio address itself or something shaped like one */
+function safeHome(h,stream){try{const p=new URL(h);return p.protocol==='https:'&&!p.username&&!p.password&&h!==stream&&!/(\/stream(\/|$)|\/listen(\/|$)|\.(mp3|aac|aacp|ogg|opus|m3u8?|pls|xspf)$)/i.test(p.pathname)&&!/^(listen|stream|streams|play)\./i.test(p.hostname)}catch(e){return false}}
 async function tune(){
   const s=cur.list[cur.idx],my=++token,a=ensureAudio();
   clearTimeout(to);setState('tuning');
-  a.src=s.stream;   /* the only place a station address is ever given to the player */
+  if(!safeStream(s.stream)){stop();failed.add(s.id);setState('fail');return}
+  a.src=s.stream;   /* the only place a station address is ever given to the player; it is never opened as a page */
   to=setTimeout(()=>{if(my===token&&state==='tuning'){stop();failed.add(s.id);setState('fail')}},12000);
   try{await a.play();clearTimeout(to)}
   catch(e){if(my!==token)return;clearTimeout(to);stop();failed.add(s.id);setState('fail')}
 }
 function powerBtn(){
-  if(powered){powered=false;stop();setState('off');return}
+  if(powered){powered=false;click();stop();setState('off');return}
   if(!cur)return;
-  powered=true;
+  powered=true;feedback();
   if(failed.has(cur.list[cur.idx].id)){   /* this press is an explicit request, so another channel of the same country may be tried */
     const n=cur.list.length;let k=-1;for(let i=1;i<=n;i++){const j=(cur.idx+i)%n;if(!failed.has(cur.list[j].id)){k=j;break}}
     if(k<0){failed.clear();k=cur.idx}cur.idx=k;paint()}
@@ -2760,7 +2771,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')notes.forEach((n,b)=
 })();
 </script>
 <script>
-const Q=[{"q": "Why not go out on a limb? Isn't that where the fruit is?", "by": "Frank Scully"}, {"q": "Never trust a computer you can't throw out a window.", "by": "Steve Wozniak"}, {"q": "The past is a foreign country: they do things differently there.", "by": "L. P. Hartley"}, {"q": "The donkey is the same donkey; only the saddle has changed.", "by": "Tajik proverb"}, {"q": "Rewards and punishments are the lowest form of education.", "by": "Zhuangzi", "o": "賞罰利害，五刑之辟，教之末也。", "l": "zh"}, {"q": "I like work: it fascinates me. I can sit and look at it for hours.", "by": "Jerome K. Jerome"}, {"q": "What gunpowder did for war, the printing press has done for the mind.", "by": "Wendell Phillips"}, {"q": "I know the human being and fish can coexist peacefully.", "by": "George W. Bush"}, {"q": "Unlike rain, misfortune gives no warning.", "by": "Trinidadian French Creole proverb", "o": "Malhè pa ka chajé kon lapli.", "l": "acf"}, {"q": "The man who moves a mountain begins by carrying away small stones.", "by": "Attributed to Confucius"}, {"q": "The whole is greater than the sum of its parts.", "by": "Attributed to Aristotle"}, {"q": "Do not throw the arrow which will return against you.", "by": "Kurdish proverb"}, {"q": "Tell me what you eat, and I will tell you what you are.", "by": "Jean Anthelme Brillat-Savarin", "o": "Dis-moi ce que tu manges, je te dirai ce que tu es.", "l": "fr"}, {"q": "There are two classes of people in the world: those who constantly divide the people of the world into two classes, and those who do not.", "by": "Robert Benchley"}, {"q": "As to diseases make a habit of two things: to help, or at least, to do no harm.", "by": "Hippocrates", "o": "ἀσκεῖν περὶ τὰ νοσήματα δύο, ὠφελεῖν ἢ μὴ βλάπτειν.", "l": "grc"}, {"q": "The future is already here — it's just not very evenly distributed.", "by": "William Gibson"}, {"q": "The real problem is not whether machines think, but whether men do.", "by": "B. F. Skinner"}, {"q": "The challenge is how to reconcile cultural identity with political belonging, and a common past with a shared future.", "by": "Mahmood Mamdani", "src": "Slow Poison, 2025."}, {"q": "We are feelings, and we have human beings.", "by": "Mariano Rajoy", "o": "Somos sentimientos y tenemos seres humanos.", "l": "es"}, {"q": "There are those who do not realize that one day we all must die. But those who do realize this settle their quarrels.", "by": "Dhammapada, verse 6", "o": "Pare ca na vijānanti, mayamettha yamāmase; ye ca tattha vijānanti, tato sammanti medhagā.", "l": "pi"}, {"q": "What do you mean, what am I thinking? I just do it.", "by": "Kim Yuna", "o": "무슨 생각을 해? 그냥 하는 거지.", "l": "ko"}, {"q": "You can't direct the wind, but you can adjust your sails.", "by": "Unknown"}, {"q": "End of quotation.", "by": "Mariano Rajoy", "o": "Fin de la cita.", "l": "es"}, {"q": "We have specialized in becoming instruments of our instruments.", "by": "Eduardo Galeano"}, {"q": "One doesn't discover new lands without losing sight of the shore.", "by": "André Gide", "o": "On ne découvre pas de terre nouvelle sans consentir à perdre de vue, d’abord et longtemps, tout rivage.", "l": "fr"}, {"q": "Language, even more than color, defines who you are to people.", "by": "Trevor Noah"}, {"q": "And them that take the sword shall perish by the sword.", "by": "Matthew 26:52", "o": "πάντες γὰρ οἱ λαβόντες μάχαιραν ἐν μαχαίρῃ ἀπολοῦνται", "l": "grc"}, {"q": "There are four kinds of homicide: felonious, excusable, justifiable, and praiseworthy, but it makes no great difference to the person slain whether he fell by one kind or another—the classification is for advantage of the lawyers.", "by": "Ambrose Bierce"}, {"q": "Astronomy compels the soul to look upwards and leads us from this world to another.", "by": "Plato", "o": "αὕτη γε ἀναγκάζει ψυχὴν εἰς τὸ ἄνω ὁρᾶν καὶ ἀπὸ τῶν ἐνθένδε ἐκεῖσε ἄγει.", "l": "grc"}, {"q": "Without doubt, one is not wise.", "by": "Tage Danielsson", "o": "Utan tvivel är man inte klok.", "l": "sv", "src": "Tankar från roten, 1974."}, {"q": "Everywhere is walking distance if you’ve got the time.", "by": "Steven Wright"}, {"q": "What do they know of cricket who only cricket know?", "by": "C. L. R. James", "src": "Beyond a Boundary, 1963."}, {"q": "Fine words butter no parsnips.", "by": "English proverb"}, {"q": "We will make electricity so cheap that only the rich will burn candles.", "by": "Thomas Edison"}, {"q": "A house is just a pile of stuff with a cover on it.", "by": "George Carlin"}, {"q": "There is no such thing as absolute dirt: it exists in the eye of the beholder.", "by": "Mary Douglas"}, {"q": "A true friend is not one who smears you with honey, but one who tells you the truth.", "by": "Ukrainian proverb", "o": "Не той друг, хто медом маже, а той, хто правду каже.", "l": "uk"}, {"q": "A mouse born in a mill is not afraid of thunder.", "by": "Uzbek proverb"}, {"q": "Corporation, n. An ingenious device for obtaining individual profit without individual responsibility.", "by": "Ambrose Bierce"}, {"q": "The future will be better tomorrow.", "by": "Dan Quayle"}, {"q": "A man does not have himself killed for a half-pence a day or for a petty distinction. You must speak to the soul in order to electrify him.", "by": "Napoleon Bonaparte"}, {"q": "Tonight’s forecast: dark.", "by": "George Carlin"}, {"q": "An enraged wild boar is scarier than a tiger.", "by": "Korean proverb"}, {"q": "Nothing travels faster than the speed of light with the possible exception of bad news, which obeys its own special laws.", "by": "Douglas Adams"}, {"q": "The weakness of this sort of structure of course is that the whole thing hangs on an agreement, and there is nothing more likely to start disagreement among people or countries than an agreement.", "by": "E. B. White"}, {"q": "If music be the food of love, play on.", "by": "William Shakespeare"}, {"q": "Only those who enter your house can reveal your secrets.", "by": "Yemeni Arabic proverb"}, {"q": "True glory consists in doing what deserves to be written, in writing what deserves to be read.", "by": "Pliny the Younger"}, {"q": "If you speak the truth, have a foot in the stirrup.", "by": "Turkish proverb", "o": "Doğru söyleyenin bir ayağı üzengide gerek.", "l": "tr"}, {"q": "In his mother's eyes, a monkey is a gazelle.", "by": "Syrian Arabic proverb", "o": "القرد بعين أمه غزال.", "l": "ar"}, {"q": "The more carefully people plan, the more effectively chance can strike them.", "by": "Friedrich Dürrenmatt", "o": "Je planmässiger die Menschen vorgehen, desto wirksamer vermag sie der Zufall zu treffen.", "l": "de", "src": "Twenty-One Points on The Physicists, 1962."}, {"q": "The Earth is the cradle of the mind, but one cannot eternally live in a cradle.", "by": "Konstantin Tsiolkovsky", "o": "Земля — колыбель разума, но нельзя вечно жить в колыбели.", "l": "ru"}, {"q": "Everything in life is somewhere else, and you get there in a car.", "by": "E. B. White"}, {"q": "It is not the strongest of the species that survive, but the one most responsive to change.", "by": "Paraphrase of Charles Darwin's ideas"}, {"q": "You say that you think, therefore you are. But thinking belongs in the depths of the earth.", "by": "Konai Helu Thaman", "src": "Thinking."}, {"q": "The one who asks does not get poisoned by mushrooms.", "by": "Bemba proverb", "o": "Kabusha takolelwe bowa.", "l": "bem"}, {"q": "I almost always find my errors productive.", "by": "Namwali Serpell"}, {"q": "The eyes of the hunter redden just as those of the hunted.", "by": "Ugandan proverb", "o": "Amaaso agamyuka omutezi, ge gamyuka n’akasolo.", "l": "lg"}, {"q": "Cauliflower is nothing but cabbage with a college education.", "by": "Mark Twain"}, {"q": "But I am very poorly today & very stupid & hate everybody & everything.", "by": "Charles Darwin"}, {"q": "If someone tells you that laughter kills the heart, leave them: it's their company that will kill you, not laughter.", "by": "Aisha Sultan"}, {"q": "It is from their foes, not their friends, that cities learn the lesson of building high walls.", "by": "Aristophanes"}, {"q": "Want a good mentor? Start by being a good mentee.", "by": "Fast Company headline"}, {"q": "One finger cannot crush a louse.", "by": "Shona proverb", "o": "Chara chimwe hachitswanyi inda.", "l": "sn"}, {"q": "Always go to other people's funerals; otherwise they won't go to yours.", "by": "Yogi Berra"}, {"q": "I must study politics and war that my sons may have liberty to study mathematics and philosophy.", "by": "John Adams"}, {"q": "I will do everything possible, and even the impossible, if the impossible is also possible.", "by": "Mariano Rajoy", "o": "Haré todo lo posible e incluso lo imposible, si también lo imposible es posible.", "l": "es"}, {"q": "A nation is not a museum, but a collective work permanently under construction.", "by": "Pope Francis"}, {"q": "There is no wealth like knowledge, no poverty like ignorance.", "by": "Ali ibn Abi Talib"}, {"q": "Words have the power to both destroy and heal. When words are both true and kind, they can change our world.", "by": "Attributed to Buddha"}, {"q": "I don’t like words that hide the truth. I don’t like words that conceal reality.", "by": "George Carlin"}, {"q": "I have a large seashell collection, which I keep scattered on beaches all over the world. Maybe you’ve seen it?", "by": "Steven Wright"}, {"q": "As Galileo used to say, movement always accelerates when it is about to stop.", "by": "Mariano Rajoy", "o": "Como decía Galileo, el movimiento siempre se acelera cuando se va a detener.", "l": "es"}, {"q": "Something truly remarkable has happened: I've written it down here, and I can't read my own handwriting.", "by": "Mariano Rajoy", "o": "Me ha pasado una cosa verdaderamente notable, que lo he escrito aquí y no entiendo mi letra.", "l": "es"}, {"q": "Any sufficiently advanced technology is indistinguishable from magic.", "by": "Arthur C. Clarke"}, {"q": "I have gained this by philosophy: that I do without being commanded what others do only from fear of the law.", "by": "Aristotle"}, {"q": "I'm not young enough to know everything.", "by": "J. M. Barrie"}, {"q": "Sometime during my life, toilet paper became bathroom tissue, false teeth became dental appliances, the dump became the landfill, partly cloudy became partly sunny.", "by": "George Carlin"}, {"q": "To bring about the rule of righteousness in the land, so that the strong should not harm the weak.", "by": "Code of Hammurabi"}, {"q": "Whoever does not know the falcon will roast it.", "by": "Emirati proverb", "o": "اللي ما يعرف الصقر يشويه", "l": "ar"}, {"q": "People say we’re just passing through this world. I say this world also runs us over.", "by": "Zhu Deyong (朱德庸)", "o": "別人說，我們的人生，只是從這個世界路過。我說，我們的人生，還會被這個世界輾過。", "l": "zh"}, {"q": "Opera is when a tenor and soprano want to make love, but are prevented from doing so by a baritone.", "by": "Attributed to George Bernard Shaw"}, {"q": "You should hammer your iron when it is glowing hot.", "by": "Publilius Syrus"}, {"q": "For everything there is a season and a time for every purpose under heaven.", "by": "Ecclesiastes 3:1", "o": "לַכֹּל זְמָן, וְעֵת לְכָל־חֵפֶץ תַּחַת הַשָּׁמָיִם", "l": "he"}, {"q": "And on the pedestal these words appear: 'My name is Ozymandias, king of kings: Look on my works, ye Mighty, and despair!' Nothing beside remains.", "by": "Percy Bysshe Shelley"}, {"q": "The bureaucracy is expanding to meet the needs of the expanding bureaucracy.", "by": "Unknown"}, {"q": "Art for art's sake is an empty phrase. Art for the sake of truth, art for the sake of the good and the beautiful, that is the faith I am searching for.", "by": "George Sand", "o": "L’art pour l’art est un vain mot. L’art pour le vrai, l’art pour le beau et le bon, voilà la religion que je cherche.", "l": "fr"}, {"q": "Beep... beep... beep... beep...", "by": "Sputnik I"}, {"q": "He who enters the conclave as pope leaves it as a cardinal.", "by": "Italian conclave proverb", "o": "Chi entra papa in conclave ne esce cardinale.", "l": "it"}, {"q": "All the world's a stage, and all the men and women merely players. They have their exits and their entrances; and one man in his time plays many parts.", "by": "William Shakespeare"}, {"q": "A conclusion is the place where you got tired thinking.", "by": "Martin H. Fischer"}, {"q": "There is no better way to instill an inferiority complex in a people than to teach them history in which only the heroes of another people are praised.", "by": "Anton de Kom", "o": "Geen beter middel om het minderwaardigheidsgevoel bij een ras aan te kweeken, dan dit geschiedenisonderwijs waarbij uitsluitend de zonen van een ander volk worden genoemd en geprezen.", "l": "nl", "src": "Wij slaven van Suriname, 1934."}, {"q": "A designer knows he has achieved perfection not when there is nothing left to add, but when there is nothing left to take away.", "by": "Antoine de Saint-Exupéry", "o": "Il semble que la perfection soit atteinte non quand il n’y a plus rien à ajouter, mais quand il n’y a plus rien à retrancher.", "l": "fr"}, {"q": "To live like a tree, solitary and free, and like a forest, in brotherhood.", "by": "Nâzım Hikmet", "o": "Yaşamak bir ağaç gibi tek ve hür / ve bir orman gibi kardeşçesine.", "l": "tr", "src": "Davet."}, {"q": "Some books are to be tasted, others to be swallowed, and some to be chewed and digested.", "by": "Francis Bacon"}, {"q": "The wisest men follow their own direction.", "by": "Euripides"}, {"q": "A canoe with torn sails cannot capture fair winds.", "by": "Tongan proverb", "o": "Matangi lelei tō ki he lā mahaehae.", "l": "to"}, {"q": "An escalator can never break: it can only become stairs.", "by": "Mitch Hedberg"}, {"q": "Victorious warriors win first and then go to war, while defeated warriors go to war first and then seek to win.", "by": "Sun Tzu", "o": "勝兵先勝而後求戰，敗兵先戰而後求勝。", "l": "zh"}, {"q": "‘We're plowing,’ said the fly, sitting on the ox’s horn.", "by": "Uruguayan proverb"}],POOL=["lunar", "maya-long-count", "french-republican", "pawukon", "byzantine", "burmese", "chinese", "international-fixed", "akan", "tonalpohualli", "tzolkin", "persian", "javanese", "discordian", "darian", "julian", "thai", "amazigh", "hindu", "armenian", "bahai", "coptic", "gregorian", "babylonian", "soviet", "islamic", "japanese", "haab", "hebrew", "old-icelandic", "bengali", "ethiopian", "tibetan", "zoroastrian", "saka", "xiuhpohualli", "roman"],H={"gregorian": 469, "julian": 469, "roman": 427, "byzantine": 474, "old-icelandic": 533, "french-republican": 505, "coptic": 474, "ethiopian": 474, "amazigh": 474, "armenian": 550, "hebrew": 525, "babylonian": 468, "islamic": 520, "persian": 474, "zoroastrian": 503, "bahai": 474, "saka": 474, "hindu": 518, "bengali": 502, "chinese": 571, "tibetan": 567, "japanese": 474, "burmese": 538, "thai": 474, "javanese": 578, "pawukon": 447, "maya-long-count": 472, "tzolkin": 451, "haab": 427, "tonalpohualli": 451, "xiuhpohualli": 427, "akan": 492, "soviet": 618, "international-fixed": 469, "discordian": 469, "lunar": 427, "darian": 474},DIAL=300;
+const Q=[{"q": "Why not go out on a limb? Isn't that where the fruit is?", "by": "Frank Scully"}, {"q": "Never trust a computer you can't throw out a window.", "by": "Steve Wozniak"}, {"q": "The past is a foreign country: they do things differently there.", "by": "L. P. Hartley"}, {"q": "The donkey is the same donkey; only the saddle has changed.", "by": "Tajik proverb"}, {"q": "Rewards and punishments are the lowest form of education.", "by": "Zhuangzi", "o": "賞罰利害，五刑之辟，教之末也。", "l": "zh"}, {"q": "I like work: it fascinates me. I can sit and look at it for hours.", "by": "Jerome K. Jerome"}, {"q": "What gunpowder did for war, the printing press has done for the mind.", "by": "Wendell Phillips"}, {"q": "I know the human being and fish can coexist peacefully.", "by": "George W. Bush"}, {"q": "Unlike rain, misfortune gives no warning.", "by": "Trinidadian French Creole proverb", "o": "Malhè pa ka chajé kon lapli.", "l": "acf"}, {"q": "The man who moves a mountain begins by carrying away small stones.", "by": "Attributed to Confucius"}, {"q": "The whole is greater than the sum of its parts.", "by": "Attributed to Aristotle"}, {"q": "Do not throw the arrow which will return against you.", "by": "Kurdish proverb"}, {"q": "Tell me what you eat, and I will tell you what you are.", "by": "Jean Anthelme Brillat-Savarin", "o": "Dis-moi ce que tu manges, je te dirai ce que tu es.", "l": "fr"}, {"q": "There are two classes of people in the world: those who constantly divide the people of the world into two classes, and those who do not.", "by": "Robert Benchley"}, {"q": "As to diseases make a habit of two things: to help, or at least, to do no harm.", "by": "Hippocrates", "o": "ἀσκεῖν περὶ τὰ νοσήματα δύο, ὠφελεῖν ἢ μὴ βλάπτειν.", "l": "grc"}, {"q": "The future is already here — it's just not very evenly distributed.", "by": "William Gibson"}, {"q": "The real problem is not whether machines think, but whether men do.", "by": "B. F. Skinner"}, {"q": "The challenge is how to reconcile cultural identity with political belonging, and a common past with a shared future.", "by": "Mahmood Mamdani", "src": "Slow Poison, 2025."}, {"q": "We are feelings, and we have human beings.", "by": "Mariano Rajoy", "o": "Somos sentimientos y tenemos seres humanos.", "l": "es"}, {"q": "There are those who do not realize that one day we all must die. But those who do realize this settle their quarrels.", "by": "Dhammapada, verse 6", "o": "Pare ca na vijānanti, mayamettha yamāmase; ye ca tattha vijānanti, tato sammanti medhagā.", "l": "pi"}, {"q": "What do you mean, what am I thinking? I just do it.", "by": "Kim Yuna", "o": "무슨 생각을 해? 그냥 하는 거지.", "l": "ko"}, {"q": "You can't direct the wind, but you can adjust your sails.", "by": "Unknown"}, {"q": "End of quotation.", "by": "Mariano Rajoy", "o": "Fin de la cita.", "l": "es"}, {"q": "We have specialized in becoming instruments of our instruments.", "by": "Eduardo Galeano"}, {"q": "One doesn't discover new lands without losing sight of the shore.", "by": "André Gide", "o": "On ne découvre pas de terre nouvelle sans consentir à perdre de vue, d’abord et longtemps, tout rivage.", "l": "fr"}, {"q": "Language, even more than color, defines who you are to people.", "by": "Trevor Noah"}, {"q": "And them that take the sword shall perish by the sword.", "by": "Matthew 26:52", "o": "πάντες γὰρ οἱ λαβόντες μάχαιραν ἐν μαχαίρῃ ἀπολοῦνται", "l": "grc"}, {"q": "There are four kinds of homicide: felonious, excusable, justifiable, and praiseworthy, but it makes no great difference to the person slain whether he fell by one kind or another—the classification is for advantage of the lawyers.", "by": "Ambrose Bierce"}, {"q": "Astronomy compels the soul to look upwards and leads us from this world to another.", "by": "Plato", "o": "αὕτη γε ἀναγκάζει ψυχὴν εἰς τὸ ἄνω ὁρᾶν καὶ ἀπὸ τῶν ἐνθένδε ἐκεῖσε ἄγει.", "l": "grc"}, {"q": "Without doubt, one is not wise.", "by": "Tage Danielsson", "o": "Utan tvivel är man inte klok.", "l": "sv", "src": "Tankar från roten, 1974."}, {"q": "Everywhere is walking distance if you’ve got the time.", "by": "Steven Wright"}, {"q": "What do they know of cricket who only cricket know?", "by": "C. L. R. James", "src": "Beyond a Boundary, 1963."}, {"q": "Fine words butter no parsnips.", "by": "English proverb"}, {"q": "We will make electricity so cheap that only the rich will burn candles.", "by": "Thomas Edison"}, {"q": "A house is just a pile of stuff with a cover on it.", "by": "George Carlin"}, {"q": "There is no such thing as absolute dirt: it exists in the eye of the beholder.", "by": "Mary Douglas"}, {"q": "A true friend is not one who smears you with honey, but one who tells you the truth.", "by": "Ukrainian proverb", "o": "Не той друг, хто медом маже, а той, хто правду каже.", "l": "uk"}, {"q": "A mouse born in a mill is not afraid of thunder.", "by": "Uzbek proverb"}, {"q": "Corporation, n. An ingenious device for obtaining individual profit without individual responsibility.", "by": "Ambrose Bierce"}, {"q": "The future will be better tomorrow.", "by": "Dan Quayle"}, {"q": "A man does not have himself killed for a half-pence a day or for a petty distinction. You must speak to the soul in order to electrify him.", "by": "Napoleon Bonaparte"}, {"q": "Tonight’s forecast: dark.", "by": "George Carlin"}, {"q": "An enraged wild boar is scarier than a tiger.", "by": "Korean proverb"}, {"q": "Nothing travels faster than the speed of light with the possible exception of bad news, which obeys its own special laws.", "by": "Douglas Adams"}, {"q": "The weakness of this sort of structure of course is that the whole thing hangs on an agreement, and there is nothing more likely to start disagreement among people or countries than an agreement.", "by": "E. B. White"}, {"q": "If music be the food of love, play on.", "by": "William Shakespeare"}, {"q": "Only those who enter your house can reveal your secrets.", "by": "Yemeni Arabic proverb"}, {"q": "True glory consists in doing what deserves to be written, in writing what deserves to be read.", "by": "Pliny the Younger"}, {"q": "If you speak the truth, have a foot in the stirrup.", "by": "Turkish proverb", "o": "Doğru söyleyenin bir ayağı üzengide gerek.", "l": "tr"}, {"q": "In his mother's eyes, a monkey is a gazelle.", "by": "Syrian Arabic proverb", "o": "القرد بعين أمه غزال.", "l": "ar"}, {"q": "The more carefully people plan, the more effectively chance can strike them.", "by": "Friedrich Dürrenmatt", "o": "Je planmässiger die Menschen vorgehen, desto wirksamer vermag sie der Zufall zu treffen.", "l": "de", "src": "Twenty-One Points on The Physicists, 1962."}, {"q": "The Earth is the cradle of the mind, but one cannot eternally live in a cradle.", "by": "Konstantin Tsiolkovsky", "o": "Земля — колыбель разума, но нельзя вечно жить в колыбели.", "l": "ru"}, {"q": "Everything in life is somewhere else, and you get there in a car.", "by": "E. B. White"}, {"q": "It is not the strongest of the species that survive, but the one most responsive to change.", "by": "Paraphrase of Charles Darwin's ideas"}, {"q": "You say that you think, therefore you are. But thinking belongs in the depths of the earth.", "by": "Konai Helu Thaman", "src": "Thinking."}, {"q": "The one who asks does not get poisoned by mushrooms.", "by": "Bemba proverb", "o": "Kabusha takolelwe bowa.", "l": "bem"}, {"q": "I almost always find my errors productive.", "by": "Namwali Serpell"}, {"q": "The eyes of the hunter redden just as those of the hunted.", "by": "Ugandan proverb", "o": "Amaaso agamyuka omutezi, ge gamyuka n’akasolo.", "l": "lg"}, {"q": "Cauliflower is nothing but cabbage with a college education.", "by": "Mark Twain"}, {"q": "But I am very poorly today & very stupid & hate everybody & everything.", "by": "Charles Darwin"}, {"q": "If someone tells you that laughter kills the heart, leave them: it's their company that will kill you, not laughter.", "by": "Aisha Sultan"}, {"q": "It is from their foes, not their friends, that cities learn the lesson of building high walls.", "by": "Aristophanes"}, {"q": "Want a good mentor? Start by being a good mentee.", "by": "Fast Company headline"}, {"q": "One finger cannot crush a louse.", "by": "Shona proverb", "o": "Chara chimwe hachitswanyi inda.", "l": "sn"}, {"q": "Always go to other people's funerals; otherwise they won't go to yours.", "by": "Yogi Berra"}, {"q": "I must study politics and war that my sons may have liberty to study mathematics and philosophy.", "by": "John Adams"}, {"q": "I will do everything possible, and even the impossible, if the impossible is also possible.", "by": "Mariano Rajoy", "o": "Haré todo lo posible e incluso lo imposible, si también lo imposible es posible.", "l": "es"}, {"q": "A nation is not a museum, but a collective work permanently under construction.", "by": "Pope Francis"}, {"q": "There is no wealth like knowledge, no poverty like ignorance.", "by": "Ali ibn Abi Talib"}, {"q": "Words have the power to both destroy and heal. When words are both true and kind, they can change our world.", "by": "Attributed to Buddha"}, {"q": "I don’t like words that hide the truth. I don’t like words that conceal reality.", "by": "George Carlin"}, {"q": "I have a large seashell collection, which I keep scattered on beaches all over the world. Maybe you’ve seen it?", "by": "Steven Wright"}, {"q": "As Galileo used to say, movement always accelerates when it is about to stop.", "by": "Mariano Rajoy", "o": "Como decía Galileo, el movimiento siempre se acelera cuando se va a detener.", "l": "es"}, {"q": "Something truly remarkable has happened: I've written it down here, and I can't read my own handwriting.", "by": "Mariano Rajoy", "o": "Me ha pasado una cosa verdaderamente notable, que lo he escrito aquí y no entiendo mi letra.", "l": "es"}, {"q": "Any sufficiently advanced technology is indistinguishable from magic.", "by": "Arthur C. Clarke"}, {"q": "I have gained this by philosophy: that I do without being commanded what others do only from fear of the law.", "by": "Aristotle"}, {"q": "I'm not young enough to know everything.", "by": "J. M. Barrie"}, {"q": "Sometime during my life, toilet paper became bathroom tissue, false teeth became dental appliances, the dump became the landfill, partly cloudy became partly sunny.", "by": "George Carlin"}, {"q": "To bring about the rule of righteousness in the land, so that the strong should not harm the weak.", "by": "Code of Hammurabi"}, {"q": "Whoever does not know the falcon will roast it.", "by": "Emirati proverb", "o": "اللي ما يعرف الصقر يشويه", "l": "ar"}, {"q": "People say we’re just passing through this world. I say this world also runs us over.", "by": "Zhu Deyong (朱德庸)", "o": "別人說，我們的人生，只是從這個世界路過。我說，我們的人生，還會被這個世界輾過。", "l": "zh"}, {"q": "Opera is when a tenor and soprano want to make love, but are prevented from doing so by a baritone.", "by": "Attributed to George Bernard Shaw"}, {"q": "You should hammer your iron when it is glowing hot.", "by": "Publilius Syrus"}, {"q": "For everything there is a season and a time for every purpose under heaven.", "by": "Ecclesiastes 3:1", "o": "לַכֹּל זְמָן, וְעֵת לְכָל־חֵפֶץ תַּחַת הַשָּׁמָיִם", "l": "he"}, {"q": "And on the pedestal these words appear: 'My name is Ozymandias, king of kings: Look on my works, ye Mighty, and despair!' Nothing beside remains.", "by": "Percy Bysshe Shelley"}, {"q": "The bureaucracy is expanding to meet the needs of the expanding bureaucracy.", "by": "Unknown"}, {"q": "Art for art's sake is an empty phrase. Art for the sake of truth, art for the sake of the good and the beautiful, that is the faith I am searching for.", "by": "George Sand", "o": "L’art pour l’art est un vain mot. L’art pour le vrai, l’art pour le beau et le bon, voilà la religion que je cherche.", "l": "fr"}, {"q": "Beep... beep... beep... beep...", "by": "Sputnik I"}, {"q": "He who enters the conclave as pope leaves it as a cardinal.", "by": "Italian conclave proverb", "o": "Chi entra papa in conclave ne esce cardinale.", "l": "it"}, {"q": "All the world's a stage, and all the men and women merely players. They have their exits and their entrances; and one man in his time plays many parts.", "by": "William Shakespeare"}, {"q": "A conclusion is the place where you got tired thinking.", "by": "Martin H. Fischer"}, {"q": "There is no better way to instill an inferiority complex in a people than to teach them history in which only the heroes of another people are praised.", "by": "Anton de Kom", "o": "Geen beter middel om het minderwaardigheidsgevoel bij een ras aan te kweeken, dan dit geschiedenisonderwijs waarbij uitsluitend de zonen van een ander volk worden genoemd en geprezen.", "l": "nl", "src": "Wij slaven van Suriname, 1934."}, {"q": "A designer knows he has achieved perfection not when there is nothing left to add, but when there is nothing left to take away.", "by": "Antoine de Saint-Exupéry", "o": "Il semble que la perfection soit atteinte non quand il n’y a plus rien à ajouter, mais quand il n’y a plus rien à retrancher.", "l": "fr"}, {"q": "To live like a tree, solitary and free, and like a forest, in brotherhood.", "by": "Nâzım Hikmet", "o": "Yaşamak bir ağaç gibi tek ve hür / ve bir orman gibi kardeşçesine.", "l": "tr", "src": "Davet."}, {"q": "Some books are to be tasted, others to be swallowed, and some to be chewed and digested.", "by": "Francis Bacon"}, {"q": "The wisest men follow their own direction.", "by": "Euripides"}, {"q": "A canoe with torn sails cannot capture fair winds.", "by": "Tongan proverb", "o": "Matangi lelei tō ki he lā mahaehae.", "l": "to"}, {"q": "An escalator can never break: it can only become stairs.", "by": "Mitch Hedberg"}, {"q": "Victorious warriors win first and then go to war, while defeated warriors go to war first and then seek to win.", "by": "Sun Tzu", "o": "勝兵先勝而後求戰，敗兵先戰而後求勝。", "l": "zh"}, {"q": "‘We're plowing,’ said the fly, sitting on the ox’s horn.", "by": "Uruguayan proverb"}],POOL=["lunar", "maya-long-count", "french-republican", "pawukon", "byzantine", "burmese", "chinese", "international-fixed", "akan", "tonalpohualli", "tzolkin", "persian", "javanese", "discordian", "darian", "julian", "thai", "amazigh", "hindu", "armenian", "bahai", "coptic", "gregorian", "babylonian", "soviet", "islamic", "japanese", "haab", "hebrew", "old-icelandic", "bengali", "ethiopian", "tibetan", "zoroastrian", "saka", "xiuhpohualli", "roman"],H={"gregorian": 469, "julian": 469, "roman": 427, "byzantine": 474, "old-icelandic": 533, "french-republican": 505, "coptic": 474, "ethiopian": 474, "amazigh": 474, "armenian": 485, "hebrew": 525, "babylonian": 468, "islamic": 520, "persian": 474, "zoroastrian": 434, "bahai": 474, "saka": 474, "hindu": 518, "bengali": 502, "chinese": 542, "tibetan": 544, "japanese": 474, "burmese": 521, "thai": 474, "javanese": 578, "pawukon": 447, "maya-long-count": 472, "tzolkin": 404, "haab": 427, "tonalpohualli": 404, "xiuhpohualli": 427, "akan": 435, "soviet": 601, "international-fixed": 469, "discordian": 469, "lunar": 427, "darian": 474},DIAL=300;
 // One quote per local clock hour, stepping through a fixed shuffle so none repeats until all have been shown.
 {const hr=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/36e5),x=Q[(((hr+69)%Q.length)+Q.length)%Q.length];
 {const b=document.getElementById('qtext');if(x.o){b.className='two';const mk=(c,txt,l)=>{const s=document.createElement('span');s.className=c;s.textContent=txt;if(l){s.lang=l;s.dir='auto'}return s};b.append(mk('qo','“'+x.o+'”',x.l),mk('qd','\u25C6'),mk('qe','“'+x.q+'”','en'))}else b.textContent='“'+x.q+'”'}document.getElementById('qname').textContent=x.by}
@@ -3089,10 +3100,10 @@ fetch('youtube-videos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.re
 #an{--widget-bg:#D2DDA5;--widget-text:#343F29;--widget-secondary:#455536;--widget-accent:#536B32;--widget-surface:#E8EECC;--card:var(--widget-bg);--ink:var(--widget-text);--muted:var(--widget-secondary);--line:#B2C27E}
 #an .an-x,#an .hint-note{color:var(--ink)}
 #iss{--widget-bg:#14223F;--widget-text:#F3EFE2;--widget-secondary:#B7C8E2;--widget-accent:#A6C1F0;--widget-surface:#1F3153;--card:var(--widget-bg);--ink:var(--widget-text);--muted:var(--widget-secondary)}
-#ipa{--widget-bg:#D8C7A3;--widget-text:#403421;--widget-secondary:#5F5039;--widget-accent:#8C683D;--widget-surface:#E9DDC2;--card:var(--widget-bg);--ink:var(--widget-text);--muted:var(--widget-secondary);--line:#BDAA82}
+#ipa{--widget-bg:#EDE3CB;--widget-text:#241D10;--widget-secondary:#4A3F2B;--widget-accent:#7A5628;--widget-surface:#F4ECD8;--card:var(--widget-bg);--ink:var(--widget-text);--muted:var(--widget-secondary);--line:#CDBE98}
 #ipa .ipa-how,#ipa .hint-note{color:var(--ink)}
-#ipa .ipa-btns a{color:var(--muted)}
-#ipa .ipa-btns button{text-decoration-color:#9C8760}
+#ipa .ipa-btns a{color:var(--muted);font-size:11px}
+#ipa .ipa-btns #ipa-next{text-decoration-color:#8A7448}
 .wx{--widget-bg:#2A5688;--widget-text:#F6F7F2;--widget-secondary:#E0EDF9;--widget-accent:#BCD9FA;--widget-surface:#23466F;background:var(--widget-bg);color:var(--widget-text)}
 .wx-cell{background:var(--widget-surface)}
 a.wx-cell:hover,a.wx-cell:focus-visible{background:#2B5381}
@@ -3149,4 +3160,24 @@ cell.addEventListener('load',e=>{
 },true);
 })();
 </script>
-<script src="clocks/home.js?v=5"></script><script src="mobile.js?v=16"></script><script src="quake.js?v=2"></script><script src="layout.js?v=27"></script></body></html>
+<script src="clocks/home.js?v=5"></script><script src="mobile.js?v=16"></script><script src="quake.js?v=2"></script><script>
+/* Keeps every "?" button centred on its card's heading, whatever the heading's size or number of lines. */
+(()=>{
+let raf=0;
+function align(){
+  raf=0;
+  document.querySelectorAll('.hint').forEach(h=>{
+    const host=h.offsetParent;if(!host||!h.offsetHeight)return;
+    let c=null;
+    if(host.matches('.chead')){const cs=getComputedStyle(host),pt=parseFloat(cs.paddingTop)||0,pb=parseFloat(cs.paddingBottom)||0;c=pt+(host.clientHeight-pt-pb)/2}
+    else{const hd=host.querySelector('.nc-h,h2,.chead');if(!hd||hd.contains(h))return;const a=hd.getBoundingClientRect(),b=host.getBoundingClientRect();if(!a.height)return;c=a.top-b.top-host.clientTop+a.height/2}
+    h.style.top=Math.round(c-h.offsetHeight/2)+'px';h.style.right='14px';
+  });
+}
+const go=()=>{if(!raf)raf=requestAnimationFrame(align)};
+['resize','mpg:layout','load'].forEach(e=>addEventListener(e,go));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);
+new MutationObserver(go).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','lang']});
+go();
+})();
+</script><script src="layout.js?v=27"></script></body></html>

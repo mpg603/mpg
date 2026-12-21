@@ -278,3 +278,43 @@ class TestPlaces(unittest.TestCase):
         catalog = {'fetched_epoch': 0, 'fetched_at': 'x', 'groups': {'FO': [{'id': 'a'}, {'id': 'b'}]}, 'places': places}
         f = R.select_day(catalog, {}, '2026-12-21')['featured']
         self.assertIn((f['place'], f['station']['id']), {('Streymoy', 'a'), ('Eysturoy', 'b')})
+
+
+class TestStreamSafety(unittest.TestCase):
+    def test_stream_like(self):
+        S = R.stream_like
+        self.assertTrue(S('https://listen.radioking.com/radio/400576/stream/452719'))
+        self.assertTrue(S('https://example.org/live.mp3'))
+        self.assertTrue(S('https://example.org/a', 'https://example.org/a'))
+        self.assertFalse(S('https://www.example.org/'))
+        self.assertFalse(S('https://example.org/about'))
+
+    def test_homepage_never_the_stream(self):
+        row = {'countrycode': 'ID', 'stationuuid': 'u1', 'name': 'Radio Satu', 'url_resolved': 'https://s.example.org/live',
+               'homepage': 'https://listen.radioking.com/radio/400576/stream/452719', 'codec': 'MP3', 'lastcheckok': 1,
+               'lastcheckoktime_iso8601': '2999-01-01T00:00:00Z', 'ssl_error': 0, 'clickcount': 50, 'bitrate': 128}
+        out = R.simplify([row], now=R.dt.datetime(2026, 12, 1, tzinfo=R.UTC))
+        for lst in out.values():
+            for st in lst:
+                self.assertIsNone(st['homepage'])
+
+    def test_probe_rejects_unsafe_addresses(self):
+        self.assertIs(R.probe_stream('http://example.org/live'), False)
+        self.assertIs(R.probe_stream('https://user:pw@example.org/live'), False)
+        self.assertIs(R.probe_stream('https://127.0.0.1/live'), False)
+
+    def test_verify_drops_failed_and_keeps_unreachable(self):
+        import tempfile
+        cat = {'groups': {'ID': [{'id': 'a', 'stream': 'https://a.example.org/x'}, {'id': 'b', 'stream': 'https://b.example.org/x'},
+                                 {'id': 'c', 'stream': 'https://c.example.org/x'}]}, 'places': {}}
+        cat['places']['ID'] = [{'name': 'Jakarta', 'coords': None, 'tz': None, 'stations': list(cat['groups']['ID'])}]
+        res = {'a': False, 'b': None, 'c': True}
+        with tempfile.TemporaryDirectory() as d:
+            n = R.verify_catalog(cat, R.Path(d) / 'p.json', R.dt.datetime(2026, 12, 1, tzinfo=R.UTC), probe=lambda u: res[u[8]])
+            self.assertEqual(n, 1)
+            self.assertEqual([s['id'] for s in cat['groups']['ID']], ['b', 'c'])
+            self.assertEqual([s['id'] for s in cat['places']['ID'][0]['stations']], ['b', 'c'])
+            # a cached failure stays removed on the next run without probing again
+            cat2 = {'groups': {'ID': [{'id': 'a', 'stream': 'https://a.example.org/x'}]}, 'places': {}}
+            R.verify_catalog(cat2, R.Path(d) / 'p.json', R.dt.datetime(2026, 12, 2, tzinfo=R.UTC), probe=lambda u: 1 / 0)
+            self.assertEqual(cat2['groups'], {})
