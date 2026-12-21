@@ -1,0 +1,5 @@
+{
+  "note": "Stations and domains that Radio Somewhere must never offer. Add a station's id (Radio Browser stationuuid) or a bare domain such as example.com (subdomains are included). Public list; the private word filter lives in the SOMEWHERE_BLOCKED_WORDS secrets.",
+  "domains": [],
+  "station_ids": []
+}

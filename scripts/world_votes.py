@@ -852,15 +852,29 @@ def main(argv):
         except Exception as e:
             print("no usable previous file:", e, file=sys.stderr)
     now = dt.datetime.now(dt.timezone.utc)
+    lines = []
+
+    def log(msg):
+        lines.append(str(msg))
+        print(msg)
+
+    def annotate(title, body):
+        """A GitHub Actions error annotation: readable on the run page without admin rights, unlike the step log."""
+        text = (body or "")[-1800:].replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+        print("::error title=%s::%s" % (title, text))
+
     try:
-        doc = finish(build(Api(), now, prev))
+        doc = finish(build(Api(), now, prev, log=log))
     except Exception:
         import traceback
-        print("BUILD CRASH, nothing published:\n" + traceback.format_exc(), file=sys.stderr)
+        tb = traceback.format_exc()
+        print("BUILD CRASH, nothing published:\n" + tb, file=sys.stderr)
+        annotate("World Votes build crashed", tb + "\n--- last log lines ---\n" + "\n".join(lines[-12:]))
         return 3
     bad = sane(doc, prev)
     if bad:
         print("NOT PUBLISHING:", bad, file=sys.stderr)
+        annotate("World Votes not published: " + bad, "\n".join(lines[-20:]))
         return 3
     with open(out, "w", encoding="utf-8") as f:
         json.dump(doc, f, ensure_ascii=False, separators=(",", ":"))

@@ -59,7 +59,7 @@ li{flex-wrap:wrap}.pw{flex:0 0 100%;padding:2px 0 4px}.pw iframe{display:block;w
 const D={};
 const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const fmt=u=>{const d=new Date(u*1000);return M[d.getMonth()]+' '+d.getDate()+(d.getFullYear()!==new Date().getFullYear()?', '+d.getFullYear():'')};
-const S=[['discovered','Just discovered','The latest songs I’ve heard for the first time.',0,'first listen'],['returned','Just came back to','The latest songs I’ve listened to at least twice.',1,'second listen'],['twelve','Keep coming back to','The latest songs I’ve heard 12 times.',2,'12th listen']];
+const S=[['discovered','Just discovered','The latest songs I’ve listened to for the first time.',0,'first listen'],['returned','Just came back to','The latest songs I’ve listened to at least twice.',1,'second listen'],['twelve','Keep coming back to','The latest songs I’ve listened to 12 times.',2,'12th listen']];
 
 /* The player opens inside the page. Nothing is contacted until someone presses a play button. */
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\([^)]*\)|\[[^\]]*\]/g,' ').replace(/\s[-\u2013\u2014].*$/,' ').replace(/[^a-z0-9\u00c0-\uffff ]+/g,' ').replace(/\s+/g,' ').trim();

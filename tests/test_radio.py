@@ -79,6 +79,83 @@ class TestFilter(unittest.TestCase):
             self.assertEqual(R.simplify([generic, local], max_per_country=1)['FO'][0]['id'], 'l')
 
 
+class TestSafety(unittest.TestCase):
+    def test_public_host(self):
+        for bad in ['localhost', '127.0.0.1', '10.0.0.5', '[::1]', 'intranet', 'radio.local', 'a.internal', '192.168.1.1', 'bad host.com', '', 'a..b.com']:
+            self.assertFalse(R.public_host(bad), bad)
+        self.assertTrue(R.public_host('stream.example.fo'))
+
+    def test_dns_must_be_public(self):
+        real = R.socket.getaddrinfo
+        try:
+            R._dns.clear()
+            R.socket.getaddrinfo = lambda *a, **k: [(2, 1, 6, '', ('10.1.2.3', 443))]
+            self.assertFalse(R.public_host('sneaky.example.fo', resolve=True))
+            R._dns.clear()
+            R.socket.getaddrinfo = lambda *a, **k: [(2, 1, 6, '', ('8.8.8.8', 443)), (2, 1, 6, '', ('169.254.1.1', 443))]
+            self.assertFalse(R.public_host('mixed.example.fo', resolve=True))
+            R._dns.clear()
+            R.socket.getaddrinfo = lambda *a, **k: [(2, 1, 6, '', ('8.8.8.8', 443))]
+            self.assertTrue(R.public_host('fine.example.fo', resolve=True))
+            R._dns.clear()
+            def boom(*a, **k):
+                raise OSError('nx')
+            R.socket.getaddrinfo = boom
+            self.assertFalse(R.public_host('dead.example.fo', resolve=True))
+        finally:
+            R.socket.getaddrinfo = real
+            R._dns.clear()
+
+    def test_private_and_literal_streams_rejected(self):
+        for url in ['https://127.0.0.1/live.mp3', 'https://10.0.0.1/x', 'https://radio.local/x', 'https://localhost/x']:
+            self.assertEqual(R.simplify([{**BASE, 'url_resolved': url}]), {}, url)
+
+    def test_blocklist(self):
+        bl = {'domains': ['bad.fo'], 'ids': {'zzz'}}
+        self.assertEqual(R.simplify([{**BASE, 'url_resolved': 'https://x.bad.fo/a.mp3'}], blocklist=bl), {})
+        self.assertEqual(R.simplify([{**BASE, 'stationuuid': 'zzz'}], blocklist=bl), {})
+        g = R.simplify([{**BASE, 'homepage': 'https://www.bad.fo/'}], blocklist=bl)
+        self.assertIsNone(g['FO'][0]['homepage'])            # a blocked website is dropped, the stream itself is fine
+
+    def test_word_filter(self):
+        blocked = lambda *t: any('badword' in (x or '').lower() for x in t)
+        self.assertEqual(R.simplify([{**BASE, 'name': 'Badword FM'}], blocked=blocked), {})
+        self.assertEqual(R.simplify([{**BASE, 'tags': 'news,badword'}], blocked=blocked), {})
+        self.assertIn('FO', R.simplify([BASE], blocked=blocked))
+
+    def test_recent_check_required(self):
+        now = dt.datetime(2026, 12, 21, tzinfo=dt.timezone.utc)
+        old = {**BASE, 'lastcheckoktime_iso8601': '2026-11-01T00:00:00Z'}
+        new = {**BASE, 'lastcheckoktime_iso8601': '2026-12-19T00:00:00Z'}
+        self.assertEqual(R.simplify([old], now=now), {})
+        self.assertIn('FO', R.simplify([new], now=now))
+        self.assertEqual(R.simplify([{**BASE, 'lastcheckoktime_iso8601': 'junk'}], now=now), {})
+
+    def test_popularity_nudges_order(self):
+        quiet = {**BASE, 'stationuuid': 'q', 'url_resolved': 'https://a.example.com/q.mp3', 'homepage': 'https://a.example.com/', 'clickcount': 0, 'name': 'Q'}
+        busy = {**BASE, 'stationuuid': 'b', 'url_resolved': 'https://b.example.com/b.mp3', 'homepage': 'https://b.example.com/', 'clickcount': 100000, 'name': 'B'}
+        wins = sum(R.simplify([quiet, busy], max_per_country=1)['FO'][0]['id'] == 'b' for _ in range(60))
+        self.assertGreater(wins, 40)
+
+
+class TestZones(unittest.TestCase):
+    def test_zones(self):
+        z = R.Zones()
+        if not z.by_iso:
+            self.skipTest('no zone.tab on this machine')
+        self.assertEqual(z.zone('FO', None), 'Atlantic/Faroe')           # a territory with one zone
+        self.assertEqual(z.zone('GL', None) is None, len(z.by_iso['GL']) > 1)
+        self.assertEqual(z.zone('BG', None), 'Europe/Sofia')
+        self.assertIsNone(z.zone('US', None))                             # several zones and no coordinates: no time
+        self.assertEqual(z.zone('US', [40.7, -74.0]), 'America/New_York')
+        self.assertEqual(z.zone('US', [34.0, -118.2]), 'America/Los_Angeles')
+        self.assertIsNone(z.zone('XX', [0, 0]))
+
+    def test_simplify_attaches_tz(self):
+        g = R.simplify([BASE], zones=R.Zones())
+        self.assertEqual(g['FO'][0]['tz'], 'Atlantic/Faroe')
+
+
 class TestCatalog(unittest.TestCase):
     def setUp(self):
         self.d = Path(tempfile.mkdtemp())

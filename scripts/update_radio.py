@@ -11,11 +11,15 @@ The state directory holds radio-state.json (the cycle), radio-catalog.json (last
 (retry cooldown). The workflow keeps that directory on the radio-data branch, so it survives between runs. Exit code 3: nothing to publish.
 """
 import datetime as dt
+import ipaddress
 import json
+import math
 import os
 import random
 import re
+import socket
 import sys
+import unicodedata
 import urllib.error
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -29,6 +33,7 @@ RNG = random.SystemRandom()
 WEEK = 7 * 86400
 FAIL_COOLDOWN = 24 * 3600          # after a failed weekly download, do not try again for a day
 MAX_PER_COUNTRY = 8
+RECENT_DAYS = 14                   # Radio Browser must have seen the stream working within this many days
 MAX_PER_HOST = 2                   # at most two stations of one website, so a single network cannot fill a country
 CODECS = {'MP3', 'AAC', 'AAC+', 'HE-AAC', 'HEAAC'}
 # Radio Browser cannot tell a local broadcaster from a music-only network. These weak signals only change the order inside a
@@ -96,7 +101,123 @@ def clean(value, limit):
     return re.sub(r'\s+', ' ', str(value or '')).strip()[:limit]
 
 
-def score(station, tags, code):
+def load_blocklist(path):
+    """Public list of problem stations and domains: {"domains": [...], "station_ids": [...]}. Missing file means an empty list."""
+    d = read_json(path, {}) or {}
+    return {'domains': [str(x).lower().lstrip('.') for x in d.get('domains', [])], 'ids': {str(x) for x in d.get('station_ids', [])}}
+
+
+def load_word_filter(root=None):
+    """The private blocked-word list shared with the news job: secrets SOMEWHERE_BLOCKED_WORDS and SOMEWHERE_BLOCKED_WORDS_2 (JSON),
+    or somewhere/blocked-words.json when testing locally. Returns a function text -> True when it contains a blocked word, or None."""
+    lists = []
+    try:
+        raw = os.environ.get('SOMEWHERE_BLOCKED_WORDS', '').strip()
+        if raw:
+            lists.append(json.loads(raw))
+        else:
+            base = root or Path(__file__).resolve().parent.parent
+            lists.append(json.loads((Path(base) / 'somewhere' / 'blocked-words.json').read_text(encoding='utf-8')))
+    except (OSError, ValueError):
+        return None
+    raw2 = os.environ.get('SOMEWHERE_BLOCKED_WORDS_2', '').strip()
+    if raw2:
+        try:
+            lists.append(json.loads(raw2))
+        except ValueError:
+            print('SOMEWHERE_BLOCKED_WORDS_2 is not valid JSON and was ignored', file=sys.stderr)
+    lists = [d for d in lists if isinstance(d, dict)]
+    words = [w for d in lists for w in d.get('words', [])]
+    subs = [unicodedata.normalize('NFC', x.lower()) for d in lists for x in d.get('substrings', [])]
+    if not words and not subs:
+        return None
+    parts = [r'\s+'.join(re.escape(x).replace(r'\*', r'\w*') for x in unicodedata.normalize('NFC', w.lower()).split()) for w in words]
+    rx = re.compile(r'(?<!\w)(?:' + '|'.join(parts) + r')(?!\w)', re.I) if parts else None
+
+    def blocked(*texts):
+        for t in texts:
+            t = unicodedata.normalize('NFC', t or '').lower()
+            if t and ((rx and rx.search(t)) or any(x in t for x in subs)):
+                return True
+        return False
+    return blocked
+
+
+def host_is_blocked(host, blocklist):
+    return any(host == d or host.endswith('.' + d) for d in blocklist['domains'])
+
+
+PRIVATE_SUFFIXES = ('.local', '.localhost', '.internal', '.lan', '.home', '.corp', '.intranet', '.test', '.invalid', '.example')
+_dns = {}
+
+
+def public_host(host, resolve=False):
+    """True only for an ordinary public DNS name. Literal IP addresses, single-label and private-looking names are refused; with resolve=True
+    every address the name points to must also be a public one (checked once at build time, not in the visitor's browser)."""
+    host = (host or '').lower().rstrip('.')
+    if not host or '.' not in host or host == 'localhost' or host.endswith(PRIVATE_SUFFIXES):
+        return False
+    try:
+        ipaddress.ip_address(host.strip('[]'))
+        return False
+    except ValueError:
+        pass
+    if not re.fullmatch(r'[a-z0-9._-]+', host) or any(not label or len(label) > 63 for label in host.split('.')):
+        return False
+    if not resolve:
+        return True
+    if host not in _dns:
+        try:
+            infos = socket.getaddrinfo(host, 443, proto=socket.IPPROTO_TCP)
+            _dns[host] = bool(infos) and all(ipaddress.ip_address(i[4][0]).is_global for i in infos)
+        except (OSError, ValueError):
+            _dns[host] = False
+    return _dns[host]
+
+
+def haversine(a, b):
+    la1, lo1, la2, lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
+    h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
+    return 2 * 6371 * math.asin(math.sqrt(h))
+
+
+def iso6709(s):
+    m = re.fullmatch(r'([+-])(\d{2})(\d{2})(\d{2})?([+-])(\d{3})(\d{2})(\d{2})?', s)
+    if not m:
+        return None
+    lat = int(m[2]) + int(m[3]) / 60 + int(m[4] or 0) / 3600
+    lon = int(m[6]) + int(m[7]) / 60 + int(m[8] or 0) / 3600
+    return ((-lat if m[1] == '-' else lat), (-lon if m[5] == '-' else lon))
+
+
+class Zones:
+    """IANA time zone of a station, only where it is not a guess: a country with one zone, or a station whose own coordinates lie nearest
+    to one of that country's zones. A country with several zones and a station without coordinates gets no time at all."""
+
+    def __init__(self, root='/usr/share/zoneinfo'):
+        self.by_iso = {}
+        try:
+            for line in Path(root, 'zone.tab').read_text(encoding='utf-8').splitlines():
+                if line.startswith('#') or not line.strip():
+                    continue
+                p = line.split('\t')
+                if len(p) >= 3 and iso6709(p[1]):
+                    self.by_iso.setdefault(p[0], []).append((p[2], iso6709(p[1])))
+        except OSError:
+            pass
+
+    def zone(self, code, coords):
+        zs = self.by_iso.get(code)
+        if not zs:
+            return None
+        if len(zs) == 1:
+            return zs[0][0]
+        if not coords:
+            return None
+        return min(zs, key=lambda z: haversine(coords, z[1]))[0]
+
+
+def score(station, tags, code, clicks=0):
     """Higher means more likely to be a genuine local broadcaster. Only used for ordering inside one country."""
     s = 0.0
     host = (urlsplit(station['homepage'] or '').hostname or '').lower()
@@ -112,10 +233,25 @@ def score(station, tags, code):
         s += 1
     if tags & GENERIC_TAGS:
         s -= 2
+    s += min(1.3, math.log10(1 + max(0, clicks)) / 3)    # a little weight for what people actually tune in to
     return s + RNG.random()          # random tie-break, so the same few stations do not always win
 
 
-def simplify(rows, max_per_country=MAX_PER_COUNTRY):
+def recent_ok(row, now):
+    value = row.get('lastcheckoktime_iso8601') or ''
+    if not value:
+        return True                        # a field older mirrors may lack; lastcheckok already has to be 1
+    try:
+        when = dt.datetime.fromisoformat(value.replace('Z', '+00:00'))
+    except ValueError:
+        return False
+    return (now - when).days <= RECENT_DAYS
+
+
+def simplify(rows, max_per_country=MAX_PER_COUNTRY, resolve=False, blocklist=None, blocked=None, zones=None, now=None):
+    blocklist = blocklist or {'domains': [], 'ids': set()}
+    now = now or dt.datetime.now(UTC)
+    zones = zones or Zones('/nonexistent')
     groups, seen_urls = {}, set()
     for row in rows:
         code = str(row.get('countrycode') or '').upper()
@@ -124,17 +260,30 @@ def simplify(rows, max_per_country=MAX_PER_COUNTRY):
         codec = str(row.get('codec') or '').upper()
         if (not re.fullmatch(r'[A-Z]{2}', code) or not stream or stream in seen_urls or not uid
                 or row.get('lastcheckok') != 1 or row.get('hls') or row.get('ssl_error') not in (0, None, '0')
-                or codec not in CODECS):
+                or codec not in CODECS or uid in blocklist['ids'] or not recent_ok(row, now)):
+            continue
+        host = (urlsplit(stream).hostname or '').lower()
+        if host_is_blocked(host, blocklist) or not public_host(host):
             continue
         name = clean(row.get('name'), 80)
         if not name:
             continue
+        home = https_url(row.get('homepage'))
+        if home and (host_is_blocked((urlsplit(home).hostname or '').lower(), blocklist) or not public_host(urlsplit(home).hostname)):
+            home = None
+        if blocked and blocked(name, row.get('tags'), row.get('language'), row.get('state')):
+            continue
         seen_urls.add(stream)
         tags = {t.strip().lower() for t in str(row.get('tags') or '').split(',') if t.strip()}
+        coords = coordinates(row)
         st = {'id': uid, 'name': name, 'country': clean(row.get('country') or code, 60), 'region': clean(row.get('state'), 60),
               'language': clean(row.get('language'), 60), 'lc': clean(row.get('languagecodes'), 30),
-              'stream': stream, 'homepage': https_url(row.get('homepage')), 'coords': coordinates(row)}
-        groups.setdefault(code, []).append((score(st, tags, code), st))
+              'stream': stream, 'homepage': home, 'coords': coords, 'tz': zones.zone(code, coords)}
+        try:
+            clicks = int(row.get('clickcount') or 0)
+        except (TypeError, ValueError):
+            clicks = 0
+        groups.setdefault(code, []).append((score(st, tags, code, clicks), st))
     out = {}
     for code, items in groups.items():
         items.sort(key=lambda x: -x[0])
@@ -142,6 +291,8 @@ def simplify(rows, max_per_country=MAX_PER_COUNTRY):
         for _, st in items:
             host = (urlsplit(st['homepage'] or st['stream']).hostname or '').lower()
             if per_host.get(host, 0) >= MAX_PER_HOST:
+                continue
+            if not public_host(urlsplit(st['stream']).hostname, resolve):     # DNS is only asked about stations that would be kept
                 continue
             per_host[host] = per_host.get(host, 0) + 1
             picked.append(st)
@@ -152,7 +303,7 @@ def simplify(rows, max_per_country=MAX_PER_COUNTRY):
     return out
 
 
-def update_catalog(path, status_path, now):
+def update_catalog(path, status_path, now, **opts):
     """Returns the catalog. Keeps the last good catalog when the weekly download cannot improve on it."""
     old = read_json(path)
     status = read_json(status_path, {})
@@ -170,7 +321,7 @@ def update_catalog(path, status_path, now):
         for host in hosts[:2]:         # one alternate mirror at most
             try:
                 rows = get_json(f'https://{host}/json/stations?hidebroken=true&limit=100000')
-                groups = simplify(rows)
+                groups = simplify(rows, now=now, **opts)
                 if len(groups) < 30:
                     raise ValueError('Unexpectedly small catalog; refusing to replace cache')
                 if old and len(groups) < len(old['groups']) * .7:
@@ -192,6 +343,13 @@ def update_catalog(path, status_path, now):
             raise
         print(f'Keeping previous catalog: {error}', file=sys.stderr)
         return old
+
+
+def keep_old(path):
+    old = read_json(path)
+    if not old:
+        raise RuntimeError('no previous catalog and no word filter')
+    return old
 
 
 def select_day(catalog, state, day):
@@ -226,11 +384,18 @@ def main(argv=None):
     ap.add_argument('--state-dir', type=Path, required=True, help='persistent directory (the radio-data branch checkout)')
     ap.add_argument('--output', type=Path, required=True, help='public radio.json path')
     ap.add_argument('--timezone', default='America/New_York')
+    ap.add_argument('--no-word-filter', action='store_true', help='testing only')
     ap.add_argument('--max-bytes', type=int, default=1_500_000)
     args = ap.parse_args(argv)
     now = dt.datetime.now(UTC)
     day = now.astimezone(ZoneInfo(args.timezone)).date().isoformat()
-    catalog = update_catalog(args.state_dir / 'radio-catalog.json', args.state_dir / 'radio-status.json', now)
+    opts = {'resolve': True, 'blocklist': load_blocklist(Path(__file__).with_name('radio_blocklist.json')), 'zones': Zones()}
+    if not args.no_word_filter:
+        opts['blocked'] = load_word_filter()
+        if not opts['blocked']:
+            print('The private blocked-word list is missing or unreadable (SOMEWHERE_BLOCKED_WORDS); not refreshing the directory.', file=sys.stderr)
+            opts = None
+    catalog = update_catalog(args.state_dir / 'radio-catalog.json', args.state_dir / 'radio-status.json', now, **(opts or {})) if opts else keep_old(args.state_dir / 'radio-catalog.json')
     state_path = args.state_dir / 'radio-state.json'
     state = select_day(catalog, read_json(state_path, {}), day)
     atomic_json(state_path, state)

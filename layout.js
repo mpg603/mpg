@@ -30,7 +30,7 @@ css.textContent='.pair.placed{display:block;position:relative}.pair.placed>*{pos
  +'@media(prefers-reduced-motion:reduce){.pair.placed>*{scale:1}.pair.placed>.in{transition:none}}';
 document.head.appendChild(css);pair.classList.add('placed');
 // Typical heights. Columns are chosen from these and never from what happened to load this time.
-const DEF={wv:470,rd:420,emp:560,wk:780,wr:490,sw:390,cell:640,yt:430,fs:118,wx:395,clockcell:420,hu:282,ipa:290,an:250,sm:520,iss:420,eq:600,sr:450};
+const DEF={wv:470,rd:370,emp:560,wk:780,wr:490,sw:390,cell:640,yt:430,fs:118,wx:395,clockcell:420,hu:282,ipa:290,an:250,sm:520,iss:420,eq:600,sr:450};
 const start=Date.now();let mode=0,plan=null,width=0,shown=false;
 // Planning uses typical heights, or the heights this device measured on an earlier visit. It never uses what happened to be loaded
 // this time, and the finished plan is kept for the whole 8-hour period, so reloading the page never rearranges the cards.
@@ -46,21 +46,32 @@ const H=new Map(),hOf=e=>H.has(e)?H.get(e):e.offsetHeight;
 // Once everything has had its chance (or failed), the gaps of cards that never came close up.
 let reserve=true;
 const sz=e=>hOf(e)||(reserve&&e.hidden&&!e.dataset.gone?DEF[e.id]||0:0);
-// Try every way of sharing the free cards between n columns; keep the most even.
+// Share the free cards between n columns as evenly as possible. Trying every combination takes n to the power k steps (about 14 million for
+// three columns and fifteen cards, which froze the page for seconds), so instead: start from many shuffled deals, improve each one by moving
+// or swapping cards until nothing helps, and pick (by this period's seed) among the plans that end up within 40px of the best.
 function best(n,base,T){
   T=T||tall;
-  const k=free.length,total=n**k,score=new Float32Array(total),hs=new Array(n),ht=free.map(e=>T(e)+GAP);let low=Infinity;
-  for(let code=0;code<total;code++){
-    for(let i=0;i<n;i++)hs[i]=base[i];
-    let c=code;for(let i=0;i<k;i++){const q=c%n;c=(c-q)/n;hs[q]+=ht[i]}
-    let max=-Infinity,min=Infinity;for(let i=0;i<n;i++){if(hs[i]>max)max=hs[i];if(hs[i]<min)min=hs[i]}
-    const s=max+(max-min);score[code]=s;if(s<low)low=s;
+  const k=free.length,ht=free.map(e=>T(e)+GAP),rnd=seeded(slot),hs=new Array(n);
+  const score=cols=>{for(let i=0;i<n;i++)hs[i]=base[i];for(let i=0;i<k;i++)hs[cols[i]]+=ht[i];let max=-Infinity,min=Infinity;for(let i=0;i<n;i++){if(hs[i]>max)max=hs[i];if(hs[i]<min)min=hs[i]}return max+(max-min)};
+  const found=[],seen=new Set();let low=Infinity;
+  for(let r=0;r<240;r++){
+    const cols=[];for(let i=0;i<k;i++)cols.push(Math.floor(rnd()*n));
+    let cur=score(cols),moved=true;
+    while(moved){
+      moved=false;
+      for(let i=0;i<k;i++){
+        const keep=cols[i];
+        for(let q=0;q<n;q++){if(q===keep)continue;cols[i]=q;const s=score(cols);if(s<cur-.5){cur=s;moved=true;break}cols[i]=keep}
+        if(cols[i]!==keep)continue;
+        for(let j=i+1;j<k;j++){
+          if(cols[j]===keep)continue;const o=cols[j];cols[j]=keep;cols[i]=o;const s=score(cols);
+          if(s<cur-.5){cur=s;moved=true;break}cols[i]=keep;cols[j]=o}
+      }
+    }
+    const key=cols.join('');if(!seen.has(key)){seen.add(key);found.push({cols:cols.slice(),s:cur});if(cur<low)low=cur}
   }
-  let count=0;for(let code=0;code<total;code++)if(score[code]<=low+40)count++;
-  let pick=Math.floor(seeded(slot)()*count),chosen=0;
-  for(let code=0;code<total;code++)if(score[code]<=low+40){if(pick--===0){chosen=code;break}}
-  const cols=[];let c=chosen;for(let i=0;i<k;i++){const q=c%n;c=(c-q)/n;cols.push(q)}
-  return{cols,low};
+  const ok=found.filter(f=>f.s<=low+40);
+  return{cols:ok[Math.floor(rnd()*ok.length)].cols,low};
 }
 // How even a given plan is (lower is better), with the heights the cards have right now.
 function evalPlan(cols,n,base){

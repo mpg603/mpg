@@ -6,7 +6,7 @@ on:
     - cron: "10 4,5 * * *"
   push:
     branches: [main]
-    paths: ["scripts/update_radio.py", "tests/test_radio.py", ".github/workflows/radio.yml"]
+    paths: ["scripts/update_radio.py", "scripts/radio_blocklist.json", "tests/test_radio.py", ".github/workflows/radio.yml"]
 permissions:
   contents: write
 concurrency:
@@ -31,6 +31,9 @@ jobs:
           mkdir .radio-state
           if git fetch -q --depth=1 origin radio-data; then git archive FETCH_HEAD | tar -x -C .radio-state; else echo "no radio-data branch yet"; fi
       - name: Weekly directory refresh and daily pick (exits 3 and publishes nothing if the result looks wrong)
+        env:
+          SOMEWHERE_BLOCKED_WORDS: ${{ secrets.SOMEWHERE_BLOCKED_WORDS }}
+          SOMEWHERE_BLOCKED_WORDS_2: ${{ secrets.SOMEWHERE_BLOCKED_WORDS_2 }}
         run: python scripts/update_radio.py --state-dir .radio-state --output .radio-state/radio.json --timezone America/New_York
       - name: Publish to the radio-data branch
         run: |
