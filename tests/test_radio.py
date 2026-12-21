@@ -1,3 +1,5 @@
+import tempfile
+import datetime as dt
 """Offline tests for scripts/update_radio.py. Run: python3 -m unittest tests.test_radio -v  (from the repo root)."""
 import sys, os, json, tempfile, unittest, datetime as dt
 from pathlib import Path
@@ -194,7 +196,7 @@ class TestCatalog(unittest.TestCase):
         self.now = dt.datetime(2026, 12, 21, 12, tzinfo=dt.timezone.utc)
 
     def test_fresh_catalog_is_reused_without_network(self):
-        R.atomic_json(self.d / 'c.json', {'fetched_epoch': self.now.timestamp() - 3600, 'fetched_at': 'a', 'groups': {'FO': [{}]}})
+        R.atomic_json(self.d / 'c.json', {'version': R.CATALOG_VERSION, 'fetched_epoch': self.now.timestamp() - 3600, 'fetched_at': 'a', 'groups': {'FO': [{}]}})
         R.get_json = lambda url: (_ for _ in ()).throw(AssertionError('network used'))
         self.assertEqual(R.update_catalog(self.d / 'c.json', self.d / 's.json', self.now)['fetched_at'], 'a')
 
@@ -331,7 +333,7 @@ class TestLocalities(unittest.TestCase):
             out.append((100 - i, {'id': f's{i}', 'name': f'Radio {i}', 'region': region, 'coords': c, 'tz': None}))
         return out
 
-    def take(self, seq, limit):
+    def take(self, seq, limit, local=False):
         return [st for _, st in seq[:limit]]
 
     def test_city_from_coordinates(self):
@@ -368,3 +370,49 @@ class TestLocalities(unittest.TestCase):
         g = R.Gazetteer(loader=boom)
         places = R.build_places(self.items([([-2.95, 104.76], 'Sumatera Selatan')]), self.take, None, g, 'ID')
         self.assertEqual((places[0]['name'], places[0]['level']), ('Sumatera Selatan', 'region'))
+
+
+class TestNationsAndCache(unittest.TestCase):
+    CITIES = ['1\tManchester\tManchester\t\t53.4809\t-2.2374\tP\tPPLA2\tGB\t\tENG\t\t\t\t550000',
+              '2\tGlasgow\tGlasgow\t\t55.8652\t-4.2576\tP\tPPLA2\tGB\t\tSCT\t\t\t\t590000']
+
+    def build(self, spec, **extra):
+        items = [(100 - i, {'id': f's{i}', 'name': f'N{i}', 'region': r, 'coords': c, 'tz': None, **extra}) for i, (r, c) in enumerate(spec)]
+        return R.build_places(items, lambda seq, limit, local=False: [s for _, s in seq[:limit]], None, R.Gazetteer(loader=lambda: self.CITIES), 'GB')
+
+    def test_a_nation_is_not_a_place(self):
+        for name in ('England', 'UK', 'United Kingdom', 'Scotland'):
+            self.assertEqual(self.build([(name, None)])[0]['level'], 'country')
+
+    def test_city_named_in_text(self):
+        places = self.build([('Glasgow City', None), ('Manchester, England', None), ('England', [53.48, -2.24])])
+        self.assertEqual({p['name']: len(p['stations']) for p in places}, {'Glasgow': 1, 'Manchester': 2})
+
+    def test_national_stations_serve_no_city(self):
+        self.assertEqual(self.build([('Manchester', None)], national=True)[0]['level'], 'country')
+
+    def test_cache_without_places_is_rebuilt(self):
+        now = dt.datetime(2026, 12, 21, tzinfo=R.UTC)
+        real = R.get_json
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                path = Path(d) / 'c.json'
+                R.atomic_json(path, {'fetched_epoch': now.timestamp(), 'fetched_at': 'old', 'groups': {'GB': [{}]}})
+                calls = []
+                def boom(url):
+                    calls.append(url)
+                    raise OSError('down')
+                R.get_json = boom
+                R.update_catalog(path, Path(d) / 's.json', now)
+                self.assertTrue(calls)
+        finally:
+            R.get_json = real
+
+    def test_todays_pick_gains_a_place(self):
+        cat = {'fetched_at': 'x', 'groups': {'GB': [{'id': 'a'}]},
+               'places': {'GB': [{'name': 'Dorset', 'level': 'region', 'stations': [{'id': 'a'}]},
+                                 {'name': 'Manchester', 'level': 'city', 'stations': [{'id': 'b'}]}]}}
+        state = {'date': 'd', 'seen': ['GB'], 'featured': {'code': 'GB', 'station': {'id': 'a'}}}
+        new = R.select_day(cat, state, 'd')
+        self.assertEqual((new['featured']['place'], new['seen']), ('Manchester', ['GB']))
+        self.assertIs(R.select_day(cat, new, 'd'), new)

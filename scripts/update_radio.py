@@ -35,10 +35,11 @@ DISCOVERY = 'https://all.api.radio-browser.info/json/servers'
 UTC = dt.timezone.utc
 RNG = random.SystemRandom()
 WEEK = 7 * 86400
+CATALOG_VERSION = 2                # raise this whenever the way the catalog is built changes, so a cached one is rebuilt at once
 FAIL_COOLDOWN = 24 * 3600          # after a failed weekly download, do not try again for a day
 MAX_PER_COUNTRY = 8
 MAX_PER_PLACE = 8                  # stations offered for one city or region
-MAX_PLACES = 6                     # places kept per country, the best-served ones
+MAX_PLACES = 6                     # places kept per country: cities first, then regions, best-served first
 RECENT_DAYS = 3                    # Radio Browser must have seen the stream working within this many days
 MIN_BITRATE = 32                   # kbit/s: lower or unknown bitrates are very often silence, test tones or static
 POPULAR_CLICKS, POPULAR_VOTES = 25, 3   # a station people actually open; others are only used when a country has no such station
@@ -233,6 +234,7 @@ class Zones:
 
 GEONAMES_URL = 'https://download.geonames.org/export/dump/cities15000.zip'
 CITY_RADIUS_KM = 25
+NAMED_CITY_KM = 50               # a city named in the text must be this close to the station's coordinates, when it has any
 PLACEHOLDER_REPEATS = 3          # the same exact coordinates on this many stations of one country is a stand-in point, not a location
 
 
@@ -243,6 +245,7 @@ class Gazetteer:
 
     def __init__(self, loader=None):
         self.loader, self.grid, self.ready = loader or self._download, None, False
+        self.names, self.failed = {}, False
 
     @staticmethod
     def _download():
@@ -258,17 +261,33 @@ class Gazetteer:
             lines = self.loader()
         except Exception as error:
             print(f'Gazetteer unavailable ({error}); places stay at region level.', file=sys.stderr)
-            self.grid = None
+            self.grid, self.failed = None, True
             return
         for line in lines:
             f = line.split('\t')
-            if len(f) < 15:
+            if len(f) < 15 or f[7] == 'PPLX':          # a PPLX is a neighbourhood of a bigger city
                 continue
             try:
                 lat, lon, pop = float(f[4]), float(f[5]), int(f[14] or 0)
             except ValueError:
                 continue
             self.grid.setdefault((country_key(f[8]), int(math.floor(lat)), int(math.floor(lon))), []).append((f[1], lat, lon, pop))
+            for name in {fold(f[1]), fold(f[2])} - {''}:
+                self.names.setdefault((country_key(f[8]), name), []).append((f[1], lat, lon, pop))
+
+    def named(self, code, text, coords=None):
+        """(name, lat, lon, population) of the city of this country that the directory's own text names, or None.
+        Among several of the same name the station's coordinates decide; without them one must clearly dwarf the rest."""
+        if not self.ready:
+            self._load()
+        found = self.names.get((country_key(code), fold(text)))
+        if not found:
+            return None
+        if coords:
+            best = min(found, key=lambda c: haversine(coords, c[1:3]))
+            return best if haversine(coords, best[1:3]) <= NAMED_CITY_KM else None
+        ranked = sorted(found, key=lambda c: -c[3])
+        return ranked[0] if len(ranked) == 1 or ranked[0][3] >= 5 * max(ranked[1][3], 1) else None
 
     def nearest(self, code, coords, radius=CITY_RADIUS_KM):
         """(name, lat, lon, distance_km) of the best city within the radius, or None. Larger cities win over nearer small ones."""
@@ -360,36 +379,83 @@ def recent_ok(row, now):
     return (now - when).days <= RECENT_DAYS
 
 
-def place_name(region):
-    """A station's documented region or city as the directory gives it, without a trailing parenthetical; '' when there is none."""
-    return re.sub(r'\s*\([^)]*\)\s*$', '', region or '').strip()
+def fold(text):
+    """Lower case without accents, for comparing names."""
+    return ''.join(c for c in unicodedata.normalize('NFKD', str(text or '')) if not unicodedata.combining(c)).casefold().strip()
+
+
+# Text that names a nation or no place at all. A station with one of these as its "state" has no documented locality.
+NOT_A_PLACE = {'uk', 'united kingdom', 'great britain', 'britain', 'england', 'scotland', 'wales', 'northern ireland', 'usa', 'us',
+               'united states', 'united states of america', 'america', 'national', 'nationwide', 'nacional', 'online', 'internet',
+               'web', 'worldwide', 'world', 'europe', 'africa', 'asia', 'all', 'none', 'n/a', 'unknown'}
+
+
+def country_names(root='/usr/share/zoneinfo'):
+    names = {}
+    try:
+        for line in Path(root, 'iso3166.tab').read_text(encoding='utf-8').splitlines():
+            p = line.split('\t')
+            if len(p) == 2 and not line.startswith('#'):
+                names[p[0]] = fold(re.sub(r'\s*\(.*?\)', '', p[1]))
+    except OSError:
+        pass
+    return names
+
+
+COUNTRY_NAMES = country_names()
+
+
+def place_name(region, code=None, country=None):
+    """A station's documented region or city as the directory gives it, tidied; '' when there is none or it only names the nation."""
+    name = re.sub(r'\s*\([^)]*\)\s*$', '', region or '').strip(' ,;-.')
+    name = re.sub(r'^city of\s+|,\s*city of$', '', name, flags=re.I).strip()
+    low = fold(name)
+    if not low or low in NOT_A_PLACE or low in {fold(code), fold(country), COUNTRY_NAMES.get(code)}:
+        return ''
+    return name
+
+
+def named_city(gaz, code, text, coords):
+    """The city the region text stands for: the whole text, the text without a trailing "City", or its first comma part."""
+    for candidate in (text, re.sub(r'\s+city$', '', text, flags=re.I), text.split(',')[0]):
+        found = gaz.named(code, candidate, coords)
+        if found:
+            return found
+    return None
 
 
 def build_places(items, take, zones=None, gaz=None, code=None):
-    """Groups a country's stations into places: a city when the station's own coordinates fall within reach of one, otherwise the region the
-    directory documents. A place holds only stations documented for it (up to MAX_PER_PLACE); nothing is padded with stations from elsewhere and
-    no location is invented. Stations with neither form a single nationwide place only when the country has no documented place at all.
-    Each place records its level: 'city', 'region' or 'country'."""
+    """Groups a country's stations into places. In order of preference: the city the directory names, the city within reach of the
+    station's own coordinates, the region the directory documents. A place holds only stations documented for it (up to MAX_PER_PLACE);
+    nothing is padded with stations from elsewhere and no location is invented. Stations tagged as national serve no single place.
+    A single nationwide place is made only when the country has no documented place at all. Level: 'city', 'region' or 'country'."""
     stand_in = {}
     for _, st in items:
         if st.get('coords'):
             stand_in[tuple(st['coords'])] = stand_in.get(tuple(st['coords']), 0) + 1
     buckets = {}
     for sc, st in items:
-        city = None
+        if st.get('national'):
+            continue
         c = st.get('coords')
-        if gaz is not None and c and stand_in.get(tuple(c), 0) < PLACEHOLDER_REPEATS:
-            city = gaz.nearest(code, c)
+        if c and stand_in[tuple(c)] >= PLACEHOLDER_REPEATS:
+            c = None                                     # a stand-in point says nothing about where the station is
+        name = place_name(st.get('region'), code, st.get('country'))
+        city = None
+        if gaz is not None:
+            city = (named_city(gaz, code, name, c) if name else None) or (gaz.nearest(code, c) if c else None)
         if city:
             key, name, level = ('c', city[0].casefold(), round(city[1], 1), round(city[2], 1)), city[0], 'city'
         else:
-            name = place_name(st.get('region'))
-            key, level = ('r', name.casefold()), 'region'
+            key, level = ('r', fold(name)), 'region'
         if name:
-            buckets.setdefault(key, (name, level, [], city))[2].append((sc, st))
+            bucket = buckets.setdefault(key, (name, level, [], city, []))
+            bucket[2].append((sc, st))
+            if c:
+                bucket[4].append(c)
     result = []
-    for name, level, seq, city in sorted(buckets.values(), key=lambda b: -b[2][0][0])[:MAX_PLACES * 2]:
-        stations = take(seq, MAX_PER_PLACE)
+    for name, level, seq, city, points in sorted(buckets.values(), key=lambda b: (b[1] != 'city', -b[2][0][0])):
+        stations = take(seq, MAX_PER_PLACE, local=True)
         if not stations:
             continue
         zones_seen = [s['tz'] for s in stations if s.get('tz')]
@@ -397,8 +463,7 @@ def build_places(items, take, zones=None, gaz=None, code=None):
         if city:
             coords = [round(city[1], 3), round(city[2], 3)]      # the city's own point, so the map link lands on it
         else:
-            pts = [s['coords'] for s in stations if s.get('coords')]
-            coords = [round(sorted(p[0] for p in pts)[len(pts) // 2], 3), round(sorted(p[1] for p in pts)[len(pts) // 2], 3)] if pts else None
+            coords = [round(sorted(p[i] for p in points)[len(points) // 2], 3) for i in (0, 1)] if points else None
         result.append({'name': name[:60], 'coords': coords, 'tz': tz, 'level': level, 'stations': stations})
         if len(result) == MAX_PLACES:
             break
@@ -433,7 +498,7 @@ def stream_like(url, stream=None):
 
 
 PROBE_TTL = 3 * 86400
-PROBE_MAX = 4000
+PROBE_MAX = 12000
 
 
 class _Hops(urllib.request.HTTPRedirectHandler):
@@ -465,7 +530,7 @@ def probe_stream(url, timeout=8):
         return None
 
 
-def verify_catalog(catalog, cache_path, now, probe=probe_stream, workers=16):
+def verify_catalog(catalog, cache_path, now, probe=probe_stream, workers=32):
     """Drops stations whose streams fail the probe. Results are cached so each run only checks new or stale ones."""
     cache = read_json(cache_path, {}) or {}
     t = now.timestamp()
@@ -530,6 +595,8 @@ def simplify(rows, max_per_country=MAX_PER_COUNTRY, resolve=False, blocklist=Non
         st = {'id': uid, 'name': name, 'country': clean(row.get('country') or code, 60), 'region': clean(row.get('state'), 60),
               'language': clean(row.get('language'), 60), 'lc': clean(row.get('languagecodes'), 30),
               'stream': stream, 'homepage': home, 'coords': coords, 'tz': zones.zone(code, coords)}
+        if tags & {'national', 'nationwide'}:
+            st['national'] = True
         try:
             clicks = int(row.get('clickcount') or 0)
         except (TypeError, ValueError):
@@ -540,25 +607,25 @@ def simplify(rows, max_per_country=MAX_PER_COUNTRY, resolve=False, blocklist=Non
         items.sort(key=lambda x: -x[0])
         has_popular = items[0][0] >= 10
 
-        def take(seq, limit):
+        def take(seq, limit, local=False):
+            """local: every station in seq serves the same place, so after the varied, popular ones the rest may fill the list."""
             picked, per_host, per_brand = [], {}, {}
-            for sc, st in seq:
-                if has_popular and sc < 10:
-                    break
-                host = (urlsplit(st['homepage'] or st['stream']).hostname or '').lower()
-                if per_host.get(host, 0) >= MAX_PER_HOST:
-                    continue
-                brand = brand_of(st['name'])
-                if brand and per_brand.get(brand, 0) >= MAX_PER_BRAND:
-                    continue
-                if not public_host(urlsplit(st['stream']).hostname, resolve):     # DNS is only asked about stations that would be kept
-                    continue
-                per_host[host] = per_host.get(host, 0) + 1
-                if brand:
-                    per_brand[brand] = per_brand.get(brand, 0) + 1
-                picked.append(st)
-                if len(picked) == limit:
-                    break
+            for strict in ((True, False) if local else (True,)):
+                for sc, st in seq:
+                    if len(picked) == limit:
+                        break
+                    if st in picked or (strict and has_popular and sc < 10):
+                        continue
+                    host = (urlsplit(st['homepage'] or st['stream']).hostname or '').lower()
+                    brand = brand_of(st['name'])
+                    if strict and (per_host.get(host, 0) >= MAX_PER_HOST or (brand and per_brand.get(brand, 0) >= MAX_PER_BRAND)):
+                        continue
+                    if not public_host(urlsplit(st['stream']).hostname, resolve):     # DNS is only asked about stations that would be kept
+                        continue
+                    per_host[host] = per_host.get(host, 0) + 1
+                    if brand:
+                        per_brand[brand] = per_brand.get(brand, 0) + 1
+                    picked.append(st)
             return picked
 
         limit = max_per_country if has_popular else min(2, max_per_country)     # a country with no well-used station gets at most two lesser ones
@@ -575,8 +642,10 @@ def update_catalog(path, status_path, now, **opts):
     old = read_json(path)
     status = read_json(status_path, {})
     t = now.timestamp()
-    if old and t - old['fetched_epoch'] < WEEK:
-        return old
+    if old and old.get('version') == CATALOG_VERSION:
+        age = t - old['fetched_epoch']
+        if age < (WEEK if old.get('gazetteer', True) else FAIL_COOLDOWN):     # built without city data: try again tomorrow
+            return old
     if old and t < status.get('retry_after_epoch', 0):
         print('Radio directory refresh is cooling down; keeping the previous catalog.', file=sys.stderr)
         return old
@@ -594,7 +663,8 @@ def update_catalog(path, status_path, now, **opts):
                     raise ValueError('Unexpectedly small catalog; refusing to replace cache')
                 if old and len(groups) < len(old['groups']) * .4:
                     raise ValueError('Large coverage drop; refusing to replace cache')
-                catalog = {'fetched_epoch': t, 'fetched_at': now.isoformat(), 'groups': groups, 'places': places}
+                catalog = {'version': CATALOG_VERSION, 'gazetteer': not getattr(opts.get('gaz'), 'failed', False),
+                           'fetched_epoch': t, 'fetched_at': now.isoformat(), 'groups': groups, 'places': places}
                 atomic_json(path, catalog)
                 atomic_json(status_path, {})
                 return catalog
@@ -620,13 +690,28 @@ def keep_old(path):
     return old
 
 
+def preferred_places(spots):
+    """Cities and towns if the country has any, else its named regions, else the whole country."""
+    return [p for p in spots if p.get('level') == 'city'] or [p for p in spots if p.get('name')] or spots
+
+
+def pick_place(code, spots):
+    spot = RNG.choice(preferred_places(spots))       # equally likely, whatever its size
+    return {'code': code, 'place': spot['name'], 'station': RNG.choice(spot['stations'])}
+
+
 def select_day(catalog, state, day):
     groups = catalog['groups']
     codes = sorted(groups)
     if not codes:
         raise ValueError('No eligible radio stations')
     if state.get('date') == day and state.get('featured'):
-        return state                   # the day's choice is final, whatever happened to the catalog since
+        f = state['featured']
+        spots = (catalog.get('places') or {}).get(f['code']) or []
+        if not spots or ('place' in f and any(p['name'] == f['place'] and any(s['id'] == f['station']['id'] for s in p['stations']) for p in spots)):
+            return state               # the day's choice is final
+        # The catalog was rebuilt and today's choice has no place in it: keep the country, choose a place.
+        return dict(state, featured=pick_place(f['code'], spots))
     seen = set(state.get('seen', [])) & set(codes)      # territories that have left the catalog no longer count
     pool = [c for c in codes if c not in seen]
     if not pool:
@@ -639,18 +724,29 @@ def select_day(catalog, state, day):
     seen.add(code)
     spots = (catalog.get('places') or {}).get(code) or []
     if spots:
-        spot = RNG.choice(spots)       # every place of the country is equally likely, whatever its size
-        return {'date': day, 'seen': sorted(seen), 'featured': {'code': code, 'place': spot['name'], 'station': RNG.choice(spot['stations'])}}
+        return {'date': day, 'seen': sorted(seen), 'featured': pick_place(code, spots)}
     return {'date': day, 'seen': sorted(seen), 'featured': {'code': code, 'station': RNG.choice(groups[code])}}
 
 
-def build_output(catalog, state):
+def public(station):
+    return {k: v for k, v in station.items() if k != 'national'}
+
+
+def build_output(catalog, state, max_bytes=None):
     out = {'date': state['date'], 'catalog_updated': catalog['fetched_at'], 'count': len(catalog['groups']),
            'stations': sum(len(v) for v in catalog['groups'].values()),
-           'featured': state['featured'], 'groups': catalog['groups']}
+           'featured': dict(state['featured'], station=public(state['featured']['station'])),
+           'groups': {c: [public(s) for s in v] for c, v in catalog['groups'].items()}}
     if catalog.get('places'):
-        out['places'] = catalog['places']      # the page uses these when present and falls back to groups otherwise
-        out['groups'] = {c: v[:3] for c, v in catalog['groups'].items()}      # kept only so an older cached page still works; it keeps the file small
+        out['groups'] = {c: v[:3] for c, v in out['groups'].items()}      # kept only so an older cached page still works; it keeps the file small
+        for keep in range(MAX_PLACES, 0, -1):                             # fewer places per country if the file would be too large
+            out['places'] = {c: [dict(p, stations=[public(s) for s in p['stations']]) for p in v[:keep]] for c, v in catalog['places'].items()}
+            f = out['featured']
+            for p in catalog['places'].get(f['code'], [])[keep:]:        # today's place is never trimmed away
+                if p['name'] == f.get('place'):
+                    out['places'][f['code']].append(dict(p, stations=[public(s) for s in p['stations']]))
+            if not max_bytes or len(json.dumps(out, ensure_ascii=False, separators=(',', ':')).encode()) <= max_bytes:
+                break
     return out
 
 
@@ -679,9 +775,14 @@ def main(argv=None):
     state_path = args.state_dir / 'radio-state.json'
     state = select_day(catalog, read_json(state_path, {}), day)
     atomic_json(state_path, state)
-    out = build_output(catalog, state)
+    out = build_output(catalog, state, args.max_bytes)
     atomic_json(args.output, out)
     size = args.output.stat().st_size
+    if not catalog.get('places'):
+        print('WARNING: this catalog has no places; the page will show countries only.', file=sys.stderr)
+    elif not catalog.get('gazetteer', True):
+        print('WARNING: city data could not be downloaded; places are regions only. Will retry tomorrow.', file=sys.stderr)
+    print('GB places: ' + str([(p['name'], p['level'], len(p['stations'])) for p in (catalog.get('places') or {}).get('GB', [])]))
     lv = place_levels(catalog)
     print('Places by level: ' + '; '.join(f"{k}: {v['places']} places ({v['places_pct']}%), {v['stations']} stations ({v['stations_pct']}%)" for k, v in lv.items()))
     print(f'{day}: {state["featured"]["code"]} - {out["count"]} countries and territories, {out["stations"]} stations, {size} bytes')

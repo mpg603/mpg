@@ -518,8 +518,7 @@ a.wx-cell:hover,a.wx-cell:focus-visible{background:#ffffff3d}
 .nc[hidden]{display:none}
 #hu{--card:#f0d3bd;--line:#d9aa88;--muted:#7a4a2c}
 #hu .hu-bar{background:#c2a997}
-#sm{--card:#b9e2dc;--line:#8fc8bf;--muted:#2f5c56}
-#sm .sm-foot button{text-decoration-color:#5fa398}
+#sm .sm-foot button{text-decoration-color:#8a8577}
 .nc-h{margin:0;font:800 14px/1.1 var(--ui);letter-spacing:.14em;text-transform:uppercase}
 .nc-foot{margin:14px 0 0;font:400 11px/1.35 var(--ui);color:var(--muted);text-wrap:balance}
 .hu-row{display:grid;grid-template-columns:1fr 1fr;margin-top:18px;container-type:inline-size}
@@ -2095,8 +2094,8 @@ const spots=code=>{   /* the places of a country; data from before places existe
   if(f&&f.code===code&&!g.some(s=>s.id===f.station.id)){if(g.length<8)g.push(f.station);else g[7]=f.station}
   return[{name:null,coords:null,tz:null,stations:g}];
 };
-const where=()=>{const sp=spots(cur.code)[cur.pi]||{};return{sp,place:sp.name||''}};
-const here=(code,id)=>{const sp=spots(code);const pi=Math.max(0,sp.findIndex(p=>p.stations.some(s=>s.id===id)));return{pi,idx:Math.max(0,sp[pi].stations.findIndex(s=>s.id===id))}};
+const where=()=>{const sp=cur.sp||{};return{sp,place:sp.name||''}};
+const here=(code,id,name)=>{const sp=spots(code),has=p=>p.stations.some(s=>s.id===id);let pi=sp.findIndex(p=>p.name===name&&has(p));if(pi<0)pi=Math.max(0,sp.findIndex(has));return{pi,idx:Math.max(0,sp[pi].stations.findIndex(s=>s.id===id))}};
 function setState(s){state=s;renderStatus()}
 function renderStatus(){
   el.status.textContent=tx(state);el.lamp.classList.toggle('lit',state==='live');el.lamp.dataset.s=state;
@@ -2130,8 +2129,8 @@ function paint(jump){
   el.ctx.textContent=bits.join(' · ');el.ctx.removeAttribute('title');
   el.station.textContent=s.name;
   el.map.textContent=tx('map')+' ↗';el.home.textContent=tx('home')+' ↗';
-  const pt=s.coords||sp.coords;
-  el.map.href=pt?'https://www.google.com/maps/place/'+pt.join(',')+'/@'+pt.join(',')+',6z':'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([place,label].filter(Boolean).join(', '));
+  const pt=place&&sp.coords;   /* the map opens the place, never one station's own pin */
+  el.map.href=pt?'https://www.google.com/maps/place/'+pt.join(',')+'/@'+pt.join(',')+','+(sp.level==='city'?11:8)+'z':'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([place,label].filter(Boolean).join(', '));
   if(s.homepage&&safeHome(s.homepage,s.stream)){el.home.href=s.homepage;el.home.hidden=false;el.sep.hidden=false}else{el.home.removeAttribute('href');el.home.hidden=true;el.sep.hidden=true}
   turnDial(jump);
   const f=data&&data.featured,away=!!(f&&!(code===f.code&&s.id===f.station.id));el.today.hidden=!away;
@@ -2182,7 +2181,7 @@ function stop(){
 function enter(code,pi,idx){
   stop();powered=false;const sp=spots(code);if(!sp.length)return;
   pi=Math.max(0,Math.min(sp.length-1,pi));const list=sp[pi].stations.slice(0,8);if(!list.length)return;
-  cur={code,pi,list,idx:Math.max(0,Math.min(list.length-1,idx))};
+  cur={code,pi,sp:sp[pi],list,idx:Math.max(0,Math.min(list.length-1,idx))};
   paintPalette(code);paintKeys();paint(true);renderStatus();
 }
 function pickIdx(i){
@@ -2195,8 +2194,9 @@ function world(){   /* somewhere else: a country from a shuffled deck so every c
   if(!pool.length)return;
   if(!deck.length){deck=pool.slice();for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}}
   let c=deck.pop();if(c===cur.code&&deck.length)c=deck.pop();
-  const sp=spots(c),pi=Math.floor(Math.random()*sp.length);
-  failed.clear();feedback(true);enter(c,pi,Math.floor(Math.random()*sp[pi].stations.length));
+  const sp=spots(c),cities=sp.filter(p=>p.level==='city'),from=cities.length?cities:sp;
+  const open=from.filter(p=>c!==cur.code||p.name!==where().place),list=open.length?open:from,chosen=list[Math.floor(Math.random()*list.length)];
+  failed.clear();feedback(true);enter(c,sp.indexOf(chosen),Math.floor(Math.random()*chosen.stations.length));
 }
 function ensureAudio(){if(!audio){audio=new Audio();audio.preload='none';audio.volume=Math.pow(vol/10,1.5);
   audio.addEventListener('error',()=>{if(state==='off')return;const was=state;const id=cur.list[cur.idx].id;stop();failed.add(id);setState(was==='tuning'?'fail':'drop')});
@@ -2245,7 +2245,7 @@ el.dial.addEventListener('click',e=>{if(e.detail===0)step(1)});   /* Enter or Sp
 el.dial.addEventListener('wheel',e=>{e.preventDefault();const t=Date.now();if(t-wheelAt<140)return;wheelAt=t;step(e.deltaY>0||e.deltaX>0?1:-1)},{passive:false});
 el.dial.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowDown'){e.preventDefault();step(-1)}else if(e.key==='ArrowRight'||e.key==='ArrowUp'){e.preventDefault();step(1)}});
 el.shuf.addEventListener('click',world);
-el.today.addEventListener('click',()=>{if(!data||!data.featured)return;failed.clear();const f=data.featured,h=here(f.code,f.station.id);feedback(true);enter(f.code,h.pi,h.idx)});   /* back to the day's station, silently */
+el.today.addEventListener('click',()=>{if(!data||!data.featured)return;failed.clear();const f=data.featured,h=here(f.code,f.station.id,f.place);feedback(true);enter(f.code,h.pi,h.idx)});   /* back to the day's station, silently */
 /* volume dial: drag it, use the arrow keys, or tap its right (louder) or left (quieter) half. iPhone and iPad play at the device volume, so it is hidden there. */
 function setVol(v){vol=Math.max(0,Math.min(10,v));el.vol.setAttribute('aria-valuenow',vol);el['vol-i'].style.transform='rotate('+(-135+vol*27)+'deg)';if(audio)audio.volume=Math.pow(vol/10,1.5);try{localStorage.setItem('mpg-rd-vol',vol)}catch(e){}}
 {let down=null;
@@ -2266,7 +2266,7 @@ async function load(){
     data=d;
     const names=c=>region(c,(d.groups[c][0]||{}).country||c);
     pool=Object.keys(d.groups).filter(c=>Array.isArray(d.groups[c])&&d.groups[c].length).sort((a,b)=>names(a).localeCompare(names(b),loc()));
-    if(!cur){const h=here(d.featured.code,d.featured.station.id);cur={code:d.featured.code,pi:h.pi,list:spots(d.featured.code)[h.pi].stations.slice(0,8),idx:h.idx};paintPalette(cur.code);paintKeys()}
+    if(!cur){const f=d.featured,h=here(f.code,f.station.id,f.place),sp=spots(f.code)[h.pi];cur={code:f.code,pi:h.pi,sp,list:sp.stations.slice(0,8),idx:h.idx};paintPalette(cur.code);paintKeys()}
     sec.hidden=false;delete sec.dataset.gone;paintText();dispatchEvent(new Event('mpg:layout'));
   }catch(e){if(!data){sec.hidden=true;sec.dataset.gone='1'}}
 }
@@ -3130,7 +3130,7 @@ fetch('youtube-videos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.re
 /* ===== Widget palettes. Each widget scopes its own colours: bg = card, text = headings and principal text, secondary = descriptions and sources,
    accent = highlights, surface = inset panels. Existing --card/--ink/--muted/--line roles are mapped from them, so nothing is recoloured globally. ===== */
 .wr{--widget-bg:#FAF7ED;--widget-text:#28241F;--widget-secondary:#65594C;--widget-accent:#A38A65;--widget-surface:#EAE2D1;--ink:var(--widget-text);--muted:var(--widget-secondary)}
-#sm{--widget-bg:#B9E2DC;--widget-text:#243E39;--widget-secondary:#365E57;--widget-accent:#28685D;--widget-surface:#D4EFEB;--card:var(--widget-bg);--ink:var(--widget-text);--muted:var(--widget-secondary);--line:#8FC8BF}
+#sm{--widget-bg:#E8E4D8;--widget-text:#141310;--widget-secondary:#38352E;--widget-accent:#141310;--widget-surface:#F3F0E7;--card:var(--widget-bg);--ink:var(--widget-text);--muted:var(--widget-secondary);--line:#ADA796}
 #sm .sm-x,#sm .hint-note{color:var(--ink)}
 #hu{--widget-bg:#4C294B;--widget-text:#F7EFE5;--widget-secondary:#E4CFE1;--widget-accent:#F3CE6A;--widget-surface:#382037;--card:var(--widget-bg);--ink:var(--widget-text);--muted:var(--widget-secondary);--line:#6B456A}
 #hu .hu-bar{background:#927589}
