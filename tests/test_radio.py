@@ -416,3 +416,65 @@ class TestNationsAndCache(unittest.TestCase):
         new = R.select_day(cat, state, 'd')
         self.assertEqual((new['featured']['place'], new['seen']), ('Manchester', ['GB']))
         self.assertIs(R.select_day(cat, new, 'd'), new)
+
+
+class TestAiAndLanguages(unittest.TestCase):
+    def test_ai_stations_are_left_out(self):
+        for name in ('Hot Fields AI Radio', 'Seoul AI Radio', '김경진 AI RADIO', 'Longwave - ambient by an AI agent'):
+            self.assertTrue(R.AI_NAME.search(name), name)
+        for name in ('Radio Ai Confini', 'RAI Radio 1', 'Thai FM', 'Radio Dubai'):
+            self.assertFalse(R.AI_NAME.search(name), name)
+
+    def test_languages_are_real_ones(self):
+        self.assertEqual(R.clean_languages('', 'estoni'), ('estonian', 'et'))
+        self.assertEqual(R.clean_languages('', 'american english'), ('english', 'en'))
+        self.assertEqual(R.clean_languages('', 'willemstad'), ('', ''))
+        self.assertEqual(R.clean_languages('et', 'estoni'), ('estonian', 'et'))
+
+
+class TestLocationFirst(unittest.TestCase):
+    def line(self, i, name, lat, lon, cc, a1, pop, code='PPL', alt=''):
+        return '\t'.join([i, name, name, alt, str(lat), str(lon), 'P', code, cc, '', a1, '', '', '', str(pop)])
+
+    def gaz(self):
+        cities = [self.line('1', 'Palembang', -2.9167, 104.7458, 'ID', '32', 1500000),
+                  self.line('2', 'Christchurch', -43.53, 172.63, 'NZ', 'E9', 363000, alt='Otautahi'),
+                  self.line('3', 'London', 51.5085, -0.1257, 'GB', 'ENG', 8900000, 'PPLC')]
+        return R.Gazetteer(loader=lambda: cities, regions=lambda: ['ID.32\tSouth Sumatra\tSouth Sumatra\t90', 'ID.04\tJambi\tJambi\t91'])
+
+    def place(self, code, name, region, coords):
+        st = {'id': 'a', 'name': name, 'region': region, 'coords': coords, 'tz': None}
+        return R.build_places([(1, st)], lambda seq, limit, local=False: [s for _, s in seq], None, self.gaz(), code)[0]
+
+    def test_city_from_station_name(self):
+        p = self.place('ID', 'RRI Pro 3 Palembang', 'South Sumatra', None)
+        self.assertEqual((p['name'], p['level'], p['gid'], p['rgid']), ('Palembang', 'city', '1', '90'))
+
+    def test_name_may_not_contradict_region(self):
+        self.assertEqual(self.place('ID', 'Radio Palembang', 'Jambi', None)['name'], 'Jambi')
+
+    def test_dual_name(self):
+        self.assertEqual(self.place('NZ', 'Plains FM', 'Ōtautahi Christchurch', None)['name'], 'Ōtautahi Christchurch')
+
+    def test_capital_is_never_assumed_from_a_national_pin(self):
+        self.assertEqual(self.place('GB', 'Some FM', 'England', [51.508, -0.127])['level'], 'country')
+        self.assertEqual(self.place('GB', 'Capital FM London', 'England', [51.508, -0.127])['name'], 'London')
+
+
+class TestColors(unittest.TestCase):
+    def png(self):
+        rows = b''.join(b'\x00' + (b'\xff\x00\x00' if y < 2 else b'\x00\x00\xff') * 4 for y in range(4))
+        chunk = lambda k, d: R.struct.pack('>I', len(d)) + k + d + R.struct.pack('>I', R.zlib.crc32(k + d))
+        return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', R.struct.pack('>IIBBBBB', 4, 4, 8, 2, 0, 0, 0)) + chunk(b'IDAT', R.zlib.compress(rows)) + chunk(b'IEND', b'')
+
+    def test_png_colors(self):
+        self.assertEqual(sorted(R.png_colors(self.png()).split()), ['0000ff50', 'ff000050'])
+
+    def test_city_then_region_then_own_colors(self):
+        places = {'ES': [{'name': 'A', 'gid': '1', 'rgid': '9'}, {'name': 'B', 'gid': '2', 'rgid': '9'}, {'name': 'C'}, {'name': None}]}
+        with tempfile.TemporaryDirectory() as d:
+            R.add_colors(places, Path(d) / 'f.json', lookup=lambda ids: {'1': 'u', '9': 'u'}, image=lambda u: self.png(), pause=0)
+        a, b, c, country = places['ES']
+        self.assertTrue(a['colors'] and b['colors'])
+        self.assertEqual(c['colors'], R.stable_colors('ES', 'C'))
+        self.assertNotIn('colors', country)

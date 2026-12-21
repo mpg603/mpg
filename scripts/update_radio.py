@@ -10,7 +10,9 @@ The featured station of a day never changes once it is chosen, even if the direc
 The state directory holds radio-state.json (the cycle), radio-catalog.json (last good directory snapshot) and radio-status.json
 (retry cooldown). The workflow keeps that directory on the radio-data branch, so it survives between runs. Exit code 3: nothing to publish.
 """
+import colorsys
 import datetime as dt
+import hashlib
 import ipaddress
 import json
 import math
@@ -18,15 +20,18 @@ import os
 import random
 import re
 import socket
+import struct
 import sys
+import time
 import unicodedata
 import urllib.error
 import urllib.request
 import zipfile
+import zlib
 import io
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
@@ -35,7 +40,7 @@ DISCOVERY = 'https://all.api.radio-browser.info/json/servers'
 UTC = dt.timezone.utc
 RNG = random.SystemRandom()
 WEEK = 7 * 86400
-CATALOG_VERSION = 2                # raise this whenever the way the catalog is built changes, so a cached one is rebuilt at once
+CATALOG_VERSION = 4                # raise this whenever the way the catalog is built changes, so a cached one is rebuilt at once
 FAIL_COOLDOWN = 24 * 3600          # after a failed weekly download, do not try again for a day
 MAX_PER_COUNTRY = 8
 MAX_PER_PLACE = 8                  # stations offered for one city or region
@@ -114,6 +119,46 @@ def coordinates(row):
 
 def clean(value, limit):
     return re.sub(r'\s+', ' ', str(value or '')).strip()[:limit]
+
+
+# Stations that present themselves as AI-made are not offered. "AI" must be in capitals, because "ai" is an ordinary word in several languages.
+AI_NAME = re.compile(r'(?<![^\W\d_])(?:AI|A\.I\.)(?![^\W\d_])[ -]*(?i:radio|fm|music|hits|dj)\b|(?i:\bradio|\bfm)[ -]+(?:AI|A\.I\.)(?![^\W\d_])'
+                     r'|(?i:artificial intelligence|\bAI[- ]generated|\bby an AI\b)')
+AI_TAGS = {'ai', 'a.i.', 'ai music', 'ai radio', 'ai dj', 'ai generated', 'ai-generated', 'artificial intelligence'}
+
+# The directory's language field is free text. Only languages listed here are passed on to the page, under their proper names.
+LANGUAGES = dict(x.split(':') for x in (
+    'sq:albanian am:amharic ar:arabic hy:armenian az:azerbaijani eu:basque be:belarusian bn:bengali bs:bosnian bg:bulgarian my:burmese '
+    'ca:catalan zh:chinese hr:croatian cs:czech da:danish prs:dari nl:dutch en:english et:estonian fil:filipino fi:finnish fr:french '
+    'gl:galician ka:georgian de:german el:greek gu:gujarati ht:haitian_creole ha:hausa haw:hawaiian he:hebrew hi:hindi hu:hungarian '
+    'is:icelandic ig:igbo id:indonesian ga:irish it:italian ja:japanese jv:javanese kn:kannada kk:kazakh km:khmer rw:kinyarwanda '
+    'ko:korean ku:kurdish ky:kyrgyz lo:lao lv:latvian lt:lithuanian lb:luxembourgish mk:macedonian mg:malagasy ms:malay ml:malayalam '
+    'mt:maltese mi:maori mr:marathi mn:mongolian ne:nepali no:norwegian ps:pashto fa:persian pl:polish pt:portuguese pa:punjabi '
+    'ro:romanian ru:russian sm:samoan sr:serbian si:sinhala sk:slovak sl:slovenian so:somali es:spanish su:sundanese sw:swahili '
+    'sv:swedish tl:tagalog ty:tahitian tg:tajik ta:tamil te:telugu th:thai bo:tibetan ti:tigrinya to:tongan tr:turkish tk:turkmen '
+    'uk:ukrainian ur:urdu uz:uzbek vi:vietnamese cy:welsh wo:wolof xh:xhosa yo:yoruba zu:zulu af:afrikaans pap:papiamento '
+    'tpi:tok_pisin lg:luganda ceb:cebuano dv:dhivehi dz:dzongkha fo:faroese fj:fijian fy:frisian gn:guarani qu:quechua rm:romansh').split())
+LANGUAGE_CODES = {name.replace('_', ' '): code for code, name in LANGUAGES.items()}
+LANGUAGE_CODES.update({'castellano': 'es', 'espanol': 'es', 'francais': 'fr', 'francaise': 'fr', 'deutsch': 'de', 'italiano': 'it',
+                       'portugues': 'pt', 'eesti': 'et', 'hrvatski': 'hr', 'nederlands': 'nl', 'hollands': 'nl', 'romana': 'ro',
+                       'mandarin': 'zh', 'cantonese': 'yue', 'farsi': 'fa', 'sinhalese': 'si', 'montenegrin': 'cnr', 'papiamentu': 'pap'})
+
+
+def clean_languages(codes, text):
+    """(English names, codes) of at most two real languages. The directory's codes win; otherwise its text is matched to the list,
+    allowing a regional description ("american english") or a cut-off name ("estoni"). Anything else is left out."""
+    found = [c for c in (x.strip().lower() for x in str(codes or '').split(',')) if re.fullmatch(r'[a-z]{2,3}', c)]
+    if not found:
+        for part in re.split(r'[,;/]', str(text or '')):
+            part = fold(part).strip(' .#-')
+            code = LANGUAGE_CODES.get(part) or next((LANGUAGE_CODES[w] for w in re.split(r'[\s().-]+', part) if w in LANGUAGE_CODES), None)
+            if not code and len(part) >= 5:
+                close = {c for n, c in LANGUAGE_CODES.items() if n.startswith(part)}
+                code = close.pop() if len(close) == 1 else None
+            if code:
+                found.append(code)
+    found = list(dict.fromkeys(found))[:2]
+    return ','.join(LANGUAGES.get(c, '').replace('_', ' ') for c in found if c in LANGUAGES), ','.join(found)
 
 
 def load_blocklist(path):
@@ -234,6 +279,7 @@ class Zones:
 
 GEONAMES_URL = 'https://download.geonames.org/export/dump/cities15000.zip'
 CITY_RADIUS_KM = 25
+ADMIN1_URL = 'https://download.geonames.org/export/dump/admin1CodesASCII.txt'
 NAMED_CITY_KM = 50               # a city named in the text must be this close to the station's coordinates, when it has any
 PLACEHOLDER_REPEATS = 3          # the same exact coordinates on this many stations of one country is a stand-in point, not a location
 
@@ -243,8 +289,10 @@ class Gazetteer:
     A station is given a city only when its own coordinates lie within CITY_RADIUS_KM of a city in the same country; the name is the
     city's, never guessed from the station's name. If the download fails every station simply stays at region level."""
 
-    def __init__(self, loader=None):
+    def __init__(self, loader=None, regions=None):
         self.loader, self.grid, self.ready = loader or self._download, None, False
+        self.region_loader = regions or (self._download_regions if loader is None else list)
+        self.regions, self.codes, self.alternates = {}, {}, {}
         self.names, self.failed = {}, False
 
     @staticmethod
@@ -254,15 +302,28 @@ class Gazetteer:
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             return z.read('cities15000.txt').decode('utf-8').splitlines()
 
+    @staticmethod
+    def _download_regions():
+        with urlopen(Request(ADMIN1_URL, headers={'User-Agent': USER_AGENT}), timeout=60) as r:
+            return r.read().decode('utf-8').splitlines()
+
     def _load(self):
         self.ready = True
         self.grid = {}
         try:
             lines = self.loader()
+            region_lines = self.region_loader()
         except Exception as error:
             print(f'Gazetteer unavailable ({error}); places stay at region level.', file=sys.stderr)
             self.grid, self.failed = None, True
             return
+        for line in region_lines:
+            f = line.split('\t')
+            if len(f) >= 4 and '.' in f[0]:
+                cc, a1 = f[0].split('.', 1)
+                self.codes[(cc, a1)] = f[3]
+                for name in {fold(f[1]), fold(f[2])} - {''}:
+                    self.regions[(cc, name)] = (f[3], a1)
         for line in lines:
             f = line.split('\t')
             if len(f) < 15 or f[7] == 'PPLX':          # a PPLX is a neighbourhood of a bigger city
@@ -271,12 +332,14 @@ class Gazetteer:
                 lat, lon, pop = float(f[4]), float(f[5]), int(f[14] or 0)
             except ValueError:
                 continue
-            self.grid.setdefault((country_key(f[8]), int(math.floor(lat)), int(math.floor(lon))), []).append((f[1], lat, lon, pop))
+            record = (f[1], lat, lon, pop, f[0], f[10], f[7] == 'PPLC')
+            self.alternates[f[0]] = {fold(x) for x in f[3].split(',') if x}
+            self.grid.setdefault((country_key(f[8]), int(math.floor(lat)), int(math.floor(lon))), []).append(record)
             for name in {fold(f[1]), fold(f[2])} - {''}:
-                self.names.setdefault((country_key(f[8]), name), []).append((f[1], lat, lon, pop))
+                self.names.setdefault((country_key(f[8]), name), []).append(record)
 
     def named(self, code, text, coords=None):
-        """(name, lat, lon, population) of the city of this country that the directory's own text names, or None.
+        """(name, lat, lon, population, id, region code, is capital) of the city of this country that the directory's own text names, or None.
         Among several of the same name the station's coordinates decide; without them one must clearly dwarf the rest."""
         if not self.ready:
             self._load()
@@ -290,7 +353,7 @@ class Gazetteer:
         return ranked[0] if len(ranked) == 1 or ranked[0][3] >= 5 * max(ranked[1][3], 1) else None
 
     def nearest(self, code, coords, radius=CITY_RADIUS_KM):
-        """(name, lat, lon, distance_km) of the best city within the radius, or None. Larger cities win over nearer small ones."""
+        """(name, lat, lon, distance_km, id, region code, is capital) of the best city within the radius, or None. Larger cities win over nearer small ones."""
         if not coords:
             return None
         if not self.ready:
@@ -301,13 +364,19 @@ class Gazetteer:
         best = None
         for dla in (-1, 0, 1):
             for dlo in (-1, 0, 1):
-                for name, clat, clon, pop in self.grid.get((country_key(code), la + dla, lo + dlo), ()):
+                for name, clat, clon, pop, *extra in self.grid.get((country_key(code), la + dla, lo + dlo), ()):
                     d = haversine(coords, (clat, clon))
                     if d <= radius:
                         sc = (pop + 1000) / (d + 5) ** 2
                         if best is None or sc > best[0]:
-                            best = (sc, name, clat, clon, d)
+                            best = (sc, name, clat, clon, d, *extra)
         return best[1:] if best else None
+
+    def region(self, code, text):
+        """(id, region code) when the text is the name of one of the country's first-level regions, else None."""
+        if not self.ready:
+            self._load()
+        return self.regions.get((country_key(code), fold(text)))
 
 
 def country_key(code):
@@ -424,6 +493,59 @@ def named_city(gaz, code, text, coords):
     return None
 
 
+# Words that are also town names somewhere but, in a station's name, almost always mean something else.
+NOT_A_CITY_IN_A_NAME = {'best', 'star', 'nova', 'mega', 'hope', 'union', 'unity', 'liberty', 'victoria', 'maria', 'santa', 'central',
+                        'paradise', 'sunshine', 'energy', 'galaxy', 'gold', 'power', 'vision', 'victory', 'metro', 'capital', 'classic',
+                        'mission', 'harmony', 'freedom', 'friends', 'horizon', 'independence', 'university', 'progress', 'reading',
+                        'mobile', 'nice', 'bath', 'most', 'man', 'male', 'kiss', 'mix', 'sol', 'mar', 'san', 'sun'}
+NAME_ONLY_MIN_POPULATION = 50_000      # with no coordinates to confirm it, a name in a station's title must be a sizeable city
+
+
+def city_in_name(gaz, code, title, coords):
+    """A city of this country written out in the station's title and confirmed by GeoNames: by the station's coordinates when it has
+    any, otherwise by being large and unambiguous. None when in doubt."""
+    words = re.findall(r"[^\W\d_]+(?:['’-][^\W\d_]+)*", title or '')
+    for size in (3, 2, 1):
+        for i in range(len(words) - size, -1, -1):
+            text = ' '.join(words[i:i + size])
+            low = fold(text)
+            if len(low) < 4 or low in NOT_A_CITY_IN_A_NAME or low in GENERIC_WORDS or low in NOT_A_PLACE or low == COUNTRY_NAMES.get(code):
+                continue
+            found = gaz.named(code, text, coords)
+            if found and (coords or found[3] >= NAME_ONLY_MIN_POPULATION):
+                return found
+    return None
+
+
+def dual_name_city(gaz, code, text, coords):
+    """A city whose directory text writes it under two of its own names, such as "Ōtautahi Christchurch"."""
+    words = text.split()
+    for i in range(len(words)):
+        for j in range(len(words), i, -1):
+            found = gaz.named(code, ' '.join(words[i:j]), coords) if j - i < len(words) else None
+            rest = ' '.join(words[:i] + words[j:])
+            if found and fold(rest) in gaz.alternates.get(found[4], ()):
+                return (text,) + found[1:]
+    return None
+
+
+def locate(gaz, code, st, name, coords):
+    """(city record or None, region (id, code) or None). Evidence in order: the region field naming a city, a city written in the
+    station's title, the city at its coordinates."""
+    region = gaz.region(code, name) if name else None
+    city = (named_city(gaz, code, name, coords) or dual_name_city(gaz, code, name, coords)) if name else None
+    if not city:
+        titled = city_in_name(gaz, code, st.get('name'), coords)
+        if titled and (coords or not region or titled[5] == region[1]):      # a title must not contradict the documented region
+            city = titled
+    if not city and coords:
+        near = gaz.nearest(code, coords)
+        # "England" or "Spain" as the region with a pin on the capital is how a nation gets geocoded, not where a station is.
+        if near and not (near[6] and st.get('region') and not name):
+            city = (near[0], near[1], near[2], 0) + near[4:]
+    return city, region
+
+
 def build_places(items, take, zones=None, gaz=None, code=None):
     """Groups a country's stations into places. In order of preference: the city the directory names, the city within reach of the
     station's own coordinates, the region the directory documents. A place holds only stations documented for it (up to MAX_PER_PLACE);
@@ -433,7 +555,7 @@ def build_places(items, take, zones=None, gaz=None, code=None):
     for _, st in items:
         if st.get('coords'):
             stand_in[tuple(st['coords'])] = stand_in.get(tuple(st['coords']), 0) + 1
-    buckets = {}
+    buckets, ids = {}, {}
     for sc, st in items:
         if st.get('national'):
             continue
@@ -441,20 +563,22 @@ def build_places(items, take, zones=None, gaz=None, code=None):
         if c and stand_in[tuple(c)] >= PLACEHOLDER_REPEATS:
             c = None                                     # a stand-in point says nothing about where the station is
         name = place_name(st.get('region'), code, st.get('country'))
-        city = None
-        if gaz is not None:
-            city = (named_city(gaz, code, name, c) if name else None) or (gaz.nearest(code, c) if c else None)
+        city, region = locate(gaz, code, st, name, c) if gaz is not None else (None, None)
         if city:
             key, name, level = ('c', city[0].casefold(), round(city[1], 1), round(city[2], 1)), city[0], 'city'
         else:
             key, level = ('r', fold(name)), 'region'
         if name:
             bucket = buckets.setdefault(key, (name, level, [], city, []))
+            if city:
+                ids[key] = (city[4], gaz.codes.get((country_key(code), city[5])))
+            elif region:
+                ids[key] = (None, region[0])
             bucket[2].append((sc, st))
             if c:
                 bucket[4].append(c)
     result = []
-    for name, level, seq, city, points in sorted(buckets.values(), key=lambda b: (b[1] != 'city', -b[2][0][0])):
+    for key, (name, level, seq, city, points) in sorted(buckets.items(), key=lambda b: (b[1][1] != 'city', -b[1][2][0][0])):
         stations = take(seq, MAX_PER_PLACE, local=True)
         if not stations:
             continue
@@ -464,7 +588,8 @@ def build_places(items, take, zones=None, gaz=None, code=None):
             coords = [round(city[1], 3), round(city[2], 3)]      # the city's own point, so the map link lands on it
         else:
             coords = [round(sorted(p[i] for p in points)[len(points) // 2], 3) for i in (0, 1)] if points else None
-        result.append({'name': name[:60], 'coords': coords, 'tz': tz, 'level': level, 'stations': stations})
+        result.append({'name': name[:60], 'coords': coords, 'tz': tz, 'level': level, 'stations': stations,
+                       'gid': ids.get(key, (None, None))[0], 'rgid': ids.get(key, (None, None))[1]})
         if len(result) == MAX_PLACES:
             break
     if not result:
@@ -472,6 +597,121 @@ def build_places(items, take, zones=None, gaz=None, code=None):
         if stations:
             result.append({'name': None, 'coords': None, 'tz': None, 'level': 'country', 'stations': stations})
     return result
+
+
+def png_colors(data):
+    """Main colours of an 8-bit or palette PNG as "rrggbbSS rrggbbSS" (SS = share in percent), or '' if it cannot be read."""
+    if data[:8] != b'\x89PNG\r\n\x1a\n':
+        return ''
+    pos, chunks = 8, {}
+    while pos + 8 <= len(data):
+        length, kind = struct.unpack('>I4s', data[pos:pos + 8])
+        chunks[kind] = chunks.get(kind, b'') + data[pos + 8:pos + 8 + length]
+        pos += 12 + length
+    w, h, depth, ctype, _, _, interlace = struct.unpack('>IIBBBBB', chunks[b'IHDR'])
+    channels = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}.get(ctype)
+    if not channels or interlace or w * h > 1_000_000 or (depth != 8 and ctype not in (0, 3)) or depth > 8:
+        return ''
+    stride, bpp = (w * channels * depth + 7) // 8, max(1, channels * depth // 8)
+    raw, prev, counts = zlib.decompress(chunks[b'IDAT']), bytearray(stride), {}
+    plte, trns = chunks.get(b'PLTE', b''), chunks.get(b'tRNS', b'')
+    for y in range(h):
+        kind, row = raw[y * (stride + 1)], bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
+        for i in range(stride):
+            a, b, c = row[i - bpp] if i >= bpp else 0, prev[i], prev[i - bpp] if i >= bpp else 0
+            if kind == 1:
+                row[i] = (row[i] + a) & 255
+            elif kind == 2:
+                row[i] = (row[i] + b) & 255
+            elif kind == 3:
+                row[i] = (row[i] + (a + b) // 2) & 255
+            elif kind == 4:
+                p = a + b - c
+                row[i] = (row[i] + min((a, b, c), key=lambda v: abs(p - v))) & 255
+        prev = row
+        for x in range(w):
+            if depth < 8:
+                v = (row[x * depth // 8] >> (8 - depth - x * depth % 8)) & ((1 << depth) - 1)
+            else:
+                v = row[x * channels]
+            if ctype == 3:
+                if v < len(trns) and trns[v] < 128:
+                    continue
+                rgb = tuple(plte[v * 3:v * 3 + 3])
+            elif ctype in (0, 4):
+                if ctype == 4 and row[x * 2 + 1] < 128:
+                    continue
+                g = v * 255 // ((1 << depth) - 1)
+                rgb = (g, g, g)
+            else:
+                if ctype == 6 and row[x * 4 + 3] < 128:
+                    continue
+                rgb = tuple(row[x * channels:x * channels + 3])
+            counts[rgb] = counts.get(rgb, 0) + 1
+    merged = []
+    for rgb, n in sorted(counts.items(), key=lambda kv: -kv[1]):
+        for m in merged:
+            if sum(abs(p - q) for p, q in zip(m[0], rgb)) < 60:
+                m[1] += n
+                break
+        else:
+            if len(merged) < 64:
+                merged.append([rgb, n])
+    total = sum(n for _, n in merged) or 1
+    top = [(rgb, round(100 * n / total)) for rgb, n in sorted(merged, key=lambda m: -m[1])[:4]]
+    return ' '.join('%02x%02x%02x%02d' % (*rgb, min(share, 99)) for rgb, share in top if share >= 4)
+
+
+def flag_files(ids):
+    """{GeoNames id: flag file address} from Wikidata (GeoNames ID P1566, flag image P41), matched by identifier, never by name."""
+    query = 'SELECT ?g ?flag WHERE { VALUES ?g { %s } ?item wdt:P1566 ?g; wdt:P41 ?flag. }' % ' '.join(f'"{i}"' for i in ids)
+    rows = get_json('https://query.wikidata.org/sparql?' + urlencode({'format': 'json', 'query': query}))['results']['bindings']
+    return {r['g']['value']: r['flag']['value'].replace('http://', 'https://') for r in rows}
+
+
+def flag_image(url):
+    with urlopen(Request(url + '?width=60', headers={'User-Agent': USER_AGENT}), timeout=30) as r:
+        return r.read(2_000_000)
+
+
+def stable_colors(code, name):
+    """Two colours that belong to a place with no verified flag: always the same for that place, and not the national ones."""
+    n = int.from_bytes(hashlib.sha256(f'{code}|{fold(name)}'.encode()).digest()[:4], 'big')
+    pair = [(n % 360, 60), ((n % 360 + 120 + (n >> 9) % 120) % 360, 30)]
+    return ' '.join('%02x%02x%02x%02d' % (*(round(v * 255) for v in colorsys.hls_to_rgb(h / 360, .45, .5)), share) for h, share in pair)
+
+
+def add_colors(places, cache_path, lookup=flag_files, image=flag_image, limit=600, pause=.2):
+    """Gives every named place its colours: the city's own flag, else its region's flag, else stable colours of its own.
+    Country-level places get none, so the page uses the national flag only there. Results are cached on the data branch."""
+    cache = read_json(cache_path, {}) or {}
+    named = [(code, p) for code, pls in places.items() for p in pls if p.get('name')]
+    want = list(dict.fromkeys(i for _, p in named for i in (p.get('gid'), p.get('rgid')) if i and i not in cache))[:limit]
+    failures = 0
+    for start in range(0, len(want), 150):
+        batch = want[start:start + 150]
+        try:
+            found = lookup(batch)
+        except Exception as error:
+            print(f'Flag lookup unavailable ({error}); will retry on the next run.', file=sys.stderr)
+            break
+        for i in batch:
+            if i not in found:
+                cache[i] = ''
+                continue
+            if failures >= 5:
+                continue
+            try:
+                cache[i] = png_colors(image(found[i]))
+                failures = 0
+            except Exception as error:
+                failures += 1
+                print(f'Flag image failed ({error})', file=sys.stderr)
+            time.sleep(pause)
+    atomic_json(cache_path, cache)
+    for code, p in named:
+        p['colors'] = cache.get(p.get('gid') or '') or cache.get(p.get('rgid') or '') or stable_colors(code, p['name'])
+    return sum(1 for _, p in named if cache.get(p.get('gid') or '') or cache.get(p.get('rgid') or ''))
 
 
 def place_levels(catalog):
@@ -591,9 +831,12 @@ def simplify(rows, max_per_country=MAX_PER_COUNTRY, resolve=False, blocklist=Non
             continue
         seen_urls.add(stream)
         tags = {t.strip().lower() for t in str(row.get('tags') or '').split(',') if t.strip()}
+        if tags & AI_TAGS or AI_NAME.search(name):
+            continue
         coords = coordinates(row)
+        language, lc = clean_languages(row.get('languagecodes'), row.get('language'))
         st = {'id': uid, 'name': name, 'country': clean(row.get('country') or code, 60), 'region': clean(row.get('state'), 60),
-              'language': clean(row.get('language'), 60), 'lc': clean(row.get('languagecodes'), 30),
+              'language': language, 'lc': lc,
               'stream': stream, 'homepage': home, 'coords': coords, 'tz': zones.zone(code, coords)}
         if tags & {'national', 'nationwide'}:
             st['national'] = True
@@ -711,6 +954,10 @@ def select_day(catalog, state, day):
         if not spots or ('place' in f and any(p['name'] == f['place'] and any(s['id'] == f['station']['id'] for s in p['stations']) for p in spots)):
             return state               # the day's choice is final
         # The catalog was rebuilt and today's choice has no place in it: keep the country, choose a place.
+        for p in preferred_places(spots):
+            for st in p['stations']:
+                if st['id'] == f['station']['id']:
+                    return dict(state, featured={'code': f['code'], 'place': p['name'], 'station': st})
         return dict(state, featured=pick_place(f['code'], spots))
     seen = set(state.get('seen', [])) & set(codes)      # territories that have left the catalog no longer count
     pool = [c for c in codes if c not in seen]
@@ -732,6 +979,10 @@ def public(station):
     return {k: v for k, v in station.items() if k != 'national'}
 
 
+def public_place(place):
+    return dict({k: v for k, v in place.items() if k not in ('gid', 'rgid')}, stations=[public(s) for s in place['stations']])
+
+
 def build_output(catalog, state, max_bytes=None):
     out = {'date': state['date'], 'catalog_updated': catalog['fetched_at'], 'count': len(catalog['groups']),
            'stations': sum(len(v) for v in catalog['groups'].values()),
@@ -740,11 +991,11 @@ def build_output(catalog, state, max_bytes=None):
     if catalog.get('places'):
         out['groups'] = {c: v[:3] for c, v in out['groups'].items()}      # kept only so an older cached page still works; it keeps the file small
         for keep in range(MAX_PLACES, 0, -1):                             # fewer places per country if the file would be too large
-            out['places'] = {c: [dict(p, stations=[public(s) for s in p['stations']]) for p in v[:keep]] for c, v in catalog['places'].items()}
+            out['places'] = {c: [public_place(p) for p in v[:keep]] for c, v in catalog['places'].items()}
             f = out['featured']
             for p in catalog['places'].get(f['code'], [])[keep:]:        # today's place is never trimmed away
                 if p['name'] == f.get('place'):
-                    out['places'][f['code']].append(dict(p, stations=[public(s) for s in p['stations']]))
+                    out['places'][f['code']].append(public_place(p))
             if not max_bytes or len(json.dumps(out, ensure_ascii=False, separators=(',', ':')).encode()) <= max_bytes:
                 break
     return out
@@ -772,6 +1023,8 @@ def main(argv=None):
     if dropped:
         print(f'{dropped} stations failed the safety probe and were removed.')
         atomic_json(args.state_dir / 'radio-catalog.json', catalog)
+    flagged = add_colors(catalog.get('places') or {}, args.state_dir / 'radio-flags.json')
+    print(f'{flagged} places coloured from a verified local or regional flag.')
     state_path = args.state_dir / 'radio-state.json'
     state = select_day(catalog, read_json(state_path, {}), day)
     atomic_json(state_path, state)

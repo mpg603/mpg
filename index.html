@@ -2011,8 +2011,8 @@ const FLAGS=/*flags:start*/{"AD":"d0103a31 0018a831 fdde0025 b3986905","AE":"c81
 const $=i=>document.getElementById(i),sec=$('rd'),es=()=>document.documentElement.lang==='es';
 const TX={
  title:['Radio Somewhere','Radio en algún lugar'],
- tip:n=>['A radio station from a different country or territory every day, then a city or region in it. Countries come in a shuffled order so none repeats until every one has had a turn'+n[0]+'. Press the power button to listen. The numbered keys and the dial change station, New place takes you somewhere else, Today brings you back. Only stations the directory lists for that place are offered. Stations stream straight to you, so they can see your IP address, and live radio is unfiltered: it may include profanity or ads.','Una emisora de un país o territorio distinto cada día, y luego una ciudad o región de él. Los países salen en orden aleatorio, sin repetir hasta que todos han tenido su turno'+n[1]+'. Pulsa el botón de encendido para escuchar. Las teclas numeradas y el dial cambian de emisora, Nuevo lugar te lleva a otro sitio y Hoy te devuelve. Solo se ofrecen emisoras que el directorio asocia a ese lugar. Las emisoras te envían el audio directamente, así que pueden ver tu dirección IP, y la radio en directo no está filtrada: puede haber palabrotas o anuncios.'],
- power:['Power','Encendido'],pwl:['POWER','ENCENDER'],tune:['‹ TUNE ›','‹ SINTONÍA ›'],vol:['− VOL +','− VOL +'],world:['NEW PLACE','NUEVO LUGAR'],
+ tip:n=>['A radio station from a different country or territory every day, then a city or region in it. Countries come in a shuffled order so none repeats until every one has had a turn'+n[0]+'. Press the power button to listen. The numbered keys and the dial change station, New place takes you somewhere else, Today brings you back. The colours follow the place: its own or its region’s flag where one is known (from Wikidata). Only stations tied to that place are offered. Place names come from GeoNames (CC BY 4.0). Stations stream straight to you, so they can see your IP address, and live radio is unfiltered: it may include profanity or ads.','Una emisora de un país o territorio distinto cada día, y luego una ciudad o región de él. Los países salen en orden aleatorio, sin repetir hasta que todos han tenido su turno'+n[1]+'. Pulsa el botón de encendido para escuchar. Las teclas numeradas y el dial cambian de emisora, Nuevo lugar te lleva a otro sitio y Hoy te devuelve. Los colores siguen al lugar: su bandera o la de su región cuando se conoce (según Wikidata). Solo se ofrecen emisoras vinculadas a ese lugar. Los topónimos vienen de GeoNames (CC BY 4.0). Las emisoras te envían el audio directamente, así que pueden ver tu dirección IP, y la radio en directo no está filtrada: puede haber palabrotas o anuncios.'],
+ power:['Power','Encendido'],volume:['Volume','Volumen'],pwl:['POWER','ENCENDER'],tune:['‹ TUNE ›','‹ SINTONÍA ›'],vol:['− VOL +','− VOL +'],world:['NEW PLACE','NUEVO LUGAR'],
  dial:['Tuning dial: turn right for the next station, left for the previous one','Dial de sintonía: gira a la derecha para la siguiente emisora, a la izquierda para la anterior'],today:['↺ Today’s place','↺ Lugar de hoy'],sfxon:['Click sounds: on','Sonidos sí'],sfxoff:['Click sounds: off','Sonidos no'],sfxl:['Switch the click sound on or off','Activar o desactivar el sonido de clic'],todayl:['Back to today’s place','Volver al lugar de hoy'],shuf:['New place: go somewhere else in the world','Nuevo lugar: ir a otro sitio del mundo'],volname:['Volume: drag up to turn it up, down to turn it down','Volumen: arrastra hacia arriba para subirlo, hacia abajo para bajarlo'],
  chan:n=>['Channel '+n,'Canal '+n],chans:['Channels','Canales'],
  off:['Off','Apagada'],tuning:['Connecting…','Conectando…'],live:['On air','En el aire'],buf:['Connecting…','Conectando…'],
@@ -2040,8 +2040,8 @@ const pick=(list,casing,key)=>list.find(c=>c&&contrast(c,casing)>=1.5&&contrast(
 const ink=bg=>contrast(CREAM,bg)>=contrast(CH,bg)?CREAM:CH;
 /* Two-tone editions made from the flag: the casing is one flag colour; the speaker and display bezels, the antenna tip, the selected key and the power button
    take another. White and black count as flag colours. The speaker is dark, lightly tinted by the second colour. */
-function palette(code){
-   const raw=(FLAGS[code]||'').split(' ').filter(Boolean).map(t=>{const[h,s,l]=rgb2hsl(...hex2rgb(t.slice(0,6)));return{h,s,l,share:+t.slice(6),kind:l>.86&&s<.3?'w':l<.16?'k':'c'}});
+function palette(colors){   /* "rrggbbSS ...": the place's own colours, or the national flag's when only the country is known */
+   const raw=(colors||'').split(' ').filter(Boolean).map(t=>{const[h,s,l]=rgb2hsl(...hex2rgb(t.slice(0,6)));return{h,s,l,share:+t.slice(6),kind:l>.86&&s<.3?'w':l<.16?'k':'c'}});
    const cols=[];for(const c of raw){const m=cols.find(x=>near(x,c));if(m)m.share+=c.share;else cols.push({...c})}
    const chroma=cols.filter(c=>c.kind==='c').sort((a,b)=>b.share-a.share);
    /* molded plastic: the flag's hue kept, saturation pulled to about 25-45% and lightness to a mid range, so each enclosure is plainly a different colour but never harsh */
@@ -2072,7 +2072,7 @@ function palette(code){
     '--grille':css(grille),'--key':css(key),'--key-edge':css(sh(face,.6)),'--key-ink':css(keyInk),'--face-d':css(faceD),'--face-ink':css(faceInk),
     '--sel':css(sel),'--sel-ink':css(ink(sel)),'--accent':css(accent),'--accent-ink':css(ink(accent))};
  }
- function paintPalette(code){const p=palette(code);for(const k in p)sec.style.setProperty(k,p[k])}
+ function paintPalette(code,sp){const p=palette((sp&&sp.colors)||FLAGS[code]);for(const k in p)sec.style.setProperty(k,p[k])}
 /* ---- helpers ---- */
 function region(code,fb){try{return new Intl.DisplayNames([loc()],{type:'region'}).of(code)||fb}catch(e){return fb}}
 function langs(s){
@@ -2124,9 +2124,8 @@ function paint(jump){
   const {code,list,idx}=cur,s=list[idx],label=region(code,s.country),{sp,place}=where();
   setFlag(code);el.country.textContent=place||label;el.country.title=place?place+', '+label:label;
   sec.dataset.where=place?place+', '+label:label;
-  const bits=[];if(place)bits.push(label);
-  const lg=langs(s)[0];if(lg)bits.push(lg);
-  el.ctx.textContent=bits.join(' · ');el.ctx.removeAttribute('title');
+  el.ctx.textContent=langs(s)[0]||'';el.ctx.removeAttribute('title');   /* the flag already says which country */
+  el.flag.title=label;el.flag.setAttribute('role','img');el.flag.setAttribute('aria-label',label);el.flag.removeAttribute('aria-hidden');
   el.station.textContent=s.name;
   el.map.textContent=tx('map')+' ↗';el.home.textContent=tx('home')+' ↗';
   const pt=place&&sp.coords;   /* the map opens the place, never one station's own pin */
@@ -2182,7 +2181,7 @@ function enter(code,pi,idx){
   stop();powered=false;const sp=spots(code);if(!sp.length)return;
   pi=Math.max(0,Math.min(sp.length-1,pi));const list=sp[pi].stations.slice(0,8);if(!list.length)return;
   cur={code,pi,sp:sp[pi],list,idx:Math.max(0,Math.min(list.length-1,idx))};
-  paintPalette(code);paintKeys();paint(true);renderStatus();
+  paintPalette(code,cur.sp);paintKeys();paint(true);renderStatus();
 }
 function pickIdx(i){
   if(!cur||i===cur.idx||!cur.list[i])return;
@@ -2247,13 +2246,17 @@ el.dial.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowDow
 el.shuf.addEventListener('click',world);
 el.today.addEventListener('click',()=>{if(!data||!data.featured)return;failed.clear();const f=data.featured,h=here(f.code,f.station.id,f.place);feedback(true);enter(f.code,h.pi,h.idx)});   /* back to the day's station, silently */
 /* volume dial: drag it, use the arrow keys, or tap its right (louder) or left (quieter) half. iPhone and iPad play at the device volume, so it is hidden there. */
-function setVol(v){vol=Math.max(0,Math.min(10,v));el.vol.setAttribute('aria-valuenow',vol);el['vol-i'].style.transform='rotate('+(-135+vol*27)+'deg)';if(audio)audio.volume=Math.pow(vol/10,1.5);try{localStorage.setItem('mpg-rd-vol',vol)}catch(e){}}
+let volT=0;
+function setVol(v,show){vol=Math.max(0,Math.min(10,v));
+  if(show){el.status.textContent=tx('volume')+' '+vol+'/10';clearTimeout(volT);volT=setTimeout(renderStatus,1200)}   /* the level, shown briefly where the status is */
+  el.vol.setAttribute('aria-valuenow',vol);el['vol-i'].style.transform='rotate('+(-135+vol*27)+'deg)';if(audio)audio.volume=Math.pow(vol/10,1.5);try{localStorage.setItem('mpg-rd-vol',vol)}catch(e){}}
 {let down=null;
  el.vol.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,v:vol,moved:false};try{el.vol.setPointerCapture(e.pointerId)}catch(x){}});
- el.vol.addEventListener('pointermove',e=>{if(!down)return;const d=(down.y-e.clientY)+(e.clientX-down.x);if(Math.abs(d)>6)down.moved=true;if(down.moved)setVol(down.v+Math.round(d/10))});
- el.vol.addEventListener('pointerup',e=>{if(down&&!down.moved){const r=el.vol.getBoundingClientRect();setVol(vol+(e.clientX>r.left+r.width/2?1:-1))}down=null});
+ el.vol.addEventListener('pointermove',e=>{if(!down)return;const d=(down.y-e.clientY)+(e.clientX-down.x);if(Math.abs(d)>6)down.moved=true;if(down.moved)setVol(down.v+Math.round(d/10),true)});
+ el.vol.addEventListener('pointerup',e=>{if(down&&!down.moved){const r=el.vol.getBoundingClientRect();setVol(vol+(e.clientX>r.left+r.width/2?1:-1),true)}down=null});
  el.vol.addEventListener('pointercancel',()=>{down=null});
- el.vol.addEventListener('keydown',e=>{const m={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:3,PageDown:-3}[e.key];if(m){e.preventDefault();setVol(vol+m)}else if(e.key==='Home'){e.preventDefault();setVol(0)}else if(e.key==='End'){e.preventDefault();setVol(10)}});}
+ el.vol.addEventListener('keydown',e=>{const m={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:3,PageDown:-3}[e.key];if(m){e.preventDefault();setVol(vol+m,true)}else if(e.key==='Home'){e.preventDefault();setVol(0,true)}else if(e.key==='End'){e.preventDefault();setVol(10,true)}});
+ el.vol.addEventListener('wheel',e=>{e.preventDefault();const d=e.deltaY||-e.deltaX;if(d)setVol(vol+(d<0?1:-1),true)},{passive:false});}
 setVol(vol);
 try{const a=new Audio();a.volume=.5;if(a.volume!==.5)sec.classList.add('ios')}catch(e){}
 new MutationObserver(paintText).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
@@ -2266,7 +2269,7 @@ async function load(){
     data=d;
     const names=c=>region(c,(d.groups[c][0]||{}).country||c);
     pool=Object.keys(d.groups).filter(c=>Array.isArray(d.groups[c])&&d.groups[c].length).sort((a,b)=>names(a).localeCompare(names(b),loc()));
-    if(!cur){const f=d.featured,h=here(f.code,f.station.id,f.place),sp=spots(f.code)[h.pi];cur={code:f.code,pi:h.pi,sp,list:sp.stations.slice(0,8),idx:h.idx};paintPalette(cur.code);paintKeys()}
+    if(!cur){const f=d.featured,h=here(f.code,f.station.id,f.place),sp=spots(f.code)[h.pi];cur={code:f.code,pi:h.pi,sp,list:sp.stations.slice(0,8),idx:h.idx};paintPalette(cur.code,cur.sp);paintKeys()}
     sec.hidden=false;delete sec.dataset.gone;paintText();dispatchEvent(new Event('mpg:layout'));
   }catch(e){if(!data){sec.hidden=true;sec.dataset.gone='1'}}
 }
