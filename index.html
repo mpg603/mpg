@@ -1906,14 +1906,16 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 <section class="nc" id="rd" hidden aria-labelledby="rd-h">
 <style>
 #rd{--case:#32674E;--case-d:#244A38;--face-d:#D9D0B6;--face-ink:#292728;--ink:#FAF1D9;--face:#FAF1D9;--grille:#292728;--key:#FFF8EF;--key-edge:#1d4231;--key-ink:#292728;--sel:#292728;--sel-ink:#FFF8EF;--accent:#E7793C;--accent-ink:#28231F;--disp:#1E1D1F;--lit:#F2EFE6;--lit-off:#B5B1A8;
- position:relative;overflow:visible;text-align:left;padding:58px 0 6px;border:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);margin-bottom:0;container-type:inline-size}
-.rd-ant{position:absolute;z-index:0;top:0;right:50px;width:26px;height:80px;transform-origin:50% 100%;transform:rotate(3deg);pointer-events:none}
+ position:relative;overflow:visible;text-align:left;padding:64px 0 6px;border:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);margin-bottom:0;container-type:inline-size}
+.rd-ant{position:absolute;z-index:0;top:0;right:44px;width:30px;height:68px;transform-origin:50% 100%;transform:rotate(4deg);pointer-events:none}
 .rd-ant svg{display:block;width:100%;height:100%;overflow:visible}
 .rd-body{--px:14px;--pb:9px;position:relative;z-index:1;padding:11px var(--px) var(--pb);border-radius:36px 36px 26px 26px;background:var(--case);color:var(--ink);box-shadow:0 3px 0 var(--case-d)}
 @keyframes rd-shake{0%{transform:none}25%{transform:translate(-1.5px,.5px) rotate(-.4deg)}60%{transform:translate(1.5px,-.5px) rotate(.4deg)}100%{transform:none}}
-@keyframes rd-flex{0%{transform:rotate(3deg)}30%{transform:rotate(-8deg)}65%{transform:rotate(9deg)}100%{transform:rotate(3deg)}}
+@keyframes rd-flex{0%{transform:rotate(4deg)}30%{transform:rotate(-3deg)}62%{transform:rotate(7deg)}100%{transform:rotate(4deg)}}
+@keyframes rd-flex2{0%{transform:rotate(4deg)}25%{transform:rotate(-9deg)}55%{transform:rotate(11deg)}80%{transform:rotate(0deg)}100%{transform:rotate(4deg)}}
 #rd.shake .rd-body{animation:rd-shake .15s ease-out}
-#rd.shake .rd-ant{animation:rd-flex .17s ease-out}
+#rd.shake .rd-ant{animation:rd-flex .24s cubic-bezier(.3,1.4,.5,1)}
+#rd.shake.big .rd-ant{animation:rd-flex2 .3s cubic-bezier(.3,1.4,.5,1)}
 #rd .nc-h{padding:0 30px;text-align:center;color:var(--ink);font:800 14px/1.1 var(--ui);letter-spacing:.12em}
 #rd .hint{position:absolute;z-index:3;top:8px;right:14px;width:20px;height:20px;font-size:11px;color:var(--ink);opacity:.9}
 #rd .hint-note{margin:10px 0 0;text-align:left;color:var(--ink);border-color:currentColor}
@@ -1932,16 +1934,18 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 .rd-l4{margin:2px 0 0;display:flex;align-items:center;gap:7px;font:700 12px/1.2 var(--ui)}
 .rd-lamp{width:9px;height:9px;border-radius:50%;flex:none;border:1.5px solid currentColor;background:transparent}
 .rd-lamp.lit{background:var(--lit);border-color:var(--lit)}
+.rd-lamp[data-s=tuning],.rd-lamp[data-s=buf]{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+.rd-lamp[data-s=fail],.rd-lamp[data-s=drop]{position:relative;border-color:transparent}
+.rd-lamp[data-s=fail]::after,.rd-lamp[data-s=drop]::after{content:"×";position:absolute;inset:-5px -3px;display:flex;align-items:center;justify-content:center;font:800 17px/1 var(--ui)}
 .rd-face{--case:var(--face);--case-d:var(--face-d);--ink:var(--face-ink);margin:12px calc(-1*var(--px)) calc(-1*var(--pb));padding:12px var(--px) 4px;border-radius:22px 22px 26px 26px;background:var(--face)}
 .rd-keys{display:flex;gap:5px}
 .rd-key{all:unset;box-sizing:border-box;flex:1 1 0;min-width:0;height:38px;display:flex;align-items:center;justify-content:center;border-radius:7px;background:var(--key);color:var(--key-ink);font:800 12px/1 var(--ui);cursor:pointer;box-shadow:0 2px 0 var(--key-edge);-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;transition:transform .07s,box-shadow .07s}
-.rd-key[aria-pressed=true]{background:var(--sel);color:var(--sel-ink);transform:translateY(3px);box-shadow:inset 0 3px 5px #0006,0 0 0 2px var(--case),0 0 0 4px var(--ink);position:relative;z-index:1}
-.rd-key[aria-pressed=true]::after{content:"";position:absolute;left:30%;right:30%;bottom:4px;height:2px;border-radius:2px;background:currentColor}
-.rd-key:disabled{cursor:default;pointer-events:none;background:var(--face-d);box-shadow:inset 0 2px 3px rgba(0,0,0,.22);color:var(--face-ink);opacity:.5;transform:translateY(2px)}
+.rd-key[aria-pressed=true]{background:var(--sel);color:var(--sel-ink);transform:translateY(3px);box-shadow:inset 0 3px 6px #000a,inset 0 0 0 1px #0004}
+.rd-key:disabled{cursor:default;pointer-events:none;background:var(--face-d);box-shadow:inset 0 2px 3px rgba(0,0,0,.25);color:var(--face-ink);opacity:.38;text-decoration:line-through;transform:translateY(2px)}
 .rd-key:not(:disabled):active{transform:translateY(1px);box-shadow:0 1px 0 var(--key-edge)}
-.rd-ctl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:0 2px}
-.rd-cell{display:flex;flex-direction:column;align-items:center;gap:8px}
-.rd-lab{font:700 9.5px/1 var(--ui);letter-spacing:.08em;color:var(--ink)}
+.rd-ctl{display:flex;align-items:flex-start;justify-content:space-between;gap:4px;margin-top:8px;padding:0 2px}
+.rd-cell{flex:1 1 0;min-width:0;display:grid;grid-template-rows:78px auto;justify-items:center;align-items:center;row-gap:5px}
+.rd-lab{font:800 10px/1 var(--ui);letter-spacing:.07em;color:var(--ink);white-space:nowrap}
 .rd-btn{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;transition:transform .07s,box-shadow .07s}
 .rd-btn:focus-visible,.rd-key:focus-visible,.rd-dial:focus-visible,.rd-vol:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .rd-foot a:focus-visible,.rd-today:focus-visible,#rd .hint:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -1957,8 +1961,8 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 .rd-dial i::after{content:"";position:absolute;left:calc(50% - 4px);top:6px;width:8px;height:20px;border-radius:4px;background:var(--accent)}
 .rd-vol i::after{content:"";position:absolute;left:calc(50% - 3px);top:5px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
 .rd-dial:active{transform:scale(.97)}
-.rd-world{width:56px;height:44px;border-radius:999px;background:var(--key);color:var(--key-ink);box-shadow:0 3px 0 var(--key-edge)}
-.rd-world svg{width:22px;height:22px}
+.rd-world{width:60px;height:44px;border-radius:999px;background:var(--key);color:var(--key-ink);box-shadow:0 3px 0 var(--key-edge)}
+.rd-world svg{width:24px;height:24px}
 .rd-world:active{transform:translateY(2px);box-shadow:0 1px 0 var(--key-edge)}
 .rd-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;column-gap:10px;margin-top:6px;padding-top:3px;border-top:1px solid var(--case-d);font:400 11.5px/1.3 var(--ui);color:var(--ink)}
 .rd-foot a{color:inherit;text-decoration:underline;text-underline-offset:2px;display:inline-flex;align-items:center;min-height:28px}
@@ -1972,7 +1976,7 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 @media(max-width:365px){.rd-body{--px:10px;--pb:8px;padding:10px var(--px) var(--pb)}.rd-top{gap:10px}.rd-disp{padding:8px 9px}.rd-keys{gap:4px}}
 @media(prefers-reduced-motion:reduce){#rd,#rd *{transition:none!important;animation:none!important}}
 </style>
-<div class="rd-ant" aria-hidden="true"><svg viewBox="0 0 26 80"><path d="M6 82C8 50 15 30 10.5 6A2.7 2.7 0 0 1 15.9 6C20 30 14 50 20 82Z" fill="#2b2829"/></svg></div>
+<div class="rd-ant" aria-hidden="true"><svg viewBox="0 0 30 68"><path d="M6.5 60 8 17Q8 8 15 8 22 8 22 17L23.5 60Z" fill="#2b2829"/><path d="M11 57 12 18Q12.3 12 14.6 10.6" fill="none" stroke="#fff" stroke-opacity=".24" stroke-width="2.6" stroke-linecap="round"/><rect x="3" y="54" width="24" height="14" rx="5" fill="#3a3536"/><rect x="5" y="55.5" width="20" height="3" rx="1.5" fill="#fff" fill-opacity=".16"/></svg></div>
 <div class="rd-body">
 <h2 class="nc-h" id="rd-h">Radio Somewhere</h2>
 <button class="hint" id="rd-q" type="button" aria-expanded="false" aria-label="About this" data-tip="">?</button>
@@ -1988,10 +1992,10 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 <div class="rd-face">
 <div class="rd-keys" id="rd-keys" role="group"></div>
 <div class="rd-ctl">
-<button type="button" class="rd-btn rd-pwr" id="rd-power" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.4 6.9a8 8 0 1 0 11.2 0"/></svg></button>
+<div class="rd-cell"><button type="button" class="rd-btn rd-pwr" id="rd-power" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.4 6.9a8 8 0 1 0 11.2 0"/></svg></button><span class="rd-lab" id="rd-pwr-l">POWER</span></div>
 <div class="rd-cell"><button type="button" class="rd-dial" id="rd-dial"><i id="rd-dial-i"></i></button><span class="rd-lab" id="rd-tune-l">TUNE</span></div>
 <div class="rd-cell rd-volw"><div class="rd-vol" id="rd-vol" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="10" aria-valuenow="7"><i id="rd-vol-i"></i></div><span class="rd-lab" id="rd-vol-l">VOL</span></div>
-<div class="rd-cell"><button type="button" class="rd-btn rd-world" id="rd-shuf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></button><span class="rd-lab" id="rd-world-l">WORLD</span></div>
+<div class="rd-cell"><button type="button" class="rd-btn rd-world" id="rd-shuf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button><span class="rd-lab" id="rd-world-l">NEW PLACE</span></div>
 </div>
 <div class="rd-foot"><span><a id="rd-src" href="https://www.radio-browser.info/" target="_blank" rel="noopener noreferrer">Radio Browser</a><button type="button" class="rd-today" id="rd-today" hidden></button></span><span><a id="rd-map" target="_blank" rel="noopener noreferrer"></a><span id="rd-sep"> · </span><a id="rd-home" target="_blank" rel="noopener noreferrer" hidden></a></span></div>
 </div>
@@ -2008,17 +2012,17 @@ const FLAGS=/*flags:start*/{"AD":"d0103a31 0018a831 fdde0025 b3986905","AE":"c81
 const $=i=>document.getElementById(i),sec=$('rd'),es=()=>document.documentElement.lang==='es';
 const TX={
  title:['Radio Somewhere','Radio en algún lugar'],
- tip:n=>['A radio station from a different country or territory every day, then a city or region in it. Countries come in a shuffled order so none repeats until every one has had a turn'+n[0]+'. Press the power button to listen. The numbered keys and the dial change station, World takes you to another place, Today brings you back. Only stations the directory lists for that place are offered. Stations stream straight to you, so they can see your IP address, and live radio is unfiltered: it may include profanity or ads.','Una emisora de un país o territorio distinto cada día, y luego una ciudad o región de él. Los países salen en orden aleatorio, sin repetir hasta que todos han tenido su turno'+n[1]+'. Pulsa el botón de encendido para escuchar. Las teclas numeradas y el dial cambian de emisora, Mundo te lleva a otro lugar y Hoy te devuelve. Solo se ofrecen emisoras que el directorio asocia a ese lugar. Las emisoras te envían el audio directamente, así que pueden ver tu dirección IP, y la radio en directo no está filtrada: puede haber palabrotas o anuncios.'],
- power:['Power','Encendido'],tune:['TUNE','SINTONÍA'],vol:['VOL','VOL'],world:['WORLD','MUNDO'],
- dial:['Tuning dial: turn it to change station','Dial de sintonía: gíralo para cambiar de emisora'],today:['↺ Today’s place','↺ Lugar de hoy'],sfxon:['Click sounds: on','Sonidos sí'],sfxoff:['Click sounds: off','Sonidos no'],sfxl:['Switch the click sound on or off','Activar o desactivar el sonido de clic'],todayl:['Back to today’s place','Volver al lugar de hoy'],shuf:['World: go to another country','Mundo: ir a otro país'],volname:['Volume','Volumen'],
+ tip:n=>['A radio station from a different country or territory every day, then a city or region in it. Countries come in a shuffled order so none repeats until every one has had a turn'+n[0]+'. Press the power button to listen. The numbered keys and the dial change station, New place takes you somewhere else, Today brings you back. Only stations the directory lists for that place are offered. Stations stream straight to you, so they can see your IP address, and live radio is unfiltered: it may include profanity or ads.','Una emisora de un país o territorio distinto cada día, y luego una ciudad o región de él. Los países salen en orden aleatorio, sin repetir hasta que todos han tenido su turno'+n[1]+'. Pulsa el botón de encendido para escuchar. Las teclas numeradas y el dial cambian de emisora, Nuevo lugar te lleva a otro sitio y Hoy te devuelve. Solo se ofrecen emisoras que el directorio asocia a ese lugar. Las emisoras te envían el audio directamente, así que pueden ver tu dirección IP, y la radio en directo no está filtrada: puede haber palabrotas o anuncios.'],
+ power:['Power','Encendido'],pwl:['POWER','ENCENDER'],tune:['‹ TUNE ›','‹ SINTONÍA ›'],vol:['− VOL +','− VOL +'],world:['NEW PLACE','NUEVO LUGAR'],
+ dial:['Tuning dial: turn right for the next station, left for the previous one','Dial de sintonía: gira a la derecha para la siguiente emisora, a la izquierda para la anterior'],today:['↺ Today’s place','↺ Lugar de hoy'],sfxon:['Click sounds: on','Sonidos sí'],sfxoff:['Click sounds: off','Sonidos no'],sfxl:['Switch the click sound on or off','Activar o desactivar el sonido de clic'],todayl:['Back to today’s place','Volver al lugar de hoy'],shuf:['New place: go somewhere else in the world','Nuevo lugar: ir a otro sitio del mundo'],volname:['Volume: drag up to turn it up, down to turn it down','Volumen: arrastra hacia arriba para subirlo, hacia abajo para bajarlo'],
  chan:n=>['Channel '+n,'Canal '+n],chans:['Channels','Canales'],
- off:['Off','Apagada'],tuning:['Tuning…','Sintonizando…'],live:['On the air','En directo'],buf:['Buffering…','Cargando…'],
- fail:['Unavailable, try another','No disponible, prueba otra'],drop:['Signal lost','Señal perdida'],
+ off:['Off','Apagada'],tuning:['Connecting…','Conectando…'],live:['On air','En el aire'],buf:['Connecting…','Conectando…'],
+ fail:['Station unavailable','Emisora no disponible'],drop:['Station unavailable','Emisora no disponible'],
  map:['Map','Mapa'],home:['Station','Emisora'],lt:['Local time','Hora local'],region:['Region','Región']};
 const tx=(k,...a)=>{const v=TX[k][es()?1:0];return typeof v==='function'?v(...a):v};
 const tn=(k,...a)=>{const v=TX[k];return typeof v==='function'?v(...a)[es()?1:0]:v[es()?1:0]};
 let data=null,pool=[],deck=[],cur=null,state='off',powered=false,token=0,failed=new Set(),reported=0,to=0,audio=null,vol=7,tick=0,angle=0;
-const el={};for(const k of ['power','today','sfx','dial','dial-i','shuf','vol','vol-i','keys','flag','country','station','ctx','time','lamp','status','map','home','sep','src','disp','tune-l','vol-l','world-l'])el[k]=$('rd-'+k);
+const el={};for(const k of ['power','today','sfx','dial','dial-i','shuf','vol','vol-i','keys','flag','country','station','ctx','time','lamp','status','map','home','sep','src','disp','tune-l','vol-l','world-l','pwr-l'])el[k]=$('rd-'+k);
 el.sfx=document.createElement('button');el.sfx.type='button';el.sfx.className='rd-sfxb';el.sfx.id='rd-sfx';window.__rdSfxBtn=el.sfx;   /* lives in the help note, shown when the ? is opened */
 const loc=()=>es()?'es':'en';
 try{const r=localStorage.getItem('mpg-rd-vol'),v=Number(r);if(r!==null&&r!==''&&v>=0&&v<=10)vol=Math.round(v)}catch(e){}
@@ -2095,7 +2099,7 @@ const where=()=>{const sp=spots(cur.code)[cur.pi]||{};return{sp,place:sp.name||'
 const here=(code,id)=>{const sp=spots(code);const pi=Math.max(0,sp.findIndex(p=>p.stations.some(s=>s.id===id)));return{pi,idx:Math.max(0,sp[pi].stations.findIndex(s=>s.id===id))}};
 function setState(s){state=s;renderStatus()}
 function renderStatus(){
-  el.status.textContent=tx(state);el.lamp.classList.toggle('lit',state==='live');
+  el.status.textContent=tx(state);el.lamp.classList.toggle('lit',state==='live');el.lamp.dataset.s=state;
   el.power.setAttribute('aria-pressed',powered?'true':'false');sec.classList.toggle('on',powered);
   el.power.setAttribute('aria-label',tx('power'));el.power.title=tx('power');
 }
@@ -2139,7 +2143,7 @@ function paintText(){
   $('rd-h').textContent=tx('title');
   el.dial.setAttribute('aria-label',tx('dial'));el.dial.title=tx('dial');el.shuf.setAttribute('aria-label',tx('shuf'));el.shuf.title=tx('shuf');
   paintSfx();el.today.textContent=tx('today');el.today.setAttribute('aria-label',tx('todayl'));el.today.title=tx('todayl');
-  el['tune-l'].textContent=tx('tune');el['vol-l'].textContent=tx('vol');el['world-l'].textContent=tx('world');el.vol.setAttribute('aria-label',tx('volname'));
+  el['pwr-l'].textContent=tx('pwl');el['tune-l'].textContent=tx('tune');el['vol-l'].textContent=tx('vol');el['world-l'].textContent=tx('world');el.vol.setAttribute('aria-label',tx('volname'));el.vol.title=tx('volname');
   el.keys.setAttribute('aria-label',tx('chans'));
   renderStatus();
   if(!data)return;
@@ -2164,10 +2168,10 @@ function click(){   /* a very short, quiet mechanical tick made on the spot with
     o.connect(g);o2.connect(g);g.connect(actx.destination);o.start(t);o2.start(t);o.stop(t+.05);o2.stop(t+.05);
   }catch(e){}
 }
-function feedback(){
+function feedback(big){   /* a station change gives a small wobble, a new place a slightly bigger one */
   click();
   if(calm())return;
-  sec.classList.remove('shake');void sec.offsetWidth;sec.classList.add('shake');clearTimeout(shakeT);shakeT=setTimeout(()=>sec.classList.remove('shake'),200);
+  sec.classList.remove('shake','big');void sec.offsetWidth;sec.classList.add('shake');if(big)sec.classList.add('big');clearTimeout(shakeT);shakeT=setTimeout(()=>sec.classList.remove('shake','big'),320);
 }
 el.sfx.addEventListener('click',()=>{sfxOn=!sfxOn;try{localStorage.setItem('mpg-rd-sfx',sfxOn?'1':'0')}catch(e){}paintSfx();if(sfxOn)click()});
 function stop(){
@@ -2192,7 +2196,7 @@ function world(){   /* somewhere else: a country from a shuffled deck so every c
   if(!deck.length){deck=pool.slice();for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}}
   let c=deck.pop();if(c===cur.code&&deck.length)c=deck.pop();
   const sp=spots(c),pi=Math.floor(Math.random()*sp.length);
-  failed.clear();feedback();enter(c,pi,Math.floor(Math.random()*sp[pi].stations.length));
+  failed.clear();feedback(true);enter(c,pi,Math.floor(Math.random()*sp[pi].stations.length));
 }
 function ensureAudio(){if(!audio){audio=new Audio();audio.preload='none';audio.volume=Math.pow(vol/10,1.5);
   audio.addEventListener('error',()=>{if(state==='off')return;const was=state;const id=cur.list[cur.idx].id;stop();failed.add(id);setState(was==='tuning'?'fail':'drop')});
@@ -2241,7 +2245,7 @@ el.dial.addEventListener('click',e=>{if(e.detail===0)step(1)});   /* Enter or Sp
 el.dial.addEventListener('wheel',e=>{e.preventDefault();const t=Date.now();if(t-wheelAt<140)return;wheelAt=t;step(e.deltaY>0||e.deltaX>0?1:-1)},{passive:false});
 el.dial.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowDown'){e.preventDefault();step(-1)}else if(e.key==='ArrowRight'||e.key==='ArrowUp'){e.preventDefault();step(1)}});
 el.shuf.addEventListener('click',world);
-el.today.addEventListener('click',()=>{if(!data||!data.featured)return;failed.clear();const f=data.featured,h=here(f.code,f.station.id);feedback();enter(f.code,h.pi,h.idx)});   /* back to the day's station, silently */
+el.today.addEventListener('click',()=>{if(!data||!data.featured)return;failed.clear();const f=data.featured,h=here(f.code,f.station.id);feedback(true);enter(f.code,h.pi,h.idx)});   /* back to the day's station, silently */
 /* volume dial: drag it, use the arrow keys, or tap its right (louder) or left (quieter) half. iPhone and iPad play at the device volume, so it is hidden there. */
 function setVol(v){vol=Math.max(0,Math.min(10,v));el.vol.setAttribute('aria-valuenow',vol);el['vol-i'].style.transform='rotate('+(-135+vol*27)+'deg)';if(audio)audio.volume=Math.pow(vol/10,1.5);try{localStorage.setItem('mpg-rd-vol',vol)}catch(e){}}
 {let down=null;
