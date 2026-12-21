@@ -140,7 +140,7 @@ reveal();
 layout();
 // After the cards have had their chance to load: close the gaps left by any that never came, and note the heights for next time.
 setTimeout(()=>{
-  reserve=false;locked=true;pair.classList.add('nogl');all.forEach(e=>{const h=e.offsetHeight;if(h>40&&!e.hidden){LK.set(e,h);e.style.minHeight=h+'px'}});layout();
+  reserve=false;locked=true;pair.classList.add('nogl');all.forEach(e=>{const h=e.offsetHeight;if(h>40&&h<MAXH&&!e.hidden){LK.set(e,h);e.style.minHeight=h+'px'}});layout();
   // The columns were chosen from typical heights. Now that every card has its real data, check them against the real heights, and if one
   // column has ended up clearly longer than the others, move to the most even split once. That split is then kept for the rest of the period.
   if(mode>=2&&mode<4&&plan){
@@ -157,15 +157,17 @@ setTimeout(()=>{
   if(any&&mode>=2){saved.h=Object.assign(saved.h||{},h);saved.hw=pair.clientWidth;lsSet(saved)}
 },5500);
 /* Once the page has settled, a card never gets shorter during the visit, so nothing below it moves when its content changes. It can only grow, and only past its previous tallest. */
-let locked=false;const LK=new Map();
+let locked=false;const LK=new Map();const MAXH=2400;   /* no card is ever this tall; a height this large is a transient measurement, never kept */
+/* A change of width (window resize, zoom, rotating a phone) changes every card's natural height, so heights kept for the old width are dropped and taken again once it has settled. */
+let lastW=innerWidth,rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!locked||Math.abs(innerWidth-lastW)<4)return;lastW=innerWidth;LK.clear();all.forEach(e=>{e.style.minHeight=''});later();setTimeout(()=>{all.forEach(e=>{const h=e.offsetHeight;if(h>40&&h<MAXH&&!e.hidden){LK.set(e,h);e.style.minHeight=h+'px'}});later()},700)},250)});
 /* A click is the visitor's own doing, so the card they clicked may shrink back (a closed section, a new calendar): re-measure it just after the change settles. */
-const relock=c=>{if(!c||c.hidden)return;c.style.minHeight='';const h=c.offsetHeight;if(h>40){LK.set(c,h);c.style.minHeight=h+'px'}later()};
+const relock=c=>{if(!c||c.hidden)return;c.style.minHeight='';const h=c.offsetHeight;if(h>40&&h<MAXH){LK.set(c,h);c.style.minHeight=h+'px'}later()};
 addEventListener('click',ev=>{if(!locked)return;const c=ev.target.closest&&ev.target.closest('.pair>*');if(!c)return;[80,480,1500].forEach(t=>setTimeout(()=>relock(c),t))},true);
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 function settle(e){e.style.height='';e.style.overflow='';e._busy=false;const h=e.offsetHeight;if(h!==H.get(e)){H.set(e,h);later()}}
 const watch=new ResizeObserver(list=>{
   for(const en of list){
-    const e=en.target;if(locked&&!e.hidden){const n=e.offsetHeight;if(n>(LK.get(e)||0)+1){LK.set(e,n);e.style.minHeight=n+'px'}}
+    const e=en.target;if(locked&&!e.hidden){const n=e.offsetHeight;if(n>(LK.get(e)||0)+1&&n<MAXH){LK.set(e,n);e.style.minHeight=n+'px'}}
     if(!looping&&!e.classList.contains('in')&&e.offsetHeight)e.classList.add('in');
     if(e._busy)continue;
     const now=e.offsetHeight,was=H.get(e);
