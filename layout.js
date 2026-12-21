@@ -21,7 +21,7 @@ function order(){
   for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
   return a;
 }
-const free=order(),all=[wr,sw,...free],GAP=14;
+const free=order(),all=[wr,sw,...free],GAP=18;
 const css=document.createElement('style');
 css.textContent='.pair.placed{display:block;position:relative}.pair.placed>*{position:absolute!important;margin:0!important;max-width:none!important;box-sizing:border-box;opacity:0;scale:.965}'
  +'.pair.placed>.in{opacity:1;scale:1;transition:opacity .55s ease,scale .55s ease}'

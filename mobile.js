@@ -102,11 +102,11 @@ function feature(c,used){const ci=CATS.indexOf(c),ids=cand[c.k],n=ids.length;
 const css=document.createElement('style');
 css.textContent=`
 html.mob{--paper:#f6f2e7;--rule:rgba(23,23,23,.11)}
-html.mob .home{display:flex;flex-direction:column;padding:0 16px calc(36px + env(safe-area-inset-bottom))}
+html.mob .home{display:flex;flex-direction:column;padding:0 14px calc(36px + env(safe-area-inset-bottom))}
 html.mob #mn{order:1}html.mob .pair{order:2}html.mob .home>.qt{order:3}
 #mn{display:block;margin:10px 0 0}
 #mn button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-#mn .pn{position:relative;display:block;width:100%;min-height:124px;margin:0 0 10px;padding:0;border:0;border-radius:24px;overflow:hidden;text-align:left;cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.2,1),filter .2s}
+#mn .pn{position:relative;display:block;width:100%;min-height:124px;margin:0 0 14px;padding:0;border:0;border-radius:24px;overflow:hidden;text-align:left;cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.2,1),filter .2s}
 #mn .pn:active{transform:scale(.975);filter:brightness(.96)}
 #mn .pn-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #mn .pn.has-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,12,10,.5) 0%,rgba(6,12,10,.04) 40%,rgba(6,12,10,.82) 100%)}
@@ -162,11 +162,11 @@ html.mob[data-mv=home] .pair>.m-on{width:100%;box-sizing:border-box;order:2}
 html.mob[data-mv=home] .pair>.m-on.m-hr{order:0;margin:10px auto 0}
 #mn-hrl{display:none;order:0;margin:14px 2px 0;font:700 10.5px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 html.mob[data-mv=home] #mn-hrl.on{display:block}
-html.mob[data-mv=list] .pair{display:flex!important;flex-direction:column;gap:16px;margin:0}
+html.mob[data-mv=list] .pair{display:flex!important;flex-direction:column;gap:14px;margin:0}
 html.mob[data-mv=list] .pair>.m-on{width:100%;max-width:none;margin:0}
 html.mob .qt{margin:26px 0 0;padding:18px 0 0;border-top:1px solid var(--rule)}
 html.mob .qt #qtext{font-size:17px;line-height:1.45}
-html.mob .top{padding:14px 16px 0}
+html.mob .top{padding:14px 14px 0}
 html.mob .xp,html.mob .xp-top,html.mob .xp-next{display:none!important}
 @keyframes mn-pulse{50%{opacity:.35}}
 @media(prefers-reduced-motion:reduce){#mn .pn{transition:none}#mn .pn-tag i{animation:none}}

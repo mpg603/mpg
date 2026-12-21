@@ -1870,14 +1870,14 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 </section>
 <section class="nc" id="rd" hidden aria-labelledby="rd-h">
 <style>
-#rd{--case:#3d6a55;--case-d:#264638;--ink:#f1e6c8;--grille:#2b4e3f;--holes:#16291f;--disp:#1a1e19;--key:#f0e5c6;--key-edge:#a79a74;--key-ink:#1f2a22;--accent:#e0614a;--accent-d:#9c3a2a;--accent-ink:#1b1510;--lit:#f6e7bf;--lit-off:#a99c78;
- text-align:left;padding:11px 14px 9px;border:0;border-radius:20px;background:var(--case);color:var(--ink);box-shadow:0 4px 0 var(--case-d),0 7px 12px rgba(0,0,0,.18);margin-bottom:6px;container-type:inline-size;transition:background-color .45s,color .45s,box-shadow .45s}
+#rd{--case:#32674E;--case-d:#244A38;--ink:#FAF1D9;--face:#FAF1D9;--face-ink:#28231F;--face-d:#B9AD93;--grille:#292728;--key:#FFF8EF;--key-edge:#8f866f;--key-ink:#292728;--sel:#292728;--sel-ink:#FFF8EF;--accent:#E7793C;--accent-ink:#28231F;--disp:#1E1D1F;--lit:#F2EFE6;--lit-off:#B5B1A8;
+ text-align:left;padding:11px 14px 9px;border:0;border-radius:20px;background:var(--case);color:var(--ink);box-shadow:0 3px 0 var(--case-d);margin-bottom:6px;container-type:inline-size}
 #rd .nc-h{padding:0 26px;text-align:center;color:var(--ink);font:800 12.5px/1.1 var(--ui);letter-spacing:.1em}
 #rd .hint{position:absolute;z-index:3;top:8px;right:11px;width:18px;height:18px;font-size:10px;color:var(--ink);opacity:.85}
-#rd .hint-note{margin:10px 0 0;text-align:left;color:var(--ink);border-color:rgba(255,255,255,.28)}
+#rd .hint-note{margin:10px 0 0;text-align:left;color:var(--ink);border-color:currentColor}
 .rd-top{display:grid;grid-template-columns:minmax(64px,26%) minmax(0,1fr);gap:10px;margin-top:9px;align-items:stretch}
-.rd-grille{min-height:118px;border-radius:12px;background-color:var(--grille);background-image:radial-gradient(circle,var(--holes) 0 2.2px,transparent 2.7px);background-size:9px 9px;background-position:center;box-shadow:inset 0 3px 6px rgba(0,0,0,.35);transition:background-color .45s}
-.rd-disp{min-width:0;padding:9px 11px 8px;border-radius:12px;background:var(--disp);color:var(--lit-off);box-shadow:inset 0 3px 7px rgba(0,0,0,.55);transition:background-color .45s,color .25s}
+.rd-grille{min-height:112px;border-radius:12px;background-color:var(--grille);background-image:repeating-linear-gradient(90deg,transparent 0 6px,rgba(255,255,255,.16) 6px 9px);background-clip:padding-box;border:6px solid var(--grille)}
+.rd-disp{min-width:0;padding:9px 11px 8px;border-radius:12px;background:var(--disp);color:var(--lit-off);}
 #rd.on .rd-disp{color:var(--lit)}
 .rd-l1{display:flex;align-items:center;gap:7px;min-height:22px}
 .rd-flag{flex:none;display:inline-flex;align-items:center;font-size:17px;line-height:1}
@@ -1885,41 +1885,48 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 .rd-country{flex:1;min-width:0;font:800 clamp(16px,5.2cqw,20px)/1.15 var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rd-time{flex:none;font:700 13px/1 var(--ui);font-variant-numeric:tabular-nums}
 .rd-time:empty{display:none}
-.rd-station{margin:5px 0 0;min-height:2.4em;font:600 clamp(14.5px,4.4cqw,17px)/1.2 var(--text);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.rd-station{margin:5px 0 0;min-height:2.4em;font:700 clamp(14.5px,4.4cqw,17px)/1.2 var(--ui);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .rd-ctx{margin:3px 0 0;min-height:1.3em;font:400 12px/1.3 var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}
 .rd-l4{margin:5px 0 0;display:flex;align-items:center;gap:7px;font:700 12px/1.2 var(--ui)}
 .rd-lamp{width:9px;height:9px;border-radius:50%;flex:none;border:1.5px solid currentColor;background:transparent}
-.rd-lamp.lit{background:var(--lit);border-color:var(--lit);box-shadow:0 0 7px var(--lit)}
-.rd-keys{display:flex;gap:6px;margin-top:10px}
-.rd-key{all:unset;box-sizing:border-box;flex:1 1 0;min-width:0;height:38px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:var(--key);color:var(--key-ink);font:800 13px/1 var(--ui);cursor:pointer;box-shadow:0 3px 0 var(--key-edge);-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;transition:transform .07s,box-shadow .07s,background-color .4s,color .4s}
-.rd-key[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);transform:translateY(2px);box-shadow:0 1px 0 var(--accent-d),0 0 0 2px var(--lit),0 0 9px var(--accent);position:relative;z-index:1}
-.rd-key[aria-pressed=true]::after{content:"";position:absolute;left:30%;right:30%;bottom:5px;height:2.5px;border-radius:2px;background:currentColor}
-.rd-key:disabled{cursor:default;background:var(--grille);box-shadow:inset 0 2px 4px rgba(0,0,0,.4);color:transparent}
-.rd-key:not(:disabled):active{transform:translateY(2px);box-shadow:0 1px 0 var(--key-edge)}
-.rd-ctl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:11px;padding:0 4px}
+.rd-lamp.lit{background:var(--lit);border-color:var(--lit)}
+.rd-face{margin-top:10px;padding:9px 10px 8px;border-radius:14px;background:var(--face);color:var(--face-ink);}
+.rd-keys{display:flex;gap:5px}
+.rd-key{all:unset;box-sizing:border-box;flex:1 1 0;min-width:0;height:32px;display:flex;align-items:center;justify-content:center;border-radius:7px;background:var(--key);color:var(--key-ink);font:800 12px/1 var(--ui);cursor:pointer;box-shadow:0 2px 0 var(--key-edge);-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;transition:transform .07s,box-shadow .07s}
+.rd-key[aria-pressed=true]{background:var(--sel);color:var(--sel-ink);transform:translateY(1px);box-shadow:0 0 0 2px var(--face),0 0 0 4px var(--face-ink);position:relative;z-index:1}
+.rd-key[aria-pressed=true]::after{content:"";position:absolute;left:30%;right:30%;bottom:4px;height:2px;border-radius:2px;background:currentColor}
+.rd-key:disabled{cursor:default;background:var(--face-d);box-shadow:none;color:transparent;opacity:.55}
+.rd-key:not(:disabled):active{transform:translateY(1px);box-shadow:0 1px 0 var(--key-edge)}
+.rd-ctl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;padding:0 2px}
 .rd-cell{display:flex;flex-direction:column;align-items:center;gap:8px}
-.rd-lab{font:700 9.5px/1 var(--ui);letter-spacing:.08em;color:var(--ink);opacity:.9}
-.rd-btn{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;transition:transform .07s,box-shadow .07s,background-color .4s,color .4s}
-.rd-btn:focus-visible,.rd-key:focus-visible,.rd-dial:focus-visible,.rd-vol:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.rd-pwr{width:48px;height:48px;border-radius:50%;background:var(--accent);color:var(--accent-ink);box-shadow:0 4px 0 var(--accent-d)}
+.rd-lab{font:700 9.5px/1 var(--ui);letter-spacing:.08em;color:var(--face-ink)}
+.rd-btn{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;transition:transform .07s,box-shadow .07s}
+.rd-btn:focus-visible,.rd-key:focus-visible,.rd-dial:focus-visible,.rd-vol:focus-visible{outline:3px solid var(--face-ink);outline-offset:2px}
+.rd-foot a:focus-visible,.rd-today:focus-visible,#rd .hint:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.rd-pwr{width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--accent-ink);box-shadow:0 3px 0 var(--key-edge)}
 .rd-pwr svg{width:22px;height:22px}
-.rd-pwr:active,.rd-pwr[aria-pressed=true]{transform:translateY(3px);box-shadow:0 1px 0 var(--accent-d),0 0 0 3px var(--lit),0 0 10px var(--accent)}
-.rd-dial,.rd-vol{all:unset;box-sizing:border-box;position:relative;border-radius:50%;background:var(--key);box-shadow:0 4px 0 var(--key-edge),0 0 0 4px var(--case-d);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color .4s}
+.rd-pwr:active,.rd-pwr[aria-pressed=true]{transform:translateY(2px);box-shadow:0 1px 0 var(--key-edge),0 0 0 3px var(--face),0 0 0 5px var(--face-ink)}
+.rd-dial,.rd-vol{all:unset;box-sizing:border-box;position:relative;border-radius:50%;background:var(--key);box-shadow:0 3px 0 var(--key-edge);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .rd-dial{width:74px;height:74px}
 .rd-vol{width:46px;height:46px;cursor:ns-resize;touch-action:none}
 .rd-dial i,.rd-vol i{position:absolute;inset:0;border-radius:50%;transition:transform .3s cubic-bezier(.3,1.35,.5,1)}
 .rd-vol i{transition:transform .12s}
-.rd-dial i::after{content:"";position:absolute;left:calc(50% - 4px);top:9px;width:8px;height:20px;border-radius:4px;background:var(--accent);transition:background-color .4s}
-.rd-vol i::after{content:"";position:absolute;left:calc(50% - 3px);top:6px;width:6px;height:14px;border-radius:3px;background:var(--accent);transition:background-color .4s}
+.rd-dial i::after{content:"";position:absolute;left:calc(50% - 4px);top:9px;width:8px;height:20px;border-radius:4px;background:var(--accent)}
+.rd-vol i::after{content:"";position:absolute;left:calc(50% - 3px);top:6px;width:6px;height:14px;border-radius:3px;background:var(--accent)}
 .rd-dial:active{transform:scale(.97)}
-.rd-world{width:64px;height:42px;border-radius:10px;background:var(--key);color:var(--key-ink);box-shadow:0 4px 0 var(--key-edge)}
+.rd-dial::before,.rd-dial::after{content:"";position:absolute;top:50%;width:7px;height:7px;margin-top:-3.5px;border:solid var(--key-edge);border-width:0 0 2.5px 2.5px;opacity:.9}
+.rd-dial::before{left:7px;transform:rotate(45deg)}
+.rd-dial::after{right:7px;transform:rotate(-135deg)}
+.rd-world{width:60px;height:38px;border-radius:9px;background:var(--key);color:var(--key-ink);box-shadow:0 3px 0 var(--key-edge)}
 .rd-world svg{width:22px;height:22px}
-.rd-world:active{transform:translateY(3px);box-shadow:0 1px 0 var(--key-edge)}
-.rd-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:9px;padding-top:6px;border-top:1px solid rgba(255,255,255,.2);font:400 11.5px/1.3 var(--ui);color:var(--ink)}
+.rd-world:active{transform:translateY(2px);box-shadow:0 1px 0 var(--key-edge)}
+.rd-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:9px;padding-top:6px;border-top:1px solid currentColor;font:400 11.5px/1.3 var(--ui);color:var(--ink)}
+.rd-today{all:unset;box-sizing:border-box;margin-left:10px;cursor:pointer;text-decoration:underline;text-underline-offset:2px;min-height:28px;display:inline-flex;align-items:center}
+.rd-today[hidden]{display:none}
 .rd-foot a{color:inherit;text-decoration:underline;text-underline-offset:2px;display:inline-flex;align-items:center;min-height:28px}
 .rd-foot a[hidden],.rd-foot span[hidden]{display:none}
 #rd.ios .rd-volw{display:none}
-@media(max-width:365px){#rd{padding:10px 10px 8px}.rd-top{gap:8px}.rd-disp{padding:8px 9px}.rd-keys{gap:5px}}
+@media(max-width:365px){#rd{padding:10px 10px 8px}.rd-top{gap:8px}.rd-disp{padding:8px 9px}.rd-keys{gap:4px}.rd-face{padding:8px 8px 7px}}
 @media(prefers-reduced-motion:reduce){#rd,#rd *{transition:none!important}}
 </style>
 <h2 class="nc-h" id="rd-h">Radio Somewhere</h2>
@@ -1933,6 +1940,7 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 <p class="rd-l4"><span class="rd-lamp" id="rd-lamp" aria-hidden="true"></span><span id="rd-status" role="status" aria-live="polite"></span></p>
 </div>
 </div>
+<div class="rd-face">
 <div class="rd-keys" id="rd-keys" role="group"></div>
 <div class="rd-ctl">
 <button type="button" class="rd-btn rd-pwr" id="rd-power" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.4 6.9a8 8 0 1 0 11.2 0"/></svg></button>
@@ -1940,7 +1948,8 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 <div class="rd-cell rd-volw"><div class="rd-vol" id="rd-vol" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="10" aria-valuenow="7"><i id="rd-vol-i"></i></div><span class="rd-lab" id="rd-vol-l">VOL</span></div>
 <div class="rd-cell"><button type="button" class="rd-btn rd-world" id="rd-shuf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button><span class="rd-lab" id="rd-world-l">WORLD</span></div>
 </div>
-<div class="rd-foot"><span><a id="rd-src" href="https://www.radio-browser.info/" target="_blank" rel="noopener noreferrer">Radio Browser</a></span><span><a id="rd-map" target="_blank" rel="noopener noreferrer"></a><span id="rd-sep"> · </span><a id="rd-home" target="_blank" rel="noopener noreferrer" hidden></a></span></div>
+</div>
+<div class="rd-foot"><span><a id="rd-src" href="https://www.radio-browser.info/" target="_blank" rel="noopener noreferrer">Radio Browser</a><button type="button" class="rd-today" id="rd-today" hidden></button></span><span><a id="rd-map" target="_blank" rel="noopener noreferrer"></a><span id="rd-sep"> · </span><a id="rd-home" target="_blank" rel="noopener noreferrer" hidden></a></span></div>
 <script>
 /* Radio Somewhere: a little radio left on the page. Everything here is plain rules, with no AI.
    Silence until the visitor presses Power: no audio source is set, nothing preloads, and no station is contacted before that press.
@@ -1953,9 +1962,9 @@ const FLAGS=/*flags:start*/{"AD":"d0103a31 0018a831 fdde0025 b3986905","AE":"c81
 const $=i=>document.getElementById(i),sec=$('rd'),es=()=>document.documentElement.lang==='es';
 const TX={
  title:['Radio Somewhere','Radio en algún lugar'],
- tip:n=>['A radio station from a different country or territory every day, picked by a plain random draw'+n[0]+'. Press the power button to listen. The dial and the numbered keys change station, World takes you somewhere else. Stations stream straight to you, so they can see your IP address, and live radio is unfiltered: it may include profanity or ads.','Una emisora de un país o territorio distinto cada día, elegida con un simple sorteo'+n[1]+'. Pulsa el botón de encendido para escuchar. El dial y las teclas numeradas cambian de emisora, Mundo te lleva a otro sitio. Las emisoras te envían el audio directamente, así que pueden ver tu dirección IP, y la radio en directo no está filtrada: puede haber palabrotas o anuncios.'],
+ tip:n=>['A radio station from a different country or territory every day, picked in a shuffled order so none repeats until every one has had a turn'+n[0]+'. Press the power button to listen. The dial and the numbered keys change station, World takes you somewhere else. Stations stream straight to you, so they can see your IP address, and live radio is unfiltered: it may include profanity or ads.','Una emisora de un país o territorio distinto cada día, elegida en orden aleatorio, sin repetir hasta que todos han tenido su turno'+n[1]+'. Pulsa el botón de encendido para escuchar. El dial y las teclas numeradas cambian de emisora, Mundo te lleva a otro sitio. Las emisoras te envían el audio directamente, así que pueden ver tu dirección IP, y la radio en directo no está filtrada: puede haber palabrotas o anuncios.'],
  power:['Power','Encendido'],tune:['TUNE','SINTONÍA'],vol:['VOL','VOL'],world:['WORLD','MUNDO'],
- dial:['Tuning dial: next station','Dial de sintonía: siguiente emisora'],shuf:['World: go to another country','Mundo: ir a otro país'],volname:['Volume','Volumen'],
+ dial:['Tuning dial: tap the right half for the next station, the left for the previous','Dial de sintonía: la mitad derecha avanza, la izquierda retrocede'],today:['↺ Today','↺ Hoy'],todayl:['Back to today’s station','Volver a la emisora de hoy'],shuf:['World: go to another country','Mundo: ir a otro país'],volname:['Volume','Volumen'],
  chan:n=>['Channel '+n,'Canal '+n],chans:['Channels','Canales'],
  off:['Off','Apagada'],tuning:['Tuning…','Sintonizando…'],live:['On the air','En directo'],buf:['Buffering…','Cargando…'],
  fail:['Unavailable, try another','No disponible, prueba otra'],drop:['Signal lost','Señal perdida'],
@@ -1963,7 +1972,7 @@ const TX={
 const tx=(k,...a)=>{const v=TX[k][es()?1:0];return typeof v==='function'?v(...a):v};
 const tn=(k,...a)=>{const v=TX[k];return typeof v==='function'?v(...a)[es()?1:0]:v[es()?1:0]};
 let data=null,pool=[],deck=[],cur=null,state='off',powered=false,token=0,failed=new Set(),reported=0,to=0,audio=null,vol=7,tick=0,angle=0;
-const el={};for(const k of ['power','dial','dial-i','shuf','vol','vol-i','keys','flag','country','station','ctx','time','lamp','status','map','home','sep','src','disp','tune-l','vol-l','world-l'])el[k]=$('rd-'+k);
+const el={};for(const k of ['power','today','dial','dial-i','shuf','vol','vol-i','keys','flag','country','station','ctx','time','lamp','status','map','home','sep','src','disp','tune-l','vol-l','world-l'])el[k]=$('rd-'+k);
 const loc=()=>es()?'es':'en';
 try{const r=localStorage.getItem('mpg-rd-vol'),v=Number(r);if(r!==null&&r!==''&&v>=0&&v<=10)vol=Math.round(v)}catch(e){}
 /* ---- palette: flag colours in, one coherent set of casing, key and accent colours out ---- */
@@ -1974,43 +1983,38 @@ function hsl(h,s,l){h=((h%360)+360)%360;const a=s*Math.min(l,1-l),f=n=>{const k=
 const css=c=>'rgb('+c.join(',')+')';
 const lum=c=>{const q=c.map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*q[0]+.7152*q[1]+.0722*q[2]};
 const contrast=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
-const warm=h=>h<70||h>=330,yellowish=h=>h>=38&&h<=68;
-const FALLBACK=[[158,.3],[190,.3],[212,.34],[226,.34],[340,.3],[24,.34],[262,.26],[100,.26]];   /* countries without a flag entry: a fixed muted hue chosen from the code */
+const W=[243,239,230],CH=[41,39,40],CREAM=[255,248,239];
+const near=(a,b)=>{const d=Math.abs(((a.h-b.h+540)%360)-180);return a.kind===b.kind&&(a.kind!=='c'||d<25)};
+const rgbOf=c=>c.kind==='w'?W:c.kind==='k'?CH:hsl(c.h,clamp(c.s,.4,.7),clamp(c.l,.3,.46));
+const pick=(list,face,key)=>list.find(c=>c&&contrast(c,face)>=1.5&&contrast(c,key)>=3);
+const ink=bg=>contrast(CREAM,bg)>=contrast(CH,bg)?CREAM:CH;
+/* Two-tone editions: the casing is one flag colour and the faceplate (display surround and controls) another. White and black count as flag colours.
+   The grille and the display stay neutral charcoal. Only the third flag colour, if there is one, is used as an accent. */
 function palette(code){
-  const raw=(FLAGS[code]||'').split(' ').filter(Boolean).map(t=>{const[h,s,l]=rgb2hsl(...hex2rgb(t.slice(0,6)));return{h,s,l,share:+t.slice(6)}});
-  const white=raw.filter(c=>c.l>.86&&c.s<.3).reduce((a,c)=>a+c.share,0);
-  const chroma=raw.filter(c=>c.s>=.22&&c.l>=.12&&c.l<=.9);
-  const light=white>=55&&chroma.length>0;
-  let caseHsl,pickedHue=null;
-  if(light){caseHsl=[42,.32,.80]}
+  const raw=(FLAGS[code]||'').split(' ').filter(Boolean).map(t=>{const[h,s,l]=rgb2hsl(...hex2rgb(t.slice(0,6)));return{h,s,l,share:+t.slice(6),kind:l>.86&&s<.3?'w':l<.16?'k':'c'}});
+  const cols=[];for(const c of raw){const m=cols.find(x=>near(x,c));if(m)m.share+=c.share;else cols.push({...c})}
+  cols.sort((a,b)=>b.share-a.share);
+  let casing,face,third=null;
+  const white=cols.find(c=>c.kind==='w'&&c.share>=20);
+  const cool=c=>c.kind==='c'&&c.h>=150&&c.h<=270?12:0;
+  if(!cols.length){casing=[50,103,78];face=[250,241,217];third=[231,121,60]}
   else{
-    const pool=chroma.filter(c=>!yellowish(c.h)),use=pool.length&&pool.some(c=>c.share>=10)?pool:chroma;
-    let best=null;for(const c of use){const sc=c.share+(warm(c.h)?0:3);if(!best||sc>best.sc)best={c,sc}}
-    if(best){const c=best.c;pickedHue=c.h;caseHsl=[c.h,clamp(c.s*.7,.26,.52),clamp(c.l*.62,.25,.36)]}
-    else{let n=0;for(const ch of code)n=(n*31+ch.charCodeAt(0))>>>0;const f=FALLBACK[n%FALLBACK.length];pickedHue=f[0];caseHsl=[f[0],f[1],.32]}
+    let order;
+    if(white){casing=W;order=cols.filter(c=>c!==white).sort((a,b)=>(b.share+cool(b))-(a.share+cool(a)))}
+    else{order=cols.slice();casing=rgbOf(order.shift())}
+    face=order.length?rgbOf(order.shift()):(contrast(casing,W)>2.5?W:CH);
+    if(contrast(casing,face)<1.4)face=contrast(casing,W)>contrast(casing,CH)?W:CH;
+    for(const c of order){const r=rgbOf(c);if(contrast(r,casing)>=1.3&&contrast(r,face)>=1.3){third=r;break}}
   }
-  const cs=hsl(...caseHsl),isLight=caseHsl[2]>.6;
-  /* accent: the next most prominent flag colour that differs from the casing, otherwise a fixed gold or crimson */
-  let acc=null;
-  for(const c of chroma.slice().sort((a,b)=>(b.share+(warm(b.h)?2:0))-(a.share+(warm(a.h)?2:0)))){
-    if(c.share<3)continue;
-    if(!isLight&&pickedHue!==null){const d=Math.abs(((c.h-pickedHue+540)%360)-180);if(d<28)continue}
-    acc=c;break}
-  let ah,as,al;
-  if(acc){ah=acc.h;as=acc.s;al=acc.l}else{ah=isLight?8:(Math.abs(caseHsl[0]-40)<30?14:40);as=.8;al=.55}
-  as=clamp(as,.55,.9);
-  if(isLight){al=clamp(al,.32,.46);let a=hsl(ah,as,al),n=0;while(contrast(a,cs)<3&&al>.18&&n++<20){al-=.02;a=hsl(ah,as,al)}}
-  else{al=clamp(al,.5,.62);let a=hsl(ah,as,al),n=0;while(contrast(a,cs)<3&&al<.78&&n++<20){al+=.02;a=hsl(ah,as,al)}}
-  const accent=hsl(ah,as,al),accentD=hsl(ah,as,al*.62);
-  const cream=hsl(42,.45,.93),dark=hsl(30,.4,.11);
-  const ink=contrast(cream,cs)>=4.5?hsl(42,.5,.92):dark;
-  const key=isLight?hsl(42,.5,.95):hsl(42,.4,.89),keyEdge=isLight?hsl(42,.22,.62):hsl(42,.2,.55);
-  const keyInk=hsl(30,.4,.13);
+  const key=CREAM,keyInk=CH;
+  const sel=pick([CH,third,casing],face,key)||CH;
+  const accent=pick([third,CH,casing],face,key)||CH;
+  const grille=contrast(CH,casing)>=1.8?CH:[207,203,195];
+  const sh=(c,f)=>{const[h,s,l]=rgb2hsl(...c);return hsl(h,s,l*f)};
   return{
-   '--case':css(cs),'--case-d':css(hsl(caseHsl[0],caseHsl[1],caseHsl[2]*.68)),'--ink':css(ink),
-   '--grille':css(hsl(caseHsl[0],caseHsl[1],isLight?.7:caseHsl[2]*.82)),'--holes':css(hsl(caseHsl[0],caseHsl[1]*.9,isLight?.36:caseHsl[2]*.32)),
-   '--disp':css(hsl(isLight?30:caseHsl[0],.14,.12)),'--key':css(key),'--key-edge':css(keyEdge),'--key-ink':css(keyInk),
-   '--accent':css(accent),'--accent-d':css(accentD),'--accent-ink':css(contrast(accent,dark)>=contrast(accent,cream)?dark:cream)};
+   '--case':css(casing),'--case-d':css(sh(casing,.74)),'--ink':css(ink(casing)),'--face':css(face),'--face-ink':css(ink(face)),'--face-d':css(sh(face,.72)),
+   '--grille':css(grille),'--key':css(key),'--key-edge':css(sh(face,.62)),'--key-ink':css(keyInk),
+   '--sel':css(sel),'--sel-ink':css(ink(sel)),'--accent':css(accent),'--accent-ink':css(ink(accent))};
 }
 function paintPalette(code){const p=palette(code);for(const k in p)sec.style.setProperty(k,p[k])}
 /* ---- helpers ---- */
@@ -2069,6 +2073,7 @@ function paint(jump){
   el.map.href=s.coords?'https://www.google.com/maps/place/'+s.coords.join(',')+'/@'+s.coords.join(',')+',6z':'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([reg,label].filter(Boolean).join(', '));
   if(s.homepage){el.home.href=s.homepage;el.home.hidden=false;el.sep.hidden=false}else{el.home.removeAttribute('href');el.home.hidden=true;el.sep.hidden=true}
   turnDial(jump);
+  const away=!!(data&&data.featured&&(code!==data.featured.code||s.id!==data.featured.station.id));el.today.hidden=!away;
   el.keys.querySelectorAll('.rd-key').forEach((b,i)=>{if(!b.disabled)b.setAttribute('aria-pressed',i===idx?'true':'false')});
   el.dial.disabled=list.length<2;el.shuf.disabled=pool.length<2;
   clock();
@@ -2076,6 +2081,7 @@ function paint(jump){
 function paintText(){
   $('rd-h').textContent=tx('title');
   el.dial.setAttribute('aria-label',tx('dial'));el.dial.title=tx('dial');el.shuf.setAttribute('aria-label',tx('shuf'));el.shuf.title=tx('shuf');
+  el.today.textContent=tx('today');el.today.setAttribute('aria-label',tx('todayl'));el.today.title=tx('todayl');
   el['tune-l'].textContent=tx('tune');el['vol-l'].textContent=tx('vol');el['world-l'].textContent=tx('world');el.vol.setAttribute('aria-label',tx('volname'));
   el.keys.setAttribute('aria-label',tx('chans'));
   renderStatus();
@@ -2109,6 +2115,8 @@ function world(){   /* somewhere else, from a shuffled deck so every country com
 function ensureAudio(){if(!audio){audio=new Audio();audio.preload='none';audio.volume=Math.pow(vol/10,1.5);
   audio.addEventListener('error',()=>{if(state==='off')return;const was=state;const id=cur.list[cur.idx].id;stop();failed.add(id);setState(was==='tuning'?'fail':'drop')});
   audio.addEventListener('waiting',()=>{if(state==='live')setState('buf')});
+  audio.addEventListener('ended',()=>{if(state==='live'||state==='buf'){const id=cur.list[cur.idx].id;stop();failed.add(id);setState('drop')}});   /* a live stream should never end */
+  audio.addEventListener('stalled',()=>{if(state!=='live'&&state!=='buf')return;const mine=token;setTimeout(()=>{if(mine===token&&state==='buf'){const id=cur.list[cur.idx].id;stop();failed.add(id);setState('drop')}},20000)});
   audio.addEventListener('playing',()=>{if(state==='tuning'||state==='buf'){setState('live');report()}})}
   return audio}
 function report(){   /* one best-effort listening report per successful tune-in, as Radio Browser asks */
@@ -2133,9 +2141,10 @@ function powerBtn(){
   tune();
 }
 el.power.addEventListener('click',powerBtn);
-el.dial.addEventListener('click',()=>step(1));
+el.dial.addEventListener('click',e=>{const r=el.dial.getBoundingClientRect();step(e.clientX&&e.clientX<r.left+r.width/2?-1:1)});   /* the right half of the dial goes forward, the left half back; keyboard clicks go forward */
 el.dial.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowDown'){e.preventDefault();step(-1)}else if(e.key==='ArrowRight'||e.key==='ArrowUp'){e.preventDefault();step(1)}});
 el.shuf.addEventListener('click',world);
+el.today.addEventListener('click',()=>{if(!data||!data.featured)return;failed.clear();const f=data.featured,g=group(f.code);enter(f.code,Math.max(0,g.findIndex(x=>x.id===f.station.id)))});   /* back to the day's station, silently */
 /* volume dial: drag it, use the arrow keys, or tap its right (louder) or left (quieter) half. iPhone and iPad play at the device volume, so it is hidden there. */
 function setVol(v){vol=Math.max(0,Math.min(10,v));el.vol.setAttribute('aria-valuenow',vol);el['vol-i'].style.transform='rotate('+(-135+vol*27)+'deg)';if(audio)audio.volume=Math.pow(vol/10,1.5);try{localStorage.setItem('mpg-rd-vol',vol)}catch(e){}}
 {let down=null;
@@ -2895,8 +2904,8 @@ const cover=$('fs-cover');if(!cover)return;
 const PAL=[["#F5CB42","#EDB90D","#352C0D","#4F4217","#F4C42A","#8F7C3D","61,50,15"],["#B4C8F0","#81A3E6","#0D1B35","#172A4F","#9FB8EC","#3D588F","15,31,61"],["#C9DABF","#A8C498","#1F2A18","#2F4125","#BBD1AF","#5F814B","36,48,28"],["#F6C79B","#F1A863","#35200D","#4F3217","#F4BA84","#8F653D","61,37,15"],["#EFB9B2","#E48B7F","#35120D","#4F1D17","#EBA69D","#8F473D","61,21,15"],["#D3C5EC","#B097DD","#1C1032","#2C194D","#C4B2E6","#5A3D8F","33,19,58"],["#B7E0D2","#8CCEB7","#142E25","#1F4739","#A5D8C7","#3D8F73","23,53,43"],["#A9D6EA","#78BFDE","#0D2935","#173E4F","#95CCE5","#3D768F","15,47,61"],["#EBC0DA","#DC92BF","#321025","#4D1939","#E5ADCF","#8F3D6F","58,18,42"],["#D0DC72","#C0D041","#31350D","#494F17","#C9D75E","#868F3D","55,59,17"],["#9ED3CF","#74C0BA","#152E2C","#204643","#8CCBC6","#408C87","24,53,50"],["#E3B48F","#D7935E","#351F0D","#4F3017","#DEA67B","#8F613D","61,36,15"]];
 
 const okArt=u=>typeof u==='string'&&/^https:\/\/lastfm-img2?\.|^https:\/\/lastfm\.freetls\.|^https:\/\/(i\.scdn\.co|image-cdn-[a-z]+\.spotifycdn\.com)\//.test(u);
-const color=x=>{const el=$('fs'),s=(x.artist||'')+'|'+x.title;let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;
-  const p=PAL[h%PAL.length];['--fs-bg','--fs-line','--fs-ink','--fs-ink2','--fs-ph','--fs-phi','--fs-sh'].forEach((v,i)=>el.style.setProperty(v,p[i]))};   /* each song keeps its own color, so it changes only with a new song */
+const color=x=>{const el=$("fs"),s=(x.artist||'')+'|'+x.title;let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;
+  /* First Spins keeps its specified salmon palette; cover-based colours are not used because the cover is cross-origin and its pixels cannot be read reliably */};   /* each song keeps its own color, so it changes only with a new song */
 function show(x){
   if(!x||!x.title)return;color(x);
   $('fs-t').textContent=x.title;$('fs-a').textContent=x.artist||'';
@@ -3017,4 +3026,99 @@ fetch('youtube-videos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.re
   show(pick());
 }).catch(()=>{});
 })();
-</script><script src="clocks/home.js?v=5"></script><script src="mobile.js?v=15"></script><script src="quake.js?v=2"></script><script src="layout.js?v=26"></script></body></html>
+</script><style id="pal">
+/* ===== Widget palettes. Each widget scopes its own colours: bg = card, text = headings and principal text, secondary = descriptions and sources,
+   accent = highlights, surface = inset panels. Existing --card/--ink/--muted/--line roles are mapped from them, so nothing is recoloured globally. ===== */
+.wr{--widget-bg:#FAF7ED;--widget-text:#28241F;--widget-secondary:#65594C;--widget-accent:#A38A65;--widget-surface:#EAE2D1;--ink:var(--widget-text);--muted:var(--widget-secondary)}
+.cell{--widget-bg:#E9C75C;--widget-text:#30261B;--widget-secondary:#624A2A;--widget-accent:#70432F;--widget-surface:#F9E5A4;--card:var(--widget-bg);--ink:var(--widget-text);--muted:var(--widget-secondary);--line:#D3B04A}
+#clockcell{--widget-bg:#383E42;--widget-text:#F5F3E8;--widget-secondary:#C2C8CA;--widget-accent:#D3BA82;--widget-surface:#292E31;--line:#4B5257}
+#clockcell .ckbox{background:#FAF7ED;border-radius:10px;margin:8px 12px 0;color:#171717}
+.fs{--widget-bg:#EFB9B2;--widget-text:#382429;--widget-secondary:#663C42;--widget-accent:#663C42;--widget-surface:#F8DAD6;--fs-bg:var(--widget-bg);--fs-line:#DE9F97;--fs-ink:var(--widget-text);--fs-ink2:var(--widget-secondary);--fs-ph:var(--widget-surface);--fs-phi:var(--widget-secondary);--fs-sh:56,36,41;--ink:var(--widget-text)}
+.fs .fs-a{color:var(--fs-ink2)}
+#sm{--widget-bg:#B9E2DC;--widget-text:#243E39;--widget-secondary:#365E57;--widget-accent:#28685D;--widget-surface:#D4EFEB;--card:var(--widget-bg);--ink:var(--widget-text);--muted:var(--widget-secondary);--line:#8FC8BF}
+#sm .sm-x,#sm .hint-note{color:var(--ink)}
+#sr{--widget-bg:#27545D;--widget-text:#F1F3E9;--widget-secondary:#CFDFDD;--widget-accent:#F1D38D;--widget-surface:#1D4249;--card:var(--widget-bg);--ink:var(--widget-text);--muted:var(--widget-secondary);--line:#3D6A73}
+#sr .sr-shuf{background:var(--widget-accent);color:#1D2B2E}
+#sr .sr-shuf:hover{background:#F6E2B4}
+#sr .sr-nav:hover:not(:disabled){background:rgba(255,255,255,.14)}
+#sr .hint-note{color:var(--ink)}
+#sr .sr-foot a,#sr .sr-links a{color:var(--ink)}
+#hu{--widget-bg:#4C294B;--widget-text:#F7EFE5;--widget-secondary:#E4CFE1;--widget-accent:#F3CE6A;--widget-surface:#382037;--card:var(--widget-bg);--ink:var(--widget-text);--muted:var(--widget-secondary);--line:#6B456A}
+#hu .hu-bar{background:#927589}
+#hu .hu-bar i{background:var(--widget-accent);border-left:2px solid var(--card)}
+#hu .hu-key span:last-child{color:var(--widget-accent)}
+#hu .hu-p,#hu .hint-note{color:var(--ink)}
+#hu .nc-foot a{color:var(--ink)}
+#wk{--widget-bg:#E7E2F3;--widget-text:#282345;--widget-secondary:#514B70;--widget-accent:#5144AB;--widget-surface:#F2EFF9;--card:var(--widget-bg);--ink:var(--widget-text);--muted:var(--widget-secondary);--line:#C7BEE1}
+#eq{--widget-bg:#4D2A24;--widget-text:#F6EEE2;--widget-secondary:#DEC7B7;--widget-accent:#FFAA82;--widget-surface:#623B32;--card:var(--widget-bg);--ink:var(--widget-text);--muted:var(--widget-secondary)}
+#emp{--widget-bg:#012169;--widget-text:#F5F2E6;--widget-secondary:#ADC2E9;--widget-accent:#E9D699;--widget-surface:#132F78;--card:var(--widget-bg);--ink:var(--widget-text);--muted:var(--widget-secondary);color:var(--widget-text)}
+#an{--widget-bg:#D2DDA5;--widget-text:#343F29;--widget-secondary:#455536;--widget-accent:#536B32;--widget-surface:#E8EECC;--card:var(--widget-bg);--ink:var(--widget-text);--muted:var(--widget-secondary);--line:#B2C27E}
+#an .an-x,#an .hint-note{color:var(--ink)}
+#iss{--widget-bg:#14223F;--widget-text:#F3EFE2;--widget-secondary:#B7C8E2;--widget-accent:#A6C1F0;--widget-surface:#1F3153;--card:var(--widget-bg);--ink:var(--widget-text);--muted:var(--widget-secondary)}
+#ipa{--widget-bg:#D8C7A3;--widget-text:#403421;--widget-secondary:#5F5039;--widget-accent:#8C683D;--widget-surface:#E9DDC2;--card:var(--widget-bg);--ink:var(--widget-text);--muted:var(--widget-secondary);--line:#BDAA82}
+#ipa .ipa-how,#ipa .hint-note{color:var(--ink)}
+#ipa .ipa-btns a{color:var(--muted)}
+#ipa .ipa-btns button{text-decoration-color:#9C8760}
+.yt{--widget-bg:#A92F30;--widget-text:#FFF1DE;--widget-secondary:#FCE2D4;--widget-accent:#FFF1DE;--widget-surface:#842125;--card:var(--widget-bg);--ink:var(--widget-text);--muted:var(--widget-secondary);--line:#842125;border:1px solid #842125}
+.yt .hint-note{color:var(--ink)}
+.wx{--widget-bg:#2A5688;--widget-text:#F6F7F2;--widget-secondary:#E0EDF9;--widget-accent:#BCD9FA;--widget-surface:#23466F;background:var(--widget-bg);color:var(--widget-text)}
+.wx-cell{background:var(--widget-surface)}
+a.wx-cell:hover,a.wx-cell:focus-visible{background:#2B5381}
+.wx-label,.wx-note{color:var(--widget-secondary)}
+.wx-step{background:var(--widget-surface);color:var(--widget-text)}
+.wx-step:hover,.wx-step:focus-visible{background:#2B5381}
+.wx-dot::before{background:#7F9BBE}
+.wx-dot[aria-current="true"]::before{background:var(--widget-text)}
+.wx-ring circle{stroke:#7F9BBE}
+.wx-ring .wx-fill{stroke:var(--widget-text)}
+.cell .hint{color:var(--muted)}
+#clockcell .more{color:var(--ink)}
+/* radio fallback (countries without a flag entry use these; the flag system overrides them per country) */
+/* a faint neutral veil keeps the wallpaper from competing with the cards */
+.xp::after{content:"";position:absolute;inset:0;background:rgba(236,234,229,.12);pointer-events:none}
+</style><script>
+/* Adaptive card colour for the Calendar card. Plain rules, no network: it reads the colours of the calendar already on screen (same-origin).
+   A palette is used only if it passes the checks (not grey, moderate saturation, text contrast 4.5+); otherwise the card keeps its fallback palette.
+   Applied once per featured calendar, no transition, no size change. */
+(()=>{
+const cell=document.getElementById('cell');if(!cell)return;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const lum=c=>{const q=c.map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*q[0]+.7152*q[1]+.0722*q[2]};
+const con=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+function hsl(h,s,l){h=((h%360)+360)%360;const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return l-a*Math.max(-1,Math.min(k-3,9-k,1))};return[f(0),f(8),f(4)].map(v=>Math.round(v*255))}
+function toHsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,s,l]}
+const hex=c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');
+const VARS=['--widget-bg','--widget-text','--widget-secondary','--widget-accent','--widget-surface','--card','--ink','--muted','--line'];
+function reset(){VARS.forEach(v=>cell.style.removeProperty(v))}
+function colours(doc){
+  const bins=new Array(12).fill(0),sat=new Array(12).fill(0);let area=0,col=0;
+  const view=doc.defaultView;
+  doc.querySelectorAll('body *').forEach(e=>{
+    const m=view.getComputedStyle(e).backgroundColor.match(/rgba?\(([^)]+)\)/);if(!m)return;
+    const p=m[1].split(/[ ,\/]+/).map(Number);if(p.length>3&&p[3]<.5)return;
+    const r=e.getBoundingClientRect(),a=r.width*r.height;if(a<400)return;area+=a;
+    const [h,s,l]=toHsl(p[0],p[1],p[2]);if(s<.22||l<.12||l>.93)return;
+    const k=Math.floor(h/30)%12;bins[k]+=a;sat[k]+=a*s;col+=a});
+  if(!area||col/area<.05)return null;
+  let k=0;for(let i=1;i<12;i++)if(bins[i]>bins[k])k=i;
+  return{h:k*30+15,s:sat[k]/bins[k]}
+}
+function build(c){
+  if(!c)return null;
+  const s=clamp(c.s,.3,.55),h=c.h;
+  const bg=hsl(h,s*.9,.80),text=hsl(h,Math.min(.45,s),.14),sec=hsl(h,Math.min(.4,s),.24),acc=hsl(h,Math.min(.55,s+.05),.22),sur=hsl(h,s*.8,.89);
+  if(con(text,bg)<7||con(sec,bg)<4.5||con(acc,bg)<4.5||con(text,sur)<7)return null;
+  return{bg:hex(bg),text:hex(text),sec:hex(sec),acc:hex(acc),sur:hex(sur),line:hex(hsl(h,s*.7,.66))}
+}
+cell.addEventListener('load',e=>{
+  const f=e.target;if(!f||f.tagName!=='IFRAME')return;
+  try{
+    const p=build(colours(f.contentDocument));
+    if(!p){reset();return}
+    const st=cell.style;st.setProperty('--widget-bg',p.bg);st.setProperty('--widget-text',p.text);st.setProperty('--widget-secondary',p.sec);st.setProperty('--widget-accent',p.acc);st.setProperty('--widget-surface',p.sur);
+    st.setProperty('--card',p.bg);st.setProperty('--ink',p.text);st.setProperty('--muted',p.sec);st.setProperty('--line',p.line);
+  }catch(err){reset()}
+},true);
+})();
+</script>
+<script src="clocks/home.js?v=5"></script><script src="mobile.js?v=16"></script><script src="quake.js?v=2"></script><script src="layout.js?v=27"></script></body></html>

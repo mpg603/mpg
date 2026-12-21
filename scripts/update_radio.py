@@ -33,7 +33,15 @@ RNG = random.SystemRandom()
 WEEK = 7 * 86400
 FAIL_COOLDOWN = 24 * 3600          # after a failed weekly download, do not try again for a day
 MAX_PER_COUNTRY = 8
-RECENT_DAYS = 14                   # Radio Browser must have seen the stream working within this many days
+RECENT_DAYS = 3                    # Radio Browser must have seen the stream working within this many days
+MIN_BITRATE = 32                   # kbit/s: lower or unknown bitrates are very often silence, test tones or static
+POPULAR_CLICKS, POPULAR_VOTES = 25, 3   # a station people actually open; others are only used when a country has no such station
+# A stream address that carries a token, a timestamp or a cache-buster usually stops working within hours or days.
+EXPIRING_PARAMS = {'zt', 'token', 'tkn', 'exp', 'expires', 'expiry', 'sig', 'signature', 'auth', 'hash', 'nocache', 'x', 't', 'ts', 'time', 'timestamp'}
+NOT_AUDIO_EXT = ('.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.html', '.htm', '.json', '.pls', '.m3u', '.m3u8', '.asx', '.xml', '.txt')
+SHORTENERS = {'tinyurl.com', 'bit.ly', 't.co', 'goo.gl', 'is.gd', 'ow.ly', 'cutt.ly'}
+JUNK_NAME = re.compile(r'\b(test|testing|static|silence|silent|no signal|offline|off air|demo|noise|placeholder|jingle|sample)\b', re.I)
+MAX_PER_BRAND = 2                  # and at most two stations sharing a name prefix (RRI Jakarta, RRI Pro 2 ...), whatever their websites
 MAX_PER_HOST = 2                   # at most two stations of one website, so a single network cannot fill a country
 CODECS = {'MP3', 'AAC', 'AAC+', 'HE-AAC', 'HEAAC'}
 # Radio Browser cannot tell a local broadcaster from a music-only network. These weak signals only change the order inside a
@@ -237,6 +245,40 @@ def score(station, tags, code, clicks=0):
     return s + RNG.random()          # random tie-break, so the same few stations do not always win
 
 
+GENERIC_WORDS = {'radio', 'radyo', 'rádio', 'rádió', 'the', 'fm', 'am', 'web', 'online', 'live', 'music', 'musica', 'música', 'station',
+                 'national', 'nacional', 'community', 'city', 'new', 'top', 'hit', 'hits', 'super', 'real', 'free', 'best', 'love', 'one', 'all'}
+
+
+def brand_of(name):
+    """The first word of a station name, lower-cased (letters and digits only); '' when it is too short to mean a network."""
+    m = re.match(r'\s*([^\W_]{2,})', name or '')
+    word = m.group(1).lower() if m else ''
+    return '' if word in GENERIC_WORDS or len(word) < 3 else word
+
+
+def reliable_stream(stream, row):
+    """Cheap checks for streams that are likely to be silent, static, expired or not audio at all."""
+    parts = urlsplit(stream)
+    host = (parts.hostname or '').lower()
+    if host in SHORTENERS or parts.path.lower().endswith(NOT_AUDIO_EXT):
+        return False
+    for pair in parts.query.split('&'):
+        if pair.split('=')[0].lower() in EXPIRING_PARAMS:
+            return False
+    try:
+        bitrate = int(row.get('bitrate') or 0)
+    except (TypeError, ValueError):
+        bitrate = 0
+    return bitrate >= MIN_BITRATE
+
+
+def popular(row):
+    try:
+        return int(row.get('clickcount') or 0) >= POPULAR_CLICKS or int(row.get('votes') or 0) >= POPULAR_VOTES
+    except (TypeError, ValueError):
+        return False
+
+
 def recent_ok(row, now):
     value = row.get('lastcheckoktime_iso8601') or ''
     if not value:
@@ -266,7 +308,7 @@ def simplify(rows, max_per_country=MAX_PER_COUNTRY, resolve=False, blocklist=Non
         if host_is_blocked(host, blocklist) or not public_host(host):
             continue
         name = clean(row.get('name'), 80)
-        if not name:
+        if not name or JUNK_NAME.search(name) or not reliable_stream(stream, row):
             continue
         home = https_url(row.get('homepage'))
         if home and (host_is_blocked((urlsplit(home).hostname or '').lower(), blocklist) or not public_host(urlsplit(home).hostname)):
@@ -283,20 +325,29 @@ def simplify(rows, max_per_country=MAX_PER_COUNTRY, resolve=False, blocklist=Non
             clicks = int(row.get('clickcount') or 0)
         except (TypeError, ValueError):
             clicks = 0
-        groups.setdefault(code, []).append((score(st, tags, code, clicks), st))
+        groups.setdefault(code, []).append((score(st, tags, code, clicks) + (10 if popular(row) else 0), st))   # popular stations always sort first
     out = {}
     for code, items in groups.items():
         items.sort(key=lambda x: -x[0])
-        picked, per_host = [], {}
-        for _, st in items:
+        picked, per_host, per_brand = [], {}, {}
+        has_popular = items[0][0] >= 10
+        limit = max_per_country if has_popular else min(2, max_per_country)     # a country with no well-used station gets at most two lesser ones
+        for sc, st in items:
+            if has_popular and sc < 10:
+                break
             host = (urlsplit(st['homepage'] or st['stream']).hostname or '').lower()
             if per_host.get(host, 0) >= MAX_PER_HOST:
+                continue
+            brand = brand_of(st['name'])
+            if brand and per_brand.get(brand, 0) >= MAX_PER_BRAND:
                 continue
             if not public_host(urlsplit(st['stream']).hostname, resolve):     # DNS is only asked about stations that would be kept
                 continue
             per_host[host] = per_host.get(host, 0) + 1
+            if brand:
+                per_brand[brand] = per_brand.get(brand, 0) + 1
             picked.append(st)
-            if len(picked) == max_per_country:
+            if len(picked) == limit:
                 break
         if picked:
             out[code] = picked
@@ -324,7 +375,7 @@ def update_catalog(path, status_path, now, **opts):
                 groups = simplify(rows, now=now, **opts)
                 if len(groups) < 30:
                     raise ValueError('Unexpectedly small catalog; refusing to replace cache')
-                if old and len(groups) < len(old['groups']) * .7:
+                if old and len(groups) < len(old['groups']) * .4:
                     raise ValueError('Large coverage drop; refusing to replace cache')
                 catalog = {'fetched_epoch': t, 'fetched_at': now.isoformat(), 'groups': groups}
                 atomic_json(path, catalog)

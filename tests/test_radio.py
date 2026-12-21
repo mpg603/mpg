@@ -5,11 +5,43 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 import update_radio as R
 
 BASE = dict(countrycode='FO', country='Faroe Islands', url_resolved='https://example.fo/live.mp3', stationuuid='abc', codec='MP3',
-            lastcheckok=1, hls=0, ssl_error=0, name='Station', geo_lat=62, geo_long=-7, homepage='https://example.fo/', state='', language='faroese', languagecodes='fo', tags='')
+            lastcheckok=1, hls=0, ssl_error=0, bitrate=128, clickcount=100, votes=5, name='Station', geo_lat=62, geo_long=-7, homepage='https://example.fo/', state='', language='faroese', languagecodes='fo', tags='')
 
 
 def cat(codes):
     return {'fetched_epoch': 0, 'fetched_at': 'x', 'groups': {c: [{'id': c + str(i)} for i in range(3)] for c in codes}}
+
+
+class TestReliability(unittest.TestCase):
+    def kept(self, **kw):
+        return 'FO' in R.simplify([dict(BASE, **kw)])
+
+    def test_good_row_is_kept(self):
+        self.assertTrue(self.kept())
+
+    def test_expiring_or_nonaudio_addresses_are_dropped(self):
+        for u in ('https://example.fo/live.mp3?zt=abc', 'https://example.fo/s?token=1', 'https://example.fo/s?x=179711',
+                  'https://example.fo/logo.png', 'https://tinyurl.com/abc', 'https://example.fo/list.m3u'):
+            self.assertFalse(self.kept(url_resolved=u), u)
+        self.assertTrue(self.kept(url_resolved='https://example.fo/live?aggregator=web'))
+
+    def test_low_or_unknown_bitrate_is_dropped(self):
+        self.assertFalse(self.kept(bitrate=0))
+        self.assertFalse(self.kept(bitrate=16))
+
+    def test_junk_names_are_dropped(self):
+        self.assertFalse(self.kept(name='Radio TEST stream'))
+        self.assertTrue(self.kept(name='Radio Streymur'))
+
+    def test_popular_stations_come_first_and_lesser_ones_only_fill_empty_countries(self):
+        rows = [dict(BASE, stationuuid='p', url_resolved='https://a.example.fo/p.mp3', homepage='https://a.example.fo/', clickcount=500),
+                dict(BASE, stationuuid='q', url_resolved='https://b.example.fo/q.mp3', homepage='https://b.example.fo/', clickcount=0, votes=0)]
+        self.assertEqual([s['id'] for s in R.simplify(rows)['FO']], ['p'])
+        self.assertEqual([s['id'] for s in R.simplify(rows[1:])['FO']], ['q'])
+
+    def test_lesser_stations_are_capped_at_two(self):
+        rows = [dict(BASE, stationuuid=f'u{i}', url_resolved=f'https://h{i}.example.fo/s.mp3', homepage=f'https://h{i}.example.fo/', clickcount=0, votes=0) for i in range(5)]
+        self.assertEqual(len(R.simplify(rows)['FO']), 2)
 
 
 class TestSelect(unittest.TestCase):
@@ -206,3 +238,10 @@ class TestCatalog(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class TestBrandCap(unittest.TestCase):
+    def test_brand_of(self):
+        self.assertEqual(R.brand_of('RRI Jakarta'), 'rri')
+        self.assertEqual(R.brand_of('Radio Zet'), '')
+        self.assertEqual(R.brand_of('FM 1'), '')
