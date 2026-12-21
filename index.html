@@ -1904,9 +1904,9 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 </section>
 <section class="nc" id="rd" hidden aria-labelledby="rd-h">
 <style>
-#rd{--case:#32674E;--case-d:#244A38;--ink:#FAF1D9;--face:#FAF1D9;--grille:#292728;--key:#FFF8EF;--key-edge:#1d4231;--key-ink:#292728;--sel:#292728;--sel-ink:#FFF8EF;--accent:#E7793C;--accent-ink:#28231F;--disp:#1E1D1F;--lit:#F2EFE6;--lit-off:#B5B1A8;
- position:relative;overflow:visible;text-align:left;padding:36px 0 6px;border:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);margin-bottom:0;container-type:inline-size}
-.rd-ant{position:absolute;z-index:0;top:0;right:50px;width:26px;height:56px;transform-origin:50% 100%;transform:rotate(3deg);pointer-events:none}
+#rd{--case:#32674E;--case-d:#244A38;--face-d:#D9D0B6;--face-ink:#292728;--ink:#FAF1D9;--face:#FAF1D9;--grille:#292728;--key:#FFF8EF;--key-edge:#1d4231;--key-ink:#292728;--sel:#292728;--sel-ink:#FFF8EF;--accent:#E7793C;--accent-ink:#28231F;--disp:#1E1D1F;--lit:#F2EFE6;--lit-off:#B5B1A8;
+ position:relative;overflow:visible;text-align:left;padding:46px 0 6px;border:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);margin-bottom:0;container-type:inline-size}
+.rd-ant{position:absolute;z-index:0;top:0;right:50px;width:26px;height:66px;transform-origin:50% 100%;transform:rotate(3deg);pointer-events:none}
 .rd-ant svg{display:block;width:100%;height:100%;overflow:visible}
 .rd-body{position:relative;z-index:1;padding:11px 14px 9px;border-radius:36px 36px 26px 26px;background:var(--case);color:var(--ink);box-shadow:0 3px 0 var(--case-d)}
 @keyframes rd-shake{0%{transform:none}25%{transform:translate(-1.5px,.5px) rotate(-.4deg)}60%{transform:translate(1.5px,-.5px) rotate(.4deg)}100%{transform:none}}
@@ -1931,7 +1931,7 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 .rd-l4{margin:2px 0 0;display:flex;align-items:center;gap:7px;font:700 12px/1.2 var(--ui)}
 .rd-lamp{width:9px;height:9px;border-radius:50%;flex:none;border:1.5px solid currentColor;background:transparent}
 .rd-lamp.lit{background:var(--lit);border-color:var(--lit)}
-.rd-face{margin-top:9px}
+.rd-face{--case:var(--face);--case-d:var(--face-d);--ink:var(--face-ink);margin-top:10px;padding:9px 8px 6px;border-radius:20px;background:var(--face);box-shadow:inset 0 -3px 0 var(--face-d)}
 .rd-keys{display:flex;gap:5px}
 .rd-key{all:unset;box-sizing:border-box;flex:1 1 0;min-width:0;height:38px;display:flex;align-items:center;justify-content:center;border-radius:7px;background:var(--key);color:var(--key-ink);font:800 12px/1 var(--ui);cursor:pointer;box-shadow:0 2px 0 var(--key-edge);-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;transition:transform .07s,box-shadow .07s}
 .rd-key[aria-pressed=true]{background:var(--sel);color:var(--sel-ink);transform:translateY(3px);box-shadow:inset 0 3px 5px #0006,0 0 0 2px var(--case),0 0 0 4px var(--ink);position:relative;z-index:1}
@@ -1971,7 +1971,7 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 @media(max-width:365px){.rd-body{padding:10px 10px 8px}.rd-top{gap:10px}.rd-disp{padding:8px 9px}.rd-keys{gap:4px}}
 @media(prefers-reduced-motion:reduce){#rd,#rd *{transition:none!important;animation:none!important}}
 </style>
-<div class="rd-ant" aria-hidden="true"><svg viewBox="0 0 26 56"><path d="M13 58C7 44 19 28 12.5 8" fill="none" stroke="#2b2829" stroke-width="10" stroke-linecap="round"/></svg></div>
+<div class="rd-ant" aria-hidden="true"><svg viewBox="0 0 26 66"><path d="M7 68C8 40 14 24 10 6A3 3 0 0 1 16 6C20 24 14 40 19 68Z" fill="#2b2829"/></svg></div>
 <div class="rd-body">
 <h2 class="nc-h" id="rd-h">Radio Somewhere</h2>
 <button class="hint" id="rd-q" type="button" aria-expanded="false" aria-label="About this" data-tip="">?</button>
@@ -2049,20 +2049,23 @@ function palette(code){
      const second=chroma.find((c,i)=>i>0&&Math.abs(((c.h-chroma[0].h+540)%360)-180)>14);   /* a different hue, not a shade of the casing */
      if(second){face=mute(second,.26,.46,.40,.62);faceHue=second}
      else face=[243,239,230];
-     if(contrast(casing,face)<1.35)face=contrast(casing,W)>contrast(casing,CH)?[243,239,230]:CH;
+     if(contrast(casing,face)<1.35)face=contrast(casing,[243,239,230])>=1.35?[243,239,230]:CH;
      const rest=chroma.find(c=>c!==chroma[0]&&c!==second&&Math.abs(((c.h-chroma[0].h+540)%360)-180)>14);
      if(rest)third=hsl(rest.h,Math.min(.62,Math.max(.35,rest.s*.8)),Math.min(.42,Math.max(.28,rest.l)));
    }
-   const key=CREAM,keyInk=CH;
+   const fd=(c,f)=>{const[h,s,l]=rgb2hsl(...c);return hsl(h,s,l*f)};
+   /* the controls sit on a panel in the flag's second colour; keys are cream, or the casing colour when the panel is itself light */
+   let key=CREAM;if(contrast(key,face)<1.35)key=casing;
+   const keyInk=ink(key),faceD=fd(face,.84),faceInk=ink(face);
    const deep=c=>{const[h,s,l]=rgb2hsl(...c);return hsl(h,Math.min(.6,s*1.2),Math.min(.4,l))};
-   const sel=pick([deep(face),third,CH],casing,key)||CH;
-   const accent=pick([third,deep(face),CH],casing,key)||CH;
+   const sel=pick([deep(face),third,CH],face,key)||CH;
+   const accent=pick([third,deep(face),CH],face,key)||CH;
    const sh=(c,f)=>{const[h,s,l]=rgb2hsl(...c);return hsl(h,s,l*f)};
    const[fh]=rgb2hsl(...face),fs=rgb2hsl(...face)[1],tint=fs>.15;
    let grille=hsl(fh,tint?.2:.05,tint?.24:.16);if(contrast(grille,casing)<1.5)grille=[40,38,36];
    return{
     '--case':css(casing),'--case-d':css(sh(casing,.74)),'--ink':css(ink(casing)),'--face':css(face),
-    '--grille':css(grille),'--key':css(key),'--key-edge':css(sh(casing,.62)),'--key-ink':css(keyInk),
+    '--grille':css(grille),'--key':css(key),'--key-edge':css(sh(face,.6)),'--key-ink':css(keyInk),'--face-d':css(faceD),'--face-ink':css(faceInk),
     '--sel':css(sel),'--sel-ink':css(ink(sel)),'--accent':css(accent),'--accent-ink':css(ink(accent))};
  }
  function paintPalette(code){const p=palette(code);for(const k in p)sec.style.setProperty(k,p[k])}
