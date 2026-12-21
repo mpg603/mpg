@@ -140,7 +140,7 @@ reveal();
 layout();
 // After the cards have had their chance to load: close the gaps left by any that never came, and note the heights for next time.
 setTimeout(()=>{
-  reserve=false;layout();
+  reserve=false;locked=true;pair.classList.add('nogl');all.forEach(e=>{const h=e.offsetHeight;if(h>40&&!e.hidden){LK.set(e,h);e.style.minHeight=h+'px'}});layout();
   // The columns were chosen from typical heights. Now that every card has its real data, check them against the real heights, and if one
   // column has ended up clearly longer than the others, move to the most even split once. That split is then kept for the rest of the period.
   if(mode>=2&&mode<4&&plan){
@@ -156,11 +156,14 @@ setTimeout(()=>{
   const h={};let any=false;for(const e of all)if(!e.hidden&&e.offsetHeight>40){h[e.id]=Math.round(hOf(e));any=true}
   if(any&&mode>=2){saved.h=Object.assign(saved.h||{},h);saved.hw=pair.clientWidth;lsSet(saved)}
 },5500);
+/* Once the page has settled, a card never gets shorter during the visit, so nothing below it moves when its content changes. It can only grow, and only past its previous tallest. */
+let locked=false;const LK=new Map();
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 function settle(e){e.style.height='';e.style.overflow='';e._busy=false;const h=e.offsetHeight;if(h!==H.get(e)){H.set(e,h);later()}}
 const watch=new ResizeObserver(list=>{
   for(const en of list){
-    const e=en.target;if(!looping&&!e.classList.contains('in')&&e.offsetHeight)e.classList.add('in');
+    const e=en.target;if(locked&&!e.hidden){const n=e.offsetHeight;if(n>(LK.get(e)||0)+1){LK.set(e,n);e.style.minHeight=n+'px'}}
+    if(!looping&&!e.classList.contains('in')&&e.offsetHeight)e.classList.add('in');
     if(e._busy)continue;
     const now=e.offsetHeight,was=H.get(e);
     if(Date.now()<(window.__hintUntil||0)){H.set(e,now);continue}
