@@ -150,11 +150,12 @@ a{color:inherit}
 .pair>.stack.one{justify-self:stretch;max-width:none}
 </style><style>.pair{opacity:0;transition:opacity .3s}.pair.ready{opacity:1}.pair.glide{transition:opacity .3s,height .35s ease}</style>
 <noscript><style>.pair{opacity:1}</style></noscript>
-<script>window.__cams=fetch('webcams/cameras.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()});window.__cams.catch(()=>{})</script><script>setTimeout(()=>document.querySelector('.pair')?.classList.add('ready'),4200)</script><script src="es.js?v=3"></script><script>if(matchMedia('(max-width:759px)').matches)document.documentElement.classList.add('mob')</script>
+<script>/* Safari on iPhone fires "resize" every time its toolbars slide in or out while you scroll; the page's layout code treated each one as a real resize and re-laid everything out mid-scroll. On touch screens, resize listeners now run only when the width changes (rotation) or when the page itself dispatches the event. */
+(()=>{if(!matchMedia('(hover: none) and (pointer: coarse)').matches)return;const add=window.addEventListener;window.addEventListener=function(t,f,o){if(t!=='resize'||typeof f!=='function')return add.call(this,t,f,o);let w=innerWidth;return add.call(this,t,function(e){if(e.isTrusted===false||innerWidth!==w){w=innerWidth;return f.apply(this,arguments)}},o)}})()</script><script>window.__cams=fetch('webcams/cameras.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()});window.__cams.catch(()=>{})</script><script>setTimeout(()=>document.querySelector('.pair')?.classList.add('ready'),4200)</script><script src="es.js?v=4"></script><script>if(matchMedia('(max-width:759px)').matches)document.documentElement.classList.add('mob')</script>
 <style>
 html.mob .pair{opacity:1!important;display:block!important;position:relative;margin-top:14px;max-width:520px}
 html.mob .pair>*:not(.m-on){position:absolute!important;left:-9999px;top:0;width:min(520px,calc(100vw - 40px));visibility:hidden;pointer-events:none}
-html.mob .pair>.m-on{position:static!important;visibility:visible;width:auto;max-width:none}
+html.mob .pair>.m-on{position:relative!important;visibility:visible;width:auto;max-width:none}
 html.mob:not([data-mv=home]) .home>.qt{display:none}
 html.mob .qt{margin-top:22px}
 html.mob .shuf::after{content:"";position:absolute;inset:-10px}
@@ -195,17 +196,18 @@ let w=0,h=0,cur=null,busy=false,skip=0,slot=hour(),bag=[];
 // Phones: Safari clips fixed backgrounds at its toolbars, so the wallpaper is tiled down the page instead (every other copy flipped, so there is no seam).
 const tiled=matchMedia('(hover: none) and (pointer: coarse)').matches;
 if(tiled)box.classList.add('tiled');
-function sync(){
+/* redraws the copies only when the picture changed (force) or a copy is new or resized; a page that merely grows or shrinks no longer repaints every copy, which made iPhone scrolling stutter */
+function sync(force){
   if(!tiled||!w)return;
   const H=document.body.offsetHeight,n=Math.min(30,Math.max(1,Math.ceil(H/cv.clientHeight)));
-  box.style.height=H+'px';
-  while(box.children.length<n)box.appendChild(document.createElement('canvas'));
+  if(box.style.height!==H+'px')box.style.height=H+'px';
+  while(box.children.length<n){const c=document.createElement('canvas');c.dataset.stale='1';box.appendChild(c)}
   while(box.children.length>n)box.lastChild.remove();
-  for(const c of box.children)if(c!==cv){if(c.width!==w||c.height!==h){c.width=w;c.height=h}c.getContext('2d').drawImage(cv,0,0)}
+  for(const c of box.children)if(c!==cv){const sz=c.width!==w||c.height!==h;if(sz){c.width=w;c.height=h}if(force===true||sz||c.dataset.stale){c.getContext('2d').drawImage(cv,0,0);delete c.dataset.stale}}
 }
-if(tiled)addEventListener('DOMContentLoaded',()=>new ResizeObserver(sync).observe(document.body));
+if(tiled)addEventListener('DOMContentLoaded',()=>{let q=0;new ResizeObserver(()=>{if(!q)q=requestAnimationFrame(()=>{q=0;sync()})}).observe(document.body)});
 function put(im){const k=Math.max(w/im.naturalWidth,h/im.naturalHeight),a=im.naturalWidth*k,b=im.naturalHeight*k;g.drawImage(im,(w-a)/2,(h-b)/2,a,b)}
-function size(){const d=Math.min(1.5,devicePixelRatio||1),nw=Math.round(box.clientWidth*d),nh=Math.round((tiled?cv:box).clientHeight*d);if(!nw||nw===w&&nh===h)return;w=cv.width=nw;h=cv.height=nh;if(cur&&!busy){put(cur);sync()}}
+function size(){const d=Math.min(1.5,devicePixelRatio||1),nw=Math.round(box.clientWidth*d),nh=Math.round((tiled?cv:box).clientHeight*d);if(!nw||nw===w&&nh===h)return;w=cv.width=nw;h=cv.height=nh;if(cur&&!busy){put(cur);sync(true)}}
 const clip=f=>(b,t)=>{g.save();g.beginPath();f(t);g.clip();put(b);g.restore()};
 const poly=p=>{p.forEach(([x,y],k)=>k?g.lineTo(x,y):g.moveTo(x,y));g.closePath()};
 let cells=null;
@@ -234,14 +236,14 @@ function go(){
   if(busy)return;busy=true;
   load(at(slot+skip),b=>{
     size();
-    if(!cur){cur=b;put(b);sync();box.classList.add('on');btn.hidden=false;busy=false;return}
-    if(document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches){cur=b;put(b);sync();busy=false;return}
+    if(!cur){cur=b;put(b);sync(true);box.classList.add('on');btn.hidden=false;busy=false;return}
+    if(document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches){cur=b;put(b);sync(true);busy=false;return}
     const a=cur,f=transition();let t0=null;
     requestAnimationFrame(function step(now){
       if(t0===null)t0=now;
       const x=Math.min(1,(now-t0)/1800),t=x*x*(3-2*x);
       put(a);
-      if(x<1){f(b,t);sync();requestAnimationFrame(step)}else{put(b);sync();cur=b;busy=false}
+      if(x<1){f(b,t);sync(true);requestAnimationFrame(step)}else{put(b);sync(true);cur=b;busy=false}
     });
   },()=>{busy=false;if(cur)return;if(++skip<N)go()});
 }
@@ -424,9 +426,10 @@ a.wx-cell:hover,a.wx-cell:focus-visible{background:#ffffff3d}
     const mark = () => dots.forEach((d, i) => d.setAttribute('aria-current', i === page));
     function go(i, behavior = still ? 'auto' : 'smooth') {
       page = i; spent = 0; mark();
-      track.scrollTo({ left: i * track.clientWidth, behavior });
+      const L = i * track.clientWidth; if (Math.abs(track.scrollLeft - L) > 1) track.scrollTo({ left: L, behavior });
     }
-    let settle;
+    let settle, lastMove = 0;
+    addEventListener('scroll', () => { lastMove = performance.now(); }, { passive: true });
     track.addEventListener('scroll', () => {
       clearTimeout(settle);
       settle = setTimeout(() => {
@@ -448,7 +451,7 @@ a.wx-cell:hover,a.wx-cell:focus-visible{background:#ffffff3d}
     requestAnimationFrame(function tick(now) {
       if (last !== null && !held) spent += Math.min(now - last, 100);
       last = now;
-      if (spent >= WAIT) go((page + 1) % pages);
+      if (spent >= WAIT && now - lastMove > 1200) go((page + 1) % pages);
       fill.style.strokeDashoffset = 100 - spent / WAIT * 100;
       requestAnimationFrame(tick);
     });
@@ -1067,6 +1070,269 @@ $('emp-at').addEventListener('click',()=>{ANT=!ANT;try{localStorage.setItem('mpg
 build();tick();$('emp-at').setAttribute('aria-checked',ANT);$('emp-map').classList.toggle('off',!ANT);setInterval(tick,1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){ticks=0;tick()}});
 dispatchEvent(new Event('mpg:layout'));
+})();
+</script>
+</section>
+
+<section class="nc" id="wv" hidden aria-labelledby="wv-h">
+<style>
+#wv{--card:#f4eddc;--line:#d6c9a8;--muted:#5f5a4a;--ink:#1b2230;--teal:#0d6670;--orange:#b4501a;text-align:center;padding:16px 18px 12px;container-type:inline-size}
+#wv .nc-h{padding:0 26px}
+#wv .hint{position:absolute;z-index:3;top:13px;right:14px;color:var(--muted)}
+#wv .hint-note{margin:10px 0 0;text-align:left;font-size:13px;line-height:1.45}
+#wv .hint-note a{color:var(--teal)}
+.wv-lead{margin:12px 0 0;font:700 10.5px/1.2 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.wv-when{margin:4px 0 0;font:600 clamp(30px,10cqw,46px)/1.05 var(--text);letter-spacing:-.02em;color:var(--ink)}
+.wv-when[data-live]{color:var(--orange)}
+.wv-count{margin:6px 0 0;min-height:15px;font:700 11px/1.3 var(--ui);letter-spacing:.05em;color:var(--teal)}
+.wv-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:10px -4px 0;overscroll-behavior-x:contain}
+.wv-track::-webkit-scrollbar{display:none}
+.wv-slide{flex:0 0 100%;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;padding:0 4px;text-align:left}
+.wv-in{box-sizing:border-box;height:100%;display:flex;flex-direction:column;gap:9px;padding:12px 13px 11px;border-radius:12px;background:#fffaf0;border:1px solid var(--line)}
+.wv-top{display:flex;align-items:center;gap:9px;min-width:0}
+.wv-flag{flex:none;width:30px;height:20px;border-radius:3px;overflow:hidden;position:relative;background:#e7dfc8;box-shadow:0 0 0 1px #00000026;font:800 9px/20px var(--ui);text-align:center;color:var(--muted);letter-spacing:.04em}
+.wv-flag img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff}
+.wv-who{min-width:0;flex:1}
+.wv-c{display:block;font:800 15px/1.2 var(--ui);color:var(--ink);overflow-wrap:anywhere}
+.wv-p{display:block;font:600 12px/1.25 var(--ui);color:var(--muted);overflow-wrap:anywhere}
+.wv-type{flex:none;align-self:flex-start;padding:3px 8px;border-radius:999px;border:1.5px solid var(--teal);color:var(--teal);font:800 9.5px/1.2 var(--ui);letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
+.wv-date{margin:0;font:600 15px/1.25 var(--text);color:var(--ink);font-variant-numeric:lining-nums}
+.wv-tent{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;border:1.5px dashed var(--orange);color:var(--orange);font:800 9.5px/1.5 var(--ui);letter-spacing:.05em;text-transform:uppercase;vertical-align:2px;white-space:nowrap}
+.wv-lbl{margin:0;font:800 9.5px/1 var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.wv-ppl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.wv-ppl li{display:flex;align-items:center;gap:8px;min-width:0}
+.wv-av{flex:none;width:34px;height:34px;border-radius:50%;position:relative;overflow:hidden;background:#e4dbc3;color:#4a4536;font:800 12px/34px var(--ui);text-align:center;box-shadow:0 0 0 1px #0000001f}
+.wv-av.lg{border-radius:7px;background:#fff;line-height:34px}
+.wv-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wv-av.lg img{object-fit:contain;padding:3px;box-sizing:border-box}
+.wv-nm{min-width:0}
+.wv-nm b{display:block;font:700 12.5px/1.2 var(--ui);color:var(--ink);overflow-wrap:anywhere}
+.wv-nm i{display:block;font:600 11px/1.2 var(--ui);font-style:normal;color:var(--muted);overflow-wrap:anywhere}
+.wv-q{margin:0;font:400 14px/1.4 var(--text);color:var(--ink);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.wv-none{margin:0;font:italic 400 13px/1.4 var(--text);color:var(--muted)}
+.wv-more{margin:0;font:600 11px/1.3 var(--ui);color:var(--muted)}
+.wv-foot2{margin-top:auto;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.wv-wiki{font:800 11.5px/1.2 var(--ui);color:var(--teal);text-decoration:none;border-bottom:1.5px solid currentColor}
+.wv-wiki:hover,.wv-wiki:focus-visible{color:var(--orange)}
+.wv-nav{display:flex;justify-content:center;align-items:center;gap:4px;margin-top:10px;min-height:34px}
+.wv-nav[hidden]{display:none}
+.wv-dot{width:20px;height:20px;padding:6px;border:0;background:none;cursor:pointer}
+.wv-dot::before{content:"";display:block;width:8px;height:8px;border-radius:50%;background:#1b223040}
+.wv-dot[aria-current="true"]::before{background:var(--teal)}
+.wv-step{width:34px;height:34px;margin:0 6px;padding:0;border:0;border-radius:50%;background:#1b22301a;color:var(--ink);font:400 22px/1 Helvetica,Arial,sans-serif;cursor:pointer}
+.wv-step:hover,.wv-step:focus-visible{background:#1b223038}
+.wv-ring{position:absolute;top:44px;right:14px;width:18px;height:18px;transform:rotate(-90deg)}
+.wv-ring circle{fill:none;stroke:#1b223030;stroke-width:3}
+.wv-ring .f{stroke:var(--teal);stroke-dasharray:100;stroke-dashoffset:100}
+#wv .nc-foot{margin-top:8px}
+#wv .nc-foot a{color:inherit}
+#wv .nc-foot .old{color:var(--orange);font-weight:700}
+@container (max-width:340px){.wv-ppl{gap:7px 8px}.wv-av{width:30px;height:30px;line-height:30px}.wv-nm b{font-size:12px}.wv-type{font-size:9px;padding:3px 7px}}
+</style>
+<h2 class="nc-h" id="wv-h">The World Votes</h2>
+<button class="hint" id="wv-q" type="button" aria-expanded="false" aria-label="About this" data-tip="">?</button>
+<p class="wv-lead" id="wv-lead"></p>
+<p class="wv-when" id="wv-when" aria-live="polite">&nbsp;</p>
+<p class="wv-count" id="wv-count"></p>
+<div class="wv-track" id="wv-track" role="group" aria-roledescription="carousel"></div>
+<div class="wv-nav" id="wv-nav" hidden></div>
+<svg class="wv-ring" id="wv-ring" viewBox="0 0 20 20" aria-hidden="true" style="display:none"><circle cx="10" cy="10" r="8"/><circle class="f" id="wv-fill" cx="10" cy="10" r="8" pathLength="100"/></svg>
+<p class="nc-foot" id="wv-foot"></p>
+<script>
+(()=>{
+const sec=document.getElementById('wv'),$=i=>document.getElementById(i);
+const URL_='https://raw.githubusercontent.com/mpg603/mpg/elections-data/elections.json';
+const STALE_H=36,TICK=30000,WAIT=12000,MAXSHOW=6;
+const S={
+ en:{h:'The World Votes',lead:'The next election is',today:'Today!',tomorrow:'Tomorrow!',inDays:n=>'In '+n+' days',
+  one:'1 election on this date',many:n=>n+' elections on this date',oneT:'1 election today',manyT:n=>n+' elections today',
+  none:'No upcoming election with a confirmed day in the data.',
+  cand:'Candidates',parties:'Parties',partial:'Partial list from Wikidata. Others may be running.',nolist:'No participants listed in the sources yet.',
+  noq:'The question is not yet described in the sources.',more:n=>'+'+n+' more on Wikipedia',tent:'Date not confirmed',
+  tentTip:'Wikipedia or Wikidata marks this date as provisional, or they disagree.',
+  wiki:'Read on Wikipedia',cal:'Wikipedia calendar',upd:'Updated',old:'Data last refreshed',
+  page:i=>'Election '+(i+1),prev:'Previous election',next:'Next election',about:'About this',
+  type:{presidential:'Presidential',gubernatorial:'Governor',mayoral:'Mayoral',parliamentary:'Parliament',referendum:'Referendum',byelection:'By-election',local:'Local',regional:'Regional',indirect:'Indirect',other:'Election'},
+  tip:'<b>How this works.</b> Every 6 hours a script reads Wikipedia’s electoral calendars for this year and next, then looks up candidates, parties and portraits on Wikidata. Only elections with an exact day count. Month-only entries are skipped, and postponed or cancelled ones are dropped. “Today” follows each country’s own time zones. Candidate lists are often partial. <b>This is not a complete record</b>: elections that Wikipedia does not list, many small local ones included, are missing. See the <a href="https://en.wikipedia.org/wiki/List_of_elections_in_YEAR" target="_blank" rel="noopener">Wikipedia calendar</a>.'},
+ es:{h:'El mundo vota',lead:'La próxima elección es',today:'¡Hoy!',tomorrow:'¡Mañana!',inDays:n=>'En '+n+' días',
+  one:'1 elección en esta fecha',many:n=>n+' elecciones en esta fecha',oneT:'1 elección hoy',manyT:n=>n+' elecciones hoy',
+  none:'No hay en los datos una próxima elección con día confirmado.',
+  cand:'Candidatos',parties:'Partidos',partial:'Lista parcial de Wikidata. Puede haber más.',nolist:'Aún no hay participantes en las fuentes.',
+  noq:'La pregunta aún no está descrita en las fuentes.',more:n=>'+'+n+' más en Wikipedia',tent:'Fecha sin confirmar',
+  tentTip:'Wikipedia o Wikidata marcan esta fecha como provisional, o no coinciden.',
+  wiki:'Leer en Wikipedia',cal:'Calendario de Wikipedia',upd:'Actualizado',old:'Datos actualizados por última vez',
+  page:i=>'Elección '+(i+1),prev:'Elección anterior',next:'Elección siguiente',about:'Sobre esto',
+  type:{presidential:'Presidencial',gubernatorial:'Gobernador',mayoral:'Alcaldía',parliamentary:'Parlamento',referendum:'Referéndum',byelection:'Elección parcial',local:'Local',regional:'Regional',indirect:'Indirecta',other:'Elección'},
+  tip:'<b>Cómo funciona.</b> Cada 6 horas un script lee los calendarios electorales de Wikipedia de este año y el próximo, y busca candidatos, partidos y retratos en Wikidata. Solo cuentan las elecciones con día exacto. Se omiten las que solo tienen mes, y las aplazadas o canceladas. «Hoy» sigue los husos horarios de cada país. Las listas de candidatos suelen ser parciales. <b>No es un registro completo</b>: faltan las elecciones que Wikipedia no recoge, entre ellas muchas locales pequeñas. Consulta el <a href="https://en.wikipedia.org/wiki/List_of_elections_in_YEAR" target="_blank" rel="noopener">calendario de Wikipedia</a> (en inglés).'}};
+const lang=()=>(document.documentElement.lang||'').startsWith('es')?'es':'en',t=()=>S[lang()],loc=()=>lang()==='es'?'es-ES':'en-US';
+const IND=new Set(['presidential','gubernatorial','mayoral','byelection']);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const L=o=>o?(lang()==='es'?(o.es||o.en):(o.en||o.es))||'':'';
+/* only Wikimedia's standard thumbnail widths (60, 120 ...) are requested, and a slide's pictures load when it is shown, not all at once */
+const img=(file,w)=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(file)+'?width='+w;
+const wiki=(host,title)=>'https://'+host+'.wikipedia.org/wiki/'+encodeURIComponent(title.replace(/ /g,'_')).replace(/%2F/g,'/').replace(/%3A/g,':');
+const fmts={};
+const dayIn=(tz,ms)=>{let f=fmts[tz];if(!f)try{f=fmts[tz]=new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'})}catch(e){f=fmts[tz]=fmts.UTC||(fmts.UTC=new Intl.DateTimeFormat('en-CA',{timeZone:'UTC',year:'numeric',month:'2-digit',day:'2-digit'}))}return f.format(ms)};
+const dnum=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?Date.UTC(+m[1],+m[2]-1,+m[3])/864e5:NaN};
+const okE=e=>e&&typeof e.id==='string'&&(e.status==='scheduled'||e.status==='tentative')&&!isNaN(dnum(e.date_start))&&!isNaN(dnum(e.date_end))&&dnum(e.date_end)>=dnum(e.date_start)&&Array.isArray(e.tz)&&e.tz.length===2&&e.country&&e.country.iso;
+/* the group to show, from the clock alone: the elections being held right now, else all those that share the nearest day */
+function pickGroup(list,ms){
+ const rows=list.filter(okE).map(e=>{const ea=dnum(dayIn(e.tz[0],ms)),we=dnum(dayIn(e.tz[1],ms)),s=dnum(e.date_start),en=dnum(e.date_end);
+  return {e,ea,state:we>en?'over':ea>=s?'live':'soon'}}).filter(r=>r.state!=='over');
+ const live=rows.filter(r=>r.state==='live');
+ if(live.some(r=>r.e.status==='scheduled'))return {live:true,days:0,rows:live};
+ const soon=rows.filter(r=>r.state==='soon'&&r.e.status==='scheduled');
+ if(!soon.length)return null;
+ const first=Math.min(...soon.map(r=>dnum(r.e.date_start)));
+ const grp=rows.filter(r=>r.state==='soon'&&dnum(r.e.date_start)===first);
+ return {live:false,days:first-Math.max(...grp.map(r=>r.ea)),rows:grp};
+}
+function fmtDate(a,b){
+ const o={day:'numeric',month:'long',year:'numeric',timeZone:'UTC'},w={weekday:'long',...o};
+ const d=s=>new Date(dnum(s)*864e5);
+ try{if(a===b)return new Intl.DateTimeFormat(loc(),w).format(d(a));return new Intl.DateTimeFormat(loc(),o).formatRange(d(a),d(b))}catch(e){return a===b?a:a+' – '+b}
+}
+const initials=n=>(n||'?').replace(/\(.*?\)/g,'').split(/[\s-]+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('')||'?';
+function avatar(name,file,logo){
+ const a=el('span','wv-av'+(logo?' lg':''),initials(name));a.setAttribute('aria-hidden','true');
+ if(file){const i=new Image();i.alt='';i.loading='lazy';i.decoding='async';i.referrerPolicy='no-referrer';i.onerror=()=>i.remove();i.dataset.src=img(file,120);a.append(i)}
+ return a;
+}
+function person(it,withParty){
+ const li=el('li'),nm=el('span','wv-nm');
+ li.append(avatar(L(it.name),it.image,false));
+ nm.append(el('b',null,L(it.name)));
+ const p=withParty&&it.party&&it.party.name?L(it.party.name):'';if(p)nm.append(el('i',null,p));
+ li.append(nm);return li;
+}
+function party(it){
+ const li=el('li'),nm=el('span','wv-nm');
+ li.append(avatar(L(it.name),it.logo,true));nm.append(el('b',null,L(it.name)));li.append(nm);return li;
+}
+/* what to show for the people: individuals for a race for one office, parties for a parliament, the question for a referendum */
+function who(e){
+ const p=e.participants,T=t(),box=el('div');
+ if(e.type==='referendum'){
+  const s=e.summary&&(lang()==='es'?e.summary.es||e.summary.en:e.summary.en);
+  if(s){const q=el('p','wv-q',s);if(lang()==='es'&&!(e.summary.es))q.lang='en';box.append(q)}else box.append(el('p','wv-none',T.noq));
+  return box;
+ }
+ if(!p||!p.items||!p.items.length){box.append(el('p','wv-none',T.nolist));return box}
+ let kind=p.kind,items=p.items;
+ if(!IND.has(e.type)&&kind==='candidates'){ /* a parliament: show the parties the listed candidates stand for, when the data names them */
+  const seen=new Map();items.forEach(i=>{if(i.party&&i.party.name){const k=L(i.party.name);if(!seen.has(k))seen.set(k,{name:i.party.name,logo:i.party.logo})}});
+  if(seen.size){kind='parties';items=[...seen.values()]}
+ }
+ box.append(el('p','wv-lbl',kind==='parties'?T.parties:T.cand));
+ const ul=el('ul','wv-ppl');box.append(ul);
+ items.slice(0,MAXSHOW).forEach(i=>ul.append(kind==='parties'?party(i):person(i,true)));
+ const total=Math.max(p.total_known||0,items.length);
+ const rest=total-Math.min(items.length,MAXSHOW);
+ box.append(el('p','wv-more',(rest>0?T.more(rest)+' · ':'')+T.partial));
+ box.lastChild.style.marginTop='7px';
+ return box;
+}
+function slide(r,i,n){
+ const e=r.e,T=t(),s=el('div','wv-slide'),w=el('div','wv-in');
+ s.setAttribute('role','group');s.setAttribute('aria-roledescription','slide');s.setAttribute('aria-label',(i+1)+' / '+n);
+ const top=el('div','wv-top'),fl=el('span','wv-flag',e.country.iso);fl.setAttribute('aria-hidden','true');
+ if(e.country.flag){const f=new Image();f.alt='';f.decoding='async';f.onerror=()=>f.remove();f.dataset.src=img(e.country.flag,60);fl.append(f)}
+ const wh=el('span','wv-who');wh.append(el('span','wv-c',L(e.country.name)||e.country.iso));
+ const pl=L(e.place);if(pl&&pl!==L(e.country.name))wh.append(el('span','wv-p',pl));
+ top.append(fl,wh,el('span','wv-type',T.type[e.type]||T.type.other));
+ const d=el('p','wv-date',fmtDate(e.date_start,e.date_end));
+ if(e.status==='tentative'){const b=el('span','wv-tent',T.tent);b.title=T.tentTip;d.append(b)}
+ w.append(top,d,who(e));
+ const f=el('div','wv-foot2');
+ const es=lang()==='es'&&e.es_article;
+ const a=el('a','wv-wiki',T.wiki+' \u2192');
+ if(e.article||es){a.href=es?wiki('es',e.es_article):wiki('en',e.article);a.target='_blank';a.rel='noopener';a.lang=es?'es':'en'}
+ else{a.textContent=T.cal+' \u2192';a.href='https://en.wikipedia.org/wiki/List_of_elections_in_'+e.date_start.slice(0,4);a.target='_blank';a.rel='noopener';a.lang='en'}
+ f.append(a);w.append(f);s.append(w);return s;
+}
+/* ---------- carousel (the World Extremes one: timer ring, dots, arrows, pause while touched) ---------- */
+const track=$('wv-track'),nav=$('wv-nav'),ring=$('wv-ring'),fill=$('wv-fill');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let page=0,pages=0,spent=0,last=null,held=false,lastMove=0,settle,dots=[];
+const mark=()=>dots.forEach((d,i)=>d.setAttribute('aria-current',i===page));
+const hydrate=i=>{const s=track.children[i];if(s)s.querySelectorAll('img[data-src]').forEach(x=>{x.src=x.dataset.src;x.removeAttribute('data-src')})};
+function go(i,behavior){
+ page=i;spent=0;mark();hydrate(i);
+ const x=i*track.clientWidth;if(Math.abs(track.scrollLeft-x)>1)track.scrollTo({left:x,behavior:behavior||(still?'auto':'smooth')});
+}
+function buildNav(){
+ nav.replaceChildren();dots=[];
+ if(pages<2){nav.hidden=true;ring.style.display='none';return}
+ const b=(label,txt,by)=>{const x=el('button','wv-step',txt);x.type='button';x.setAttribute('aria-label',label);x.onclick=()=>go((page+by+pages)%pages);return x};
+ nav.append(b(t().prev,'\u2039',-1));
+ for(let i=0;i<pages;i++){const d=el('button','wv-dot');d.type='button';d.setAttribute('aria-label',t().page(i));d.onclick=()=>go(i);nav.append(d);dots.push(d)}
+ nav.append(b(t().next,'\u203a',1));
+ nav.hidden=false;ring.style.display=still?'none':'';mark();
+}
+addEventListener('scroll',()=>{lastMove=performance.now()},{passive:true});
+track.addEventListener('scroll',()=>{clearTimeout(settle);settle=setTimeout(()=>{const i=Math.round(track.scrollLeft/(track.clientWidth||1));if(i!==page&&i>=0&&i<pages){page=i;spent=0;mark();hydrate(i)}},120)});
+track.addEventListener('pointerenter',()=>held=true);track.addEventListener('pointerleave',()=>held=false);
+track.addEventListener('touchstart',()=>held=true,{passive:true});['touchend','touchcancel'].forEach(n=>track.addEventListener(n,()=>held=false));
+track.addEventListener('focusin',()=>held=true);track.addEventListener('focusout',()=>held=false);
+nav.addEventListener('pointerenter',()=>held=true);nav.addEventListener('pointerleave',()=>held=false);
+['resize','mpg:layout'].forEach(n=>addEventListener(n,()=>{if(pages>1)go(page,'auto')}));
+if(!still)requestAnimationFrame(function tick(now){
+ if(last!==null&&!held&&pages>1&&!document.hidden)spent+=Math.min(now-last,100);
+ last=now;
+ if(pages>1&&spent>=WAIT&&now-lastMove>1200)go((page+1)%pages);
+ fill.style.strokeDashoffset=100-Math.min(spent/WAIT,1)*100;
+ requestAnimationFrame(tick);
+});
+/* ---------- state ---------- */
+let D=null,G=null,sig='';
+function headline(){
+ const T=t();
+ if(!G){$('wv-lead').textContent='';$('wv-when').textContent='\u00a0';$('wv-count').textContent='';return}
+ $('wv-lead').textContent=T.lead;
+ const w=$('wv-when');w.textContent=G.live?T.today:G.days===1?T.tomorrow:T.inDays(G.days);
+ if(G.live)w.setAttribute('data-live','');else w.removeAttribute('data-live');
+ const n=G.rows.length;$('wv-count').textContent=G.live?(n===1?T.oneT:T.manyT(n)):(n===1?T.one:T.many(n));
+}
+function foot(){
+ const T=t(),f=$('wv-foot');f.textContent='';
+ if(!D)return;
+ const g=Date.parse(D.generated);
+ const old=Date.now()-g>STALE_H*36e5;
+ const when=new Date(g).toLocaleString(loc(),old?{day:'numeric',month:'short',year:'numeric'}:{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+ const s=el('span',old?'old':null,(old?T.old:T.upd)+' '+when);f.append(s,' · ');
+ [['Wikipedia','https://en.wikipedia.org/wiki/List_of_elections_in_'+new Date().getFullYear()],['Wikidata','https://www.wikidata.org/']].forEach(([n,u],i)=>{if(i)f.append(' · ');const a=el('a',null,n);a.href=u;a.target='_blank';a.rel='noopener';f.append(a)});
+}
+function tip(){
+ const T=t(),q=$('wv-q'),h=T.tip.replace('YEAR',new Date().getFullYear());
+ q.setAttribute('data-tip',h.replace(/<[^>]+>/g,''));q.setAttribute('data-tip-html',h);q.setAttribute('aria-label',T.about);
+ const n=sec.querySelector('.hint-note');if(n)n.innerHTML=h;
+}
+function render(force){
+ if(!D)return;
+ const g=pickGroup(D.elections||[],Date.now());
+ const s=g?(g.live?'L':'F')+g.rows.map(r=>r.e.id+r.e.status).join('|')+lang():'none'+lang();
+ G=g;
+ if(s!==sig||force){
+  sig=s;track.replaceChildren();
+  if(g){g.rows.sort((a,b)=>(a.e.status==='tentative')-(b.e.status==='tentative')||(L(a.e.country.name)).localeCompare(L(b.e.country.name)));
+   g.rows.forEach((r,i)=>track.append(slide(r,i,g.rows.length)));pages=g.rows.length}
+  else{const n=el('div','wv-slide'),w=el('div','wv-in');w.append(el('p','wv-none',t().none));n.append(w);track.append(n);pages=0}
+  page=0;spent=0;track.scrollLeft=0;buildNav();hydrate(0);foot();dispatchEvent(new Event('mpg:layout'));
+ }
+ headline();
+}
+new MutationObserver(()=>{tip();$('wv-h').textContent=t().h;render(true)}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+setInterval(()=>{if(!document.hidden)render()},TICK);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+/* ---------- loading: the card stays hidden until real data is in ---------- */
+(async()=>{
+ try{
+  const r=await fetch(URL_+'?v='+Math.floor(Date.now()/9e5),{cache:'no-store'});if(!r.ok)throw 0;
+  const d=await r.json();if(!d||d.schema!==1||!Array.isArray(d.elections)||!d.generated)throw 0;
+  D=d;$('wv-h').textContent=t().h;tip();
+  sec.hidden=false;delete sec.dataset.gone;render(true);
+ }catch(e){sec.hidden=true;sec.dataset.gone='1'}
+})();
 })();
 </script>
 </section>
@@ -2431,4 +2697,4 @@ fetch('youtube-videos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.re
   show(pick());
 }).catch(()=>{});
 })();
-</script><script src="clocks/home.js?v=5"></script><script src="mobile.js?v=12"></script><script src="quake.js?v=1"></script><script src="layout.js?v=25"></script></body></html>
+</script><script src="clocks/home.js?v=5"></script><script src="mobile.js?v=15"></script><script src="quake.js?v=1"></script><script src="layout.js?v=26"></script></body></html>

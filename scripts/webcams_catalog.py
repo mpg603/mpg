@@ -7,6 +7,7 @@ from discover import cell_of
 
 CHECKED = "2026-12-19"
 NEW = "2026-12-20"   # date the newest YouTube rows were checked
+TODAY = "2026-12-21"  # date the newest still-image rows were checked (an 11th tuple item overrides the check date)
 FI = dict(country="Finland", country_es="Finlandia", countryCode="FI", timezone="Europe/Helsinki", provider="digitraffic",
           source="Fintraffic (digitraffic.fi)", sourceUrl="https://www.digitraffic.fi/en/road-traffic/", refresh=300,
           url="https://weathercam.digitraffic.fi/{id}.jpg")
@@ -25,6 +26,7 @@ ROWS = [
  (FI, "C1250801", "Pyhäntä", "Northern Ostrobothnia", "Ostrobotnia del Norte", "Highway 28", "Carretera 28", 64.097164, 26.338286),
  (FI, "C1251001", "Kuhmo", "Kainuu", "Kainuu", "Road 76, Tervasalmi", "Carretera 76, Tervasalmi", 64.085213, 29.098924),
  (FI, "C0150701", "Hanko", "Uusimaa", "Uusimaa", "Highway 25", "Carretera 25", 59.856454, 23.021452),
+ (FI, "C1458002", "Salla", "Lapland", "Laponia", "Road 965, Kotala, towards Salla", "Carretera 965, Kotala, hacia Salla", 67.016332, 29.012075, "Europe/Helsinki", TODAY),
  (NZ, "657", "Picton", "Marlborough", "Marlborough", "State Highway 1, towards Picton", "Carretera estatal 1, hacia Picton", -41.301216, 173.996527),
  (NZ, "646", "Spring Creek", "Marlborough", "Marlborough", "State Highway 1", "Carretera estatal 1", -41.458547, 173.963118),
  (NZ, "650", "Blenheim", "Marlborough", "Marlborough", "State Highway 6, Springlands", "Carretera estatal 6, Springlands", -41.509186, 173.935201),
@@ -95,6 +97,11 @@ YT = [
  ("Botswana", "Botsuana", "BW", "Africa/Gaborone", "EdDdTrahHjI", "Kasane", "Chobe District", "Distrito de Chobe", "Waterhole at Senyati Safari Camp", "Abrevadero en Senyati Safari Camp", -17.9500, 25.2500, "Africam", "https://www.youtube.com/@Africamvideos", NEW),
  ("Tanzania", "Tanzania", "TZ", "Africa/Dar_es_Salaam", "EbdnE0I_Aoo", "Tarangire", "Manyara Region", "Región de Manyara", "Waterhole at Nimali Tarangire", "Abrevadero en Nimali Tarangire", -3.9000, 36.0000, "Africam", "https://www.youtube.com/@Africamvideos", NEW),
  ("Chile", "Chile", "CL", "America/Santiago", "_Nrt155MExU", "Santiago (Ñuñoa)", "Santiago Metropolitan Region", "Región Metropolitana de Santiago", "The Andes and the Estadio Nacional", "Los Andes y el Estadio Nacional", -33.4639, -70.6102, "Santiago Skyline Live", "https://www.youtube.com/@SCLSkylineLive", NEW),
+ ("Estonia", "Estonia", "EE", "Europe/Tallinn", "jA6QRu26Ezg", "Tallinn", "Harju County", "Condado de Harju", "City view towards the east", "Vista de la ciudad hacia el este", 59.437, 24.754, "TimecaPSule", "https://www.youtube.com/@timecapsule3593", TODAY),
+ ("Austria", "Austria", "AT", "Europe/Vienna", "CjG8iZY4JK4", "Saalbach-Hinterglemm", "Salzburg", "Salzburgo", "Zwölferkogel ski slopes", "Pistas de esquí del Zwölferkogel", 47.391, 12.637, "TravelTrax", "https://www.youtube.com/@TravelTrax22", TODAY),
+ ("Philippines", "Filipinas", "PH", "Asia/Manila", "wLf3IMoxEWA", "Daraga", "Albay, Bicol Region", "Albay, región de Bicol", "Mayon Volcano from the south-southwest", "Volcán Mayón desde el sur-suroeste", 13.157, 123.711, "MayonStream Lab", "https://www.youtube.com/@MayonStreamLab", TODAY),
+ ("Peru", "Perú", "PE", "America/Lima", "tYB1_txIkdM", "Huaraz", "Áncash", "Áncash", "Huascarán and the Cordillera Blanca", "Huascarán y la Cordillera Blanca", -9.528, -77.528, "webcamvibe", "https://www.youtube.com/@webcamvibe", TODAY),
+ ("Romania", "Rumanía", "RO", "Europe/Bucharest", "L-CVe25nM_A", "Bucharest", "Bucharest", "Bucarest", "Obor Square and traffic", "Plaza Obor y tráfico", 44.4505, 26.1305, "Caught on camera", "https://www.youtube.com/@CaughtOnCam12", TODAY),
 ]
 out = []
 for country, country_es, code, tz, vid, loc, reg, reg_es, name, name_es, lat, lon, chan, chan_url, *dt in YT:
@@ -110,17 +117,18 @@ for country, country_es, code, tz, vid, loc, reg, reg_es, name, name_es, lat, lo
 for row in ROWS:
     P, cid, loc, reg, reg_es, name, name_es, lat, lon = row[:9]
     tzo = row[9] if len(row) > 9 else P["timezone"]
+    chk = row[10] if len(row) > 10 else CHECKED
     out.append({
         "id": f"{P['provider']}-{cid}".lower(), "name": name, "name_es": name_es, "locality": loc, "region": reg, "region_es": reg_es,
         "country": P["country"], "country_es": P["country_es"], "countryCode": P["countryCode"],
         "latitude": lat, "longitude": lon, "locationKind": "exact", "timezone": tzo, "cellId": cell_of(lat, lon),
         "category": P.get("category", "road"), "night": False, "provider": P["provider"], "providerCameraId": cid, "mediaType": "still_image",
         "refreshSeconds": P["refresh"], "embedUrl": P["url"].format(id=cid), "cameraUrl": P["url"].format(id=cid), "sourceUrl": P["sourceUrl"], "attribution": P["source"],
-        "embeddingPermitted": True, "status": "ok", "lastChecked": CHECKED, "lastSuccessfulCheck": CHECKED})
+        "embeddingPermitted": True, "status": "ok", "lastChecked": chk, "lastSuccessfulCheck": chk})
 ids = [c["id"] for c in out]
 assert len(ids) == len(set(ids))
 path = os.path.join(os.path.dirname(__file__), "..", "webcams", "cameras.json")
 os.makedirs(os.path.dirname(path), exist_ok=True)
-json.dump({"version": 1, "updated": CHECKED, "cameras": out}, open(path, "w"), ensure_ascii=False, indent=1)
+json.dump({"version": 1, "updated": TODAY, "cameras": out}, open(path, "w"), ensure_ascii=False, indent=1)
 cells = {c["cellId"] for c in out}
 print(len(out), "cameras,", len(cells), "cells,", len({c["countryCode"] for c in out}), "countries")

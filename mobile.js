@@ -17,15 +17,15 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const CATS=[
  {k:'where',en:'Where?',es:'¿Dónde?',ids:['sr','iss','eq','sm','wx','sw'],acc:'#2b6e7f',
   sub:['Cameras, space, quakes, news, extremes and trains.','Cámaras, espacio, sismos, noticias, extremos y trenes.']},
- {k:'when',en:'When?',es:'¿Cuándo?',ids:['cell','clockcell','sw'],acc:'#b8452c',
-  sub:['Calendars, clocks and the next train.','Calendarios, relojes y el próximo tren.']},
+ {k:'when',en:'When?',es:'¿Cuándo?',ids:['cell','clockcell','wv','sw'],acc:'#b8452c',
+  sub:['Calendars, clocks, the next election and the next train.','Calendarios, relojes, la próxima elección y el próximo tren.']},
  {k:'what',en:'What?',es:'¿Qué?',ids:['an','ipa','fs','yt'],acc:'#5f7a22',
   sub:['Animals, sounds and songs.','Animales, sonidos y canciones.']},
  {k:'much',en:'How much?',es:'¿Cuánto?',ids:['hu','wk','emp','sw','wx','eq'],acc:'#a65f35',
   sub:['People, Wikipedia, the sun on the Empire, waits, extremes and quakes.','Personas, Wikipedia, el sol en el Imperio, esperas, extremos y sismos.']}];
 const T={sr:['Webcam','Cámara web'],iss:['Space station','Estación espacial'],eq:['Earthquakes','Terremotos'],wx:['World extremes','Extremos del mundo'],sm:['Local news, somewhere','Noticias locales, en algún lugar'],
  cell:['Calendar of the day','Calendario del día'],clockcell:['Clock of the day','Reloj del día'],an:['Newest animals','Animales nuevos'],ipa:['IPA sound of the day','Sonido IPA del día'],
- fs:['First Spins','Primeras escuchas'],yt:['Que viva YouTube','Que viva YouTube'],wr:['Latest writing','Última escritura'],hu:['Humans','Humanos'],emp:['The British Empire','El Imperio Británico'],sw:['NYC Subwaits','NYC Subwaits']};
+ fs:['First Spins','Primeras escuchas'],yt:['Que viva YouTube','Que viva YouTube'],wr:['Latest writing','Última escritura'],hu:['Humans','Humanos'],emp:['The British Empire','El Imperio Británico'],wv:['The World Votes','El mundo vota'],sw:['NYC Subwaits','NYC Subwaits']};
 const title=id=>T[id][es()?1:0],L=o=>es()?o.es:o.en;
 const avail=id=>{const e=$(id);return !!e&&!e.hidden&&!e.dataset.gone};
 
@@ -56,6 +56,23 @@ const first=(id,sel)=>{const e=$(id)&&$(id).querySelector(sel);return e?clean(e.
 const longestWait=()=>{const l=$('sw-list');if(!l||l.hidden||!l.lastElementChild)return null;const li=l.lastElementChild,g=c=>{const e=li.querySelector(c);return e?clean(e.textContent):''},n=g('.sw-n'),svg=li.querySelector('.sw-bul'),r=svg?(svg.getAttribute('aria-label')||'').replace(/\s*train$/i,''):'';return /^\d+$/.test(n)?{n,st:g('.sw-st'),to:g('.sw-de'),r}:null};
 const SWCOL={1:'#EE352E',2:'#EE352E',3:'#EE352E',4:'#00933C',5:'#00933C',6:'#00933C',7:'#B933AD',A:'#0039A6',C:'#0039A6',E:'#0039A6',B:'#FF6319',D:'#FF6319',F:'#FF6319',M:'#FF6319',G:'#6CBE45',J:'#996633',Z:'#996633',L:'#A7A9AC',N:'#FCCC0A',Q:'#FCCC0A',R:'#FCCC0A',W:'#FCCC0A',S:'#808183'};
 const bulHTML=r=>{r=SWCOL[r]?r:'S';const dk=/^[NQRW]$/.test(r);return '<svg class="pn-bul" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 1a14 14 0 1 0 0 28 14 14 0 0 0 0-28Z" fill="'+SWCOL[r]+'"/><text x="15" y="15" dy=".35em" text-anchor="middle" font-size="19" font-weight="700" fill="'+(dk?'#111':'#fff')+'">'+r+'</text></svg>'};
+/* ---------- a small symbol for tiles with no photo, bottom right, like the IPA letter and the subway bullet ---------- */
+const arc=(parts,rest,r=17,w=9)=>{const c=2*Math.PI*r;let o=0,h='<circle cx="26" cy="26" r="'+r+'" fill="none" stroke="'+rest+'" stroke-width="'+w+'"/>';
+ for(const [f,col] of parts){const l=Math.max(0,Math.min(1,f))*c;if(l>0.4){h+='<circle cx="26" cy="26" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" stroke-dasharray="'+l.toFixed(2)+' '+(c-l).toFixed(2)+'" stroke-dashoffset="'+(-o).toFixed(2)+'" transform="rotate(-90 26 26)"/>'}o+=l}return h};
+const num=(str,d)=>{const m=/\b(\d{1,2})\b/.exec(str||'');return m?m[1]:String(d)};
+const ICON={
+ cell:x=>'<rect x="4" y="7" width="44" height="42" rx="8" fill="#fff" stroke="#d9d3c4" stroke-width="1.5"/><path d="M4 15a8 8 0 0 1 8-8h28a8 8 0 0 1 8 8v7H4z" fill="#b8452c"/><rect x="14" y="2.5" width="4.5" height="9" rx="2.25" fill="#171717"/><rect x="33.5" y="2.5" width="4.5" height="9" rx="2.25" fill="#171717"/><text x="26" y="42" text-anchor="middle" font-size="21" font-weight="600" font-family="Georgia,serif" fill="#171717">'+num(x.s,new Date().getDate())+'</text>',
+ clockcell:()=>'<circle cx="26" cy="26" r="23" fill="#fff" stroke="#171717" stroke-width="3"/><g stroke="#171717" stroke-width="2.4" stroke-linecap="round"><path d="M26 6v4M26 42v4M6 26h4M42 26h4"/></g><line class="h-h" x1="26" y1="26" x2="26" y2="14" stroke="#171717" stroke-width="3.4" stroke-linecap="round"/><line class="h-m" x1="26" y1="26" x2="26" y2="9" stroke="#b8452c" stroke-width="2.4" stroke-linecap="round"/><circle cx="26" cy="26" r="2.4" fill="#171717"/>',
+ iss:()=>'<g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="26" cy="26" r="11"/><ellipse cx="26" cy="26" rx="23" ry="9" transform="rotate(-28 26 26)" opacity=".7"/></g><circle cx="43" cy="16.5" r="3.8" fill="#ffd166"/>',
+ eq:()=>'<g fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="26" cy="26" r="11" opacity=".9"/><circle cx="26" cy="26" r="19" opacity=".55"/><circle cx="26" cy="26" r="25" opacity=".28"/></g><circle cx="26" cy="26" r="4.6" fill="#ff8a65"/>',
+ wx:()=>'<rect x="20.5" y="4" width="11" height="31" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.4"/><line x1="26" y1="14" x2="26" y2="37" stroke="#ff8a65" stroke-width="4.4" stroke-linecap="round"/><circle cx="26" cy="39" r="9" fill="#ff8a65"/>',
+ wk:()=>arc([[.44,'#4b3fa8'],[.13,'#1f7c8c'],[.1,'#c4472a'],[.08,'#d4a82a']],'#b9b6c9'),
+ emp:()=>{const f=parseFloat((tx('emp-lp')||'').replace(',','.'))/100||0;return arc([[f,'#E9D7A2']],'#020E30')+'<circle cx="26" cy="26" r="21.8" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/><circle cx="26" cy="26" r="12.2" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/>'},
+ wv:()=>'<rect x="6" y="26" width="40" height="22" rx="4" fill="currentColor"/><rect x="17" y="31" width="18" height="3.6" rx="1.8" fill="#fffdf8"/><path d="M15 22 18.5 5h15L37 22z" fill="#fffdf8" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="m21.5 13 3.2 3.2 6-6.7" fill="none" stroke="#b8452c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+ hu:()=>'<circle cx="26" cy="15" r="8.5" fill="currentColor"/><path d="M8 47c0-11 8-17.5 18-17.5S44 36 44 47z" fill="currentColor"/>'};
+const symHTML=x=>{if(!x||x.img||x.kind==='ipa'||!ICON[x.id])return '';let h='';try{h=ICON[x.id](x)}catch(e){}return h?'<svg class="pn-sym" data-sym="'+x.id+'" viewBox="0 0 52 52" aria-hidden="true">'+h+'</svg>':''};
+const clockHM=()=>{const m=/(\d{1,2}):(\d{2})/.exec(clockNow()||'');if(m)return[+m[1]%24,+m[2]];const d=new Date();return[d.getHours(),d.getMinutes()]};
+const setHands=svg=>{const [h,m]=clockHM(),a=svg.querySelector('.h-h'),b=svg.querySelector('.h-m');if(a)a.setAttribute('transform','rotate('+((h%12)*30+m*.5)+' 26 26)');if(b)b.setAttribute('transform','rotate('+(m*6)+' 26 26)')};
 const C={
  sr:()=>{if(!avail('sr'))return null;const id=camId(),img=camImg(),place=tx('sr-place');if(!place||!(id||img))return null;
    return{id:'sr',k:es()?'Cámara web':'Webcam',v:place,s:tx('sr-spot'),img:id?'https://i.ytimg.com/vi/'+id+'/hqdefault_live.jpg':img,live:'tag'}},
@@ -71,6 +88,7 @@ const C={
  fs:()=>{const v=tx('fs-t');return avail('fs')&&v?{id:'fs',kind:'fs',k:es()?'Última primera escucha':'Latest first spin',v,s:tx('fs-a'),img:imgOf('#fs-cover img')}:null},
  wk:()=>{const v=tx('wk-n');return avail('wk')&&v&&v!=='—'?{id:'wk',kind:'hu',k:es()?'Ediciones en Wikipedia, desde siempre':'Wikipedia edits, ever',v,s:es()?'en todos los idiomas, contando en directo':'in every language, counting live',live:'wk'}:null},
  emp:()=>{const v=tx('emp-km');return avail('emp')&&v&&v!=='—'?{id:'emp',kind:'hu',k:es()?'Luz del sol en el Imperio Británico':'Sunlight on the British Empire',v,s:es()?'con sol ahora mismo, y el contador desde el último ocaso':'in sunlight right now, plus the count since its last sunset',live:'emp'}:null},
+ wv:()=>{if(!avail('wv'))return null;const v=first('wv','.wv-when').replace(/\u00a0/g,'').trim(),c=first('wv','.wv-c'),ty=first('wv','.wv-type');return v&&c?{id:'wv',k:es()?'El mundo vota · próxima elección':'The World Votes · next election',v,s:c+(ty?' · '+ty:'')}:null},
  hu:()=>{const v=tx('hu-now');return avail('hu')&&v?{id:'hu',kind:'hu',k:es()?'Humanos vivos ahora':'Humans alive right now',v,s:tx('hu-ever')?tx('hu-ever')+(es()?' han nacido en total':' ever born'):'',live:'hu'}:null}};
 /* the tiles' candidates: the page's own widgets (yt has no tile), in page order; a widget on two pages is only featured once per day */
 const cand=Object.fromEntries(CATS.map(c=>[c.k,c.ids.filter(i=>C[i])]));
@@ -111,6 +129,9 @@ html.mob #mn{order:1}html.mob .pair{order:2}html.mob .home>.qt{order:3}
 #mn .pn[data-kind=sw] .pn-v{font-size:34px;font-weight:700;line-height:1;letter-spacing:-.01em;margin-top:2px}
 #mn .pn[data-kind=sw] .pn-s{margin-top:7px;color:#b9b9b4;opacity:1}
 #mn .pn[data-kind=sw] .pn-body{padding-right:72px}
+#mn .pn-sym{position:absolute;right:18px;bottom:16px;width:52px;height:52px;z-index:1}
+#mn .pn-where .pn-sym{color:#cfe6ee}#mn .pn-when .pn-sym{color:#171717}#mn .pn-what .pn-sym{color:#d5e5a8}#mn .pn-much .pn-sym{color:#efc29b}
+#mn .pn[data-sym] .pn-body{padding-right:72px}
 #mn .pn-bul{position:absolute;right:18px;bottom:16px;width:52px;height:52px;z-index:1}
 #mn .pn[data-kind=sw] .pn-bul text{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
 #mn .pn-when{background:#fffdf8;color:#171717;box-shadow:inset 0 0 0 1px var(--rule)}
@@ -134,6 +155,11 @@ html.mob #mn{order:1}html.mob .pair{order:2}html.mob .home>.qt{order:3}
 html.mob .pair{margin:2px 0 0;width:100%;max-width:none}
 html.mob[data-mv=home] .pair{margin:6px 0 0}
 html.mob .pair>.m-on{margin:0 auto;max-width:520px}
+html.mob[data-mv=home] .pair{display:contents!important}
+html.mob[data-mv=home] .pair>.m-on{width:100%;box-sizing:border-box;order:2}
+html.mob[data-mv=home] .pair>.m-on.m-hr{order:0;margin:10px auto 0}
+#mn-hrl{display:none;order:0;margin:14px 2px 0;font:700 10.5px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+html.mob[data-mv=home] #mn-hrl.on{display:block}
 html.mob[data-mv=list] .pair{display:flex!important;flex-direction:column;gap:16px;margin:0}
 html.mob[data-mv=list] .pair>.m-on{width:100%;max-width:none;margin:0}
 html.mob .qt{margin:26px 0 0;padding:18px 0 0;border-top:1px solid var(--rule)}
@@ -145,6 +171,20 @@ html.mob .xp,html.mob .xp-top,html.mob .xp-next{display:none!important}
 `;
 document.head.appendChild(css);
 const nav=document.createElement('div');nav.id='mn';home.insertBefore(nav,pair);
+const hrl=document.createElement('p');hrl.id='mn-hrl';home.insertBefore(hrl,pair);
+/* one widget picked at random each hour sits above the four questions. The pick is fixed by the clock hour (same for every visit within it), never repeats last hour's, and skips widgets already featured in a tile. */
+const POOL=['sr','iss','eq','sm','wx','sw','cell','clockcell','an','ipa','fs','yt','hu','wk','emp','wv'];
+const hourNo=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*-6e4)/36e5);
+const hourOrder=h=>perm(h*7919+101,POOL.length).map(i=>POOL[i]);
+function hourPick(){const h=hourNo(),prev=hourOrder(h-1)[0],tiles=new Set(feats().map(f=>f.x.id));
+ const has=id=>{if(!avail(id))return false;if(!C[id])return true;try{return !!C[id]()}catch(e){return false}};
+ const ok=hourOrder(h).filter(id=>!tiles.has(id)&&has(id));
+ return ok.find(id=>id!==prev)||ok[0]||''}
+let curHr='';
+function applyHourly(){const id=hourPick();
+ pair.querySelectorAll('.m-hr').forEach(e=>{e.classList.remove('m-on','m-hr');e.style.order=''});
+ curHr=id;if(id&&$(id)){$(id).classList.add('m-on','m-hr')}
+ hrl.classList.toggle('on',!!(id&&$(id)));hrl.textContent=es()?'Selección de la hora':'Pick of the hour'}
 
 /* ---------- routing ---------- */
 const depth=v=>v==='home'?0:1;
@@ -153,14 +193,25 @@ function parse(){let h=decodeURIComponent(location.hash.replace(/^#/,''));if(/^m
 const keyOf=st=>st.v+'|'+(st.c?st.c.k:'');
 let lastView='',lastData='',lastSt=null,pushed=0,busy=false,again=false;
 const scrolls={};
+let lastTouch=0;for(const ev of ['touchstart','touchmove','touchend','scroll','wheel'])addEventListener(ev,()=>{lastTouch=Date.now()},{passive:true,capture:true});
+/* when only the numbers or words on the home tiles changed, edit them where they stand; rebuilding the list under a moving finger made iPhone Safari drop the scroll and jump. A rebuild that really is needed waits until the finger has been off the screen for a moment. */
+function patchHome(){
+ const fs=feats(),sig=f=>f.c.k+'~'+f.x.id+'~'+(f.x.img?1:0)+'~'+(f.x.r||'')+'~'+(f.x.kind||'')+'~'+(f.x.live==='tag'?1:0)+'~'+(symHTML(f.x)?1:0);
+ const tiles=[...nav.querySelectorAll('.pn')];
+ if(tiles.length!==fs.length||fs.some((f,i)=>tiles[i].getAttribute('data-go')!==f.c.k||tiles[i].dataset.sig!==sig(f)))return false;
+ fs.forEach((f,i)=>{const t=tiles[i],set=(sel,v)=>{const e=t.querySelector(sel);if(e&&e.textContent!==v)e.textContent=v};
+  set('.pn-k',f.x.k);if(!f.x.live)set('.pn-v',f.x.v);set('.pn-s',f.x.s);
+  const im=t.querySelector('.pn-img');if(im&&f.x.img&&im.getAttribute('src')!==f.x.img)im.setAttribute('src',f.x.img);
+  const sy=t.querySelector('.pn-sym');if(sy&&f.x.id!=='clockcell'){const n=document.createElement('div');n.innerHTML=symHTML(f.x);const ne=n.firstChild;if(ne&&ne.innerHTML!==sy.innerHTML)sy.innerHTML=ne.innerHTML}});
+ return true}
 
 /* ---------- building the views ---------- */
 function tileHTML(c,x){
  const live=x.live?' data-live="'+x.live+'"':'';
- return '<button type="button" class="pn pn-'+c.k+(x.img?' has-img':'')+'" data-go="'+c.k+'"'+(x.kind?' data-kind="'+x.kind+'"':'')+'>'
+ return '<button type="button" data-sig="'+esc(c.k+'~'+x.id+'~'+(x.img?1:0)+'~'+(x.r||'')+'~'+(x.kind||'')+'~'+(x.live==='tag'?1:0)+'~'+(symHTML(x)?1:0))+'" class="pn pn-'+c.k+(x.img?' has-img':'')+'" data-go="'+c.k+'"'+(x.kind?' data-kind="'+x.kind+'"':'')+(!x.r&&symHTML(x)?' data-sym="1"':'')+'>'
   +(x.img?'<img class="pn-img" alt="" referrerpolicy="no-referrer" src="'+esc(x.img)+'">':'')
   +'<span class="pn-in"><span class="pn-top"><span class="pn-q">'+esc(L(c))+'</span>'+(x.live==='tag'?'<span class="pn-tag"><i></i>'+(es()?'En vivo':'Live')+'</span>':'')+'</span>'
-  +(x.r?bulHTML(x.r):'')+'<span class="pn-body"><span class="pn-k">'+esc(x.k)+'</span><span class="pn-v"'+live+'>'+esc(x.v)+'</span><span class="pn-s">'+esc(x.s)+'</span></span></span></button>';
+  +(x.r?bulHTML(x.r):symHTML(x))+'<span class="pn-body"><span class="pn-k">'+esc(x.k)+'</span><span class="pn-v"'+live+'>'+esc(x.v)+'</span><span class="pn-s">'+esc(x.s)+'</span></span></span></button>';
 }
 const feats=()=>{const used=new Set();return order.map(i=>({c:CATS[i],x:feature(CATS[i],used)}))};
 function homeHTML(){return feats().map(f=>tileHTML(f.c,f.x)).join('')}
@@ -170,14 +221,17 @@ function listHTML(st){
 }
 function paint(st){
  root.dataset.mv=st.v;
- pair.querySelectorAll('.m-on').forEach(e=>{e.classList.remove('m-on');e.style.order=''});
+ pair.querySelectorAll('.m-on').forEach(e=>{e.classList.remove('m-on','m-hr');e.style.order=''});hrl.classList.remove('on');curHr='';
  nav.innerHTML=st.v==='home'?homeHTML():listHTML(st);
+ {const ck=nav.querySelector('.pn-sym[data-sym=clockcell]');if(ck)setHands(ck)}
  if(st.v==='list')st.c.ids.filter(avail).forEach((id,i)=>{const e=$(id);e.style.order=i;e.classList.add('m-on')});
  if(st.v==='home'&&avail('wr'))$('wr').classList.add('m-on');
+ if(st.v==='home')applyHourly();
 }
 
 /* ---------- live bits that update without rebuilding ---------- */
 setInterval(()=>{
+ const ck=nav.querySelector('.pn-sym[data-sym=clockcell]');if(ck)setHands(ck);
  const t=nav.querySelector('[data-live=time]');if(t){const v=clockNow()||localTime();if(t.textContent!==v)t.textContent=v}
  const n=nav.querySelector('[data-live=hu]');if(n){const v=tx('hu-now');if(v&&n.textContent!==v)n.textContent=v}
  const w=nav.querySelector('[data-live=wk]');if(w){const v=tx('wk-n');if(v&&w.textContent!==v)w.textContent=v}
@@ -216,9 +270,11 @@ function done(){busy=false;if(again){again=false;render()}}
 function render(force){
  if(busy){again=true;return}
  const st=parse(),view=keyOf(st);
- const data=st.v==='list'?[es(),st.c.ids.filter(avail).join()].join('|'):[feats().map(f=>f.c.k+'~'+f.x.id+'~'+(f.x.live?'':f.x.v)+'~'+f.x.s+'~'+f.x.img).join('^'),es(),avail('wr')].join('|');
+ const data=st.v==='list'?[es(),st.c.ids.filter(avail).join()].join('|'):[feats().map(f=>f.c.k+'~'+f.x.id+'~'+(f.x.live?'':f.x.v)+'~'+f.x.s+'~'+f.x.img).join('^'),es(),avail('wr'),hourPick()].join('|');
  const changed=view!==lastView;
  if(!force&&!changed&&data===lastData)return;
+ if(!force&&!changed&&st.v==='home'&&!busy){const same=patchHome();if(same&&hourPick()===curHr){lastData=data;return}
+  if(Date.now()-lastTouch<1500)return;if(same){applyHourly();lastData=data;dispatchEvent(new Event('mpg:layout'));return}}
  const prev=lastSt;lastView=view;lastData=data;lastSt=st;
  if(changed&&prev)scrolls[keyOf(prev)]=scrollY;
  const back=!!prev&&depth(st.v)<depth(prev.v);

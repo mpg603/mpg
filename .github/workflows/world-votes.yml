@@ -1,0 +1,42 @@
+name: Update The World Votes
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 */6 * * *"
+  push:
+    branches: [main]
+    paths: ["scripts/world_votes.py", "tests/test_world_votes.py", ".github/workflows/world-votes.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: world-votes
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            tests
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Offline tests (a broken parser must never reach the site)
+        run: python -m unittest tests.test_world_votes
+      - name: Fetch the previous file (kept if this run cannot improve on it)
+        run: curl -fsS -m 30 -o "$RUNNER_TEMP/prev.json" "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/elections-data/elections.json" || echo "no previous file"
+      - name: Build elections.json (exits 3 and publishes nothing if the result looks wrong)
+        run: python scripts/world_votes.py "$RUNNER_TEMP/elections.json" --prev "$RUNNER_TEMP/prev.json"
+      - name: Publish to the elections-data branch
+        run: |
+          mkdir "$RUNNER_TEMP/out" && cp "$RUNNER_TEMP/elections.json" "$RUNNER_TEMP/out/"
+          cd "$RUNNER_TEMP/out"
+          git init -q -b elections-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add elections.json && git commit -qm "elections"
+          git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" elections-data
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
