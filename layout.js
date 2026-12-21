@@ -158,6 +158,9 @@ setTimeout(()=>{
 },5500);
 /* Once the page has settled, a card never gets shorter during the visit, so nothing below it moves when its content changes. It can only grow, and only past its previous tallest. */
 let locked=false;const LK=new Map();
+/* A click is the visitor's own doing, so the card they clicked may shrink back (a closed section, a new calendar): re-measure it just after the change settles. */
+const relock=c=>{if(!c||c.hidden)return;c.style.minHeight='';const h=c.offsetHeight;if(h>40){LK.set(c,h);c.style.minHeight=h+'px'}later()};
+addEventListener('click',ev=>{if(!locked)return;const c=ev.target.closest&&ev.target.closest('.pair>*');if(!c)return;[80,480,1500].forEach(t=>setTimeout(()=>relock(c),t))},true);
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 function settle(e){e.style.height='';e.style.overflow='';e._busy=false;const h=e.offsetHeight;if(h!==H.get(e)){H.set(e,h);later()}}
 const watch=new ResizeObserver(list=>{

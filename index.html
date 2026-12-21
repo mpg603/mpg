@@ -1916,7 +1916,7 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 #rd.shake .rd-body{animation:rd-shake .15s ease-out}
 #rd.shake .rd-ant{animation:rd-flex .17s ease-out}
 #rd .nc-h{padding:0 26px;text-align:center;color:var(--ink);font:800 12.5px/1.1 var(--ui);letter-spacing:.1em}
-#rd .hint{position:absolute;z-index:3;top:8px;right:14px;width:18px;height:18px;font-size:10px;color:var(--ink);opacity:.9}
+#rd .hint{position:absolute;z-index:3;top:8px;right:14px;width:20px;height:20px;font-size:11px;color:var(--ink);opacity:.9}
 #rd .hint-note{margin:10px 0 0;text-align:left;color:var(--ink);border-color:currentColor}
 .rd-top{display:grid;grid-template-columns:minmax(80px,27%) minmax(0,1fr);gap:14px;margin-top:8px;align-items:center}
 .rd-grille{box-sizing:border-box;width:calc(100% - 10px);aspect-ratio:1;margin:5px;border-radius:50%;background-color:var(--grille);background-image:radial-gradient(circle,#070606 0 1.7px,rgba(255,255,255,.22) 2.1px 2.7px,transparent 3.1px);background-size:8.5px 8.5px;background-position:center;box-shadow:0 0 0 4px var(--face)}
@@ -3199,17 +3199,18 @@ cell.addEventListener('load',e=>{
 })();
 </script>
 <script src="clocks/home.js?v=5"></script><script src="mobile.js?v=16"></script><script src="quake.js?v=2"></script><script>
-/* Keeps every "?" button centred on its card's heading, whatever the heading's size or number of lines. */
+/* Every "?" button sits the same distance (15px) from its card's top-right corner, whatever the heading looks like. */
 (()=>{
 let raf=0;
 function align(){
   raf=0;
   document.querySelectorAll('.hint').forEach(h=>{
-    const host=h.offsetParent;if(!host||!h.offsetHeight)return;
-    let c=null;
-    if(host.matches('.chead')){const cs=getComputedStyle(host),pt=parseFloat(cs.paddingTop)||0,pb=parseFloat(cs.paddingBottom)||0;c=pt+(host.clientHeight-pt-pb)/2}
-    else{const hd=host.querySelector('.nc-h,h2,.chead');if(!hd||hd.contains(h))return;const a=hd.getBoundingClientRect(),b=host.getBoundingClientRect();if(!a.height)return;c=a.top-b.top-host.clientTop+a.height/2}
-    h.style.top=Math.round(c-h.offsetHeight/2)+'px';h.style.right='14px';
+    if(h.closest('.qt'))return;
+    const host=h.offsetParent,sec=h.closest('section,.cell');if(!host||!sec||!h.offsetHeight)return;
+    const body=sec.querySelector('.rd-body')||sec,b=body.getBoundingClientRect(),o=host.getBoundingClientRect();
+    h.style.top=Math.round(b.top+15-o.top-host.clientTop)+'px';
+    h.style.right=Math.round(o.right-b.right+15-host.clientLeft)+'px';
+    h.style.left='auto';
   });
 }
 const go=()=>{if(!raf)raf=requestAnimationFrame(align)};
@@ -3218,4 +3219,12 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);
 new MutationObserver(go).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','lang']});
 go();
 })();
-</script><script src="layout.js?v=28"></script></body></html>
+</script><script>
+/* the quote is balanced across its lines, so its box is wrapped to the widest line: the rules on either side then reach the words */
+(()=>{const b=document.getElementById('qtext');if(!b)return;let t=0;
+ function snug(){b.style.width='';if(b.classList.contains('two'))return;const r=document.createRange();r.selectNodeContents(b);const q=[...r.getClientRects()];if(!q.length)return;
+  const w=Math.max(...q.map(x=>x.right))-Math.min(...q.map(x=>x.left));if(w>0)b.style.width=Math.ceil(w)+3+'px'}
+ const go=()=>{clearTimeout(t);t=setTimeout(snug,60)};
+ addEventListener('resize',go);addEventListener('load',go);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);snug();
+})();
+</script><script src="layout.js?v=29"></script></body></html>

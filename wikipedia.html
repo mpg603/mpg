@@ -76,7 +76,9 @@ select.rk{display:none;flex:1 1 150px}
 .c.prov .v::before{content:"~";color:var(--muted);margin-right:1px}
 .c[data-unc="1"],.c.prov{cursor:help}
 #tbl[data-sort=edits] .c-edits .v,#tbl[data-sort=articles] .c-articles .v,#tbl[data-sort=eps] .c-eps .v,#tbl[data-sort=ap1k] .c-ap1k .v{font-weight:800}
-@media(min-width:1100px){#tbl[data-sort=edits] .c-edits,#tbl[data-sort=articles] .c-articles,#tbl[data-sort=eps] .c-eps,#tbl[data-sort=ap1k] .c-ap1k{background:rgba(36,32,74,.045);align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:flex-end}}
+@media(min-width:1100px){#tbl[data-sort=edits] .c-edits,#tbl[data-sort=articles] .c-articles,#tbl[data-sort=eps] .c-eps,#tbl[data-sort=ap1k] .c-ap1k{background:rgba(36,32,74,.045);align-self:stretch;display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-end}}
+/* values share one line in every column: those without a second line start where the others do */
+@media(min-width:1100px){.row .c{align-self:start;padding-top:calc((var(--rh) - 31px) / 2)}#tbl .row .c[data-m]{box-sizing:border-box}}
 .v.bump{animation:bump 1.5s ease-out}
 @keyframes bump{0%,20%{background:var(--flash)}100%{background:transparent}}
 .c-star{padding:0;text-align:center;display:grid;place-items:center}
@@ -227,7 +229,7 @@ const T={en:{
  count:(a,b)=>a===b?`${a} editions`:`${a} of ${b} editions`,
  m_edits:'Total edits',m_articles:'Total articles',m_spk:'Speakers',m_eps:'Edits / speaker',m_ap1k:'Articles / 1,000 speakers',
  h_edits:'Edits',h_articles:'Articles',h_spk:'Speakers',h_eps:'Edits / speaker',h_ap1k:'Articles / 1,000 speakers',h_name:'Language',h_rank:'#',
- na:'N/A',provisional:'provisional',live_tip:'Seen live',pct_pages:p=>`${p}% of pages`,
+ na:'N/A',provisional:'provisional',live_tip:'Seen live',d_share:'Articles as a share of all wiki pages',
  up:'up',down:'down',pin:'Compare',unpin:'Remove',
  cmp:'Compare',cmp_more:'Pick one more',cmp_max:`Compare holds ${MAXPIN}`,
  c_title:'Side by side',most:'Most',rm:'Remove',
@@ -276,7 +278,7 @@ const T={en:{
  count:(a,b)=>a===b?`${a} ediciones`:`${a} de ${b} ediciones`,
  m_edits:'Ediciones totales',m_articles:'Art\u00edculos totales',m_spk:'Hablantes',m_eps:'Ediciones / hablante',m_ap1k:'Art\u00edculos / 1.000 hablantes',
  h_edits:'Ediciones',h_articles:'Art\u00edculos',h_spk:'Hablantes',h_eps:'Ediciones / hablante',h_ap1k:'Art\u00edculos / 1.000 hablantes',h_name:'Idioma',h_rank:'N.\u00ba',
- na:'N/D',provisional:'provisional',live_tip:'Vistas en directo',pct_pages:p=>`${p} % de las p\u00e1ginas`,
+ na:'N/D',provisional:'provisional',live_tip:'Vistas en directo',d_share:'Art\u00edculos como proporci\u00f3n de todas las p\u00e1ginas wiki',
  up:'sube',down:'baja',pin:'Comparar',unpin:'Quitar',
  cmp:'Comparar',cmp_more:'Elige uno m\u00e1s',cmp_max:`Se comparan hasta ${MAXPIN}`,
  c_title:'Lado a lado',most:'M\u00e1s',rm:'Quitar',
@@ -359,10 +361,10 @@ function buildRow(w){
  let h=`<div class="c-star" role="cell"><button type="button" class="star" aria-pressed="false">\u2606</button></div>
  <div class="c-rank" role="cell"><span class="rk"></span><i class="dl"></i></div>
  <button type="button" class="c-name" role="cell"><span class="nt"><span class="nm"></span><span class="sub"><span class="kd"></span><span class="kt"></span></span></span><span class="chev">\u203A</span></button>`;
- const cell=k=>`<div class="c c-${k}" data-m="${k}" role="cell"><span class="v"></span><span class="s2"></span></div>`;
+ const cell=k=>`<div class="c c-${k}" data-m="${k}" role="cell"><span class="v"></span>${k==='edits'||k==='spk'?'<span class="s2"></span>':''}</div>`;   /* only edits (live count) and speakers (basis) have a second line */
  h+=COLS.map(cell).join('');
  r.innerHTML=h;
- w.row=r;w.cells={};r.querySelectorAll('.c[data-m]').forEach(c=>{w.cells[c.dataset.m]={c,v:c.querySelector('.v'),s:c.querySelector('.s2')}});
+ w.row=r;w.cells={};r.querySelectorAll('.c[data-m]').forEach(c=>{w.cells[c.dataset.m]={c,v:c.querySelector('.v'),s:c.querySelector('.s2')||null}});
  w.rkEl=r.querySelector('.rk');w.dlEl=r.querySelector('.dl');w.star=r.querySelector('.star');
  w.star.onclick=e=>{e.stopPropagation();togglePin(w.code)};
  r.onclick=()=>openSheet(w.code);
@@ -456,8 +458,6 @@ function tick(force){
   const e=w.cells.edits,a=w.cells.articles,s=w.cells.spk;
   const lvTxt=w.obsN>0?`+${w.obsN.toLocaleString(loc())}`:'';
   if(e.s.dataset.t!==lvTxt){e.s.dataset.t=lvTxt;e.s.innerHTML=lvTxt?`<span class="lv" title="${esc(t('live_tip'))}">${lvTxt}</span>`:''}
-  const pp=w.pages?Math.round(100*w.articles/w.pages):null;
-  setText(a.s,pp!=null?t('pct_pages',pp):'');
   const sp=w.spk,spt=sp&&sp.n?((t('bs')[sp.basis]||sp.basis||'')+(sp.st!=='checked'?' \u00b7 '+t('provisional'):sp.yr?' \u00b7 '+sp.yr:'')):'',uw=sp&&sp.unc&&w.m.spk?'\u26A0 ':'';
   setText(s.s,w.m.spk?uw+spt:'');
   s.c.classList.toggle('prov',!!(sp&&sp.n&&sp.st!=='checked'&&w.m.spk));
@@ -549,6 +549,7 @@ function openSheet(code){
  h+=row(t('d_articles'),fInt(w.articles));
  h+=row(t('d_pages'),fInt(w.pages));
  h+=row(t('d_other'),fInt(w.pages-w.articles),esc(t('d_other_s')));
+ if(w.pages)h+=row(t('d_share'),Math.round(100*w.articles/w.pages)+'%');
  if(w.active!=null)h+=row(t('d_active'),fInt(w.active));
  if(w.admins!=null)h+=row(t('d_admins'),fInt(w.admins));
  if(w.users!=null)h+=row(t('d_users'),fInt(w.users));
