@@ -18,7 +18,7 @@ const base_=['cell','yt','fs','wx','hu','ipa','sm','an','iss','eq','sr','clockce
 const slot=period(),free=base_.slice(),all=[wr,sw,...free],GAP=18;
 /* the layout decided on the server for this period; asked for once, before the cards appear */
 let server=null,answered=false;
-fetch('https://raw.githubusercontent.com/mpg603/mpg/layout-data/layout.json?v='+slot).then(r=>r.ok?r.json():null).then(d=>{
+fetch('https://raw.githubusercontent.com/mpg603/mpg/layout-data/layout.json?v='+slot+'-'+Math.floor(Date.now()/3e5)).then(r=>r.ok?r.json():null).then(d=>{
   if(!shown)server=d&&d.periods&&d.periods[slot]||null}).catch(()=>{}).then(()=>{answered=true});
 const css=document.createElement('style');
 css.textContent='.pair.placed{display:block;position:relative}.pair.placed>*{position:absolute!important;margin:0!important;max-width:none!important;box-sizing:border-box;opacity:0}'
