@@ -2042,9 +2042,11 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 .rd-ant svg{display:block;width:100%;height:100%;overflow:visible}
 /* the aerial, and the room for it, only exist while the radio is on */
 #rd.on{padding-top:64px}
-.rd-ant{translate:0 100%;visibility:hidden;transition:translate .3s ease-in,visibility 0s .3s}
-#rd.on .rd-ant{translate:0 0;visibility:visible;transition:translate .55s cubic-bezier(.3,1.5,.5,1)}
-.rd-body{--px:14px;--pb:9px;position:relative;z-index:1;padding:17px var(--px) var(--pb);border-radius:36px 36px 26px 26px;background:var(--case);color:var(--ink);box-shadow:0 3px 0 var(--case-d)}
+.rd-ant{visibility:hidden;transition:visibility 0s .8s}
+#rd.on .rd-ant{visibility:visible;transition:none}
+#rd{transition:padding-top .8s cubic-bezier(.45,0,.25,1)}
+@media(prefers-reduced-motion:reduce){#rd,.rd-ant{transition:none!important}}
+.rd-body{--px:22px;--pb:9px;position:relative;z-index:1;padding:17px var(--px) var(--pb);border-radius:36px 36px 26px 26px;background:var(--case);color:var(--ink);box-shadow:0 3px 0 var(--case-d)}
 @keyframes rd-shake{0%{transform:none}25%{transform:translate(-1.5px,.5px) rotate(-.4deg)}60%{transform:translate(1.5px,-.5px) rotate(.4deg)}100%{transform:none}}
 @keyframes rd-flex{0%{transform:rotate(4deg)}30%{transform:rotate(-3deg)}62%{transform:rotate(7deg)}100%{transform:rotate(4deg)}}
 @keyframes rd-flex2{0%{transform:rotate(4deg)}25%{transform:rotate(-9deg)}55%{transform:rotate(11deg)}80%{transform:rotate(0deg)}100%{transform:rotate(4deg)}}
@@ -2104,22 +2106,26 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 #rd .hint-note .rd-sfxb:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 #rd-today{padding:0 12px;border-radius:999px;border:1.5px solid var(--ink);font-weight:700;text-decoration:none}
 .rd-today[hidden]{display:none}
-.rd-vol{--v:.7;position:relative;box-sizing:border-box;width:78px;height:78px;border-radius:50%;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
-.rd-vol b{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:rgba(0,0,0,.4);transform:rotate(var(--a)) translateY(-35px)}
+/* volume: a thin knob sticking out of the left side, slid up and down, with a tiny circle to press for each level */
+.rd-vol{position:absolute;z-index:2;left:-10px;top:42px;width:30px;height:132px;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+.rd-vol b{position:absolute;left:19px;width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);bottom:calc(var(--i) * 12px + 6px - var(--s));border-radius:50%;background:rgba(0,0,0,.35)}
 .rd-vol b.lit{background:var(--key)}
-.rd-vol i{position:absolute;inset:11px;border-radius:50%;background:var(--key);box-shadow:0 3px 0 var(--key-edge),inset 0 0 0 1px var(--key-edge);transition:transform .12s}
-.rd-vol i::after{content:"";position:absolute;left:calc(50% - 3px);top:4px;width:6px;height:11px;border-radius:3px;background:var(--accent)}
-/* the little volume ramp in the middle of the knob */
-.rd-vol s{position:absolute;left:calc(50% - 10px);top:calc(50% - 4px);width:20px;height:9px;pointer-events:none;clip-path:polygon(0 100%,100% 0,100% 100%);background:linear-gradient(90deg,var(--accent) calc(var(--v) * 100%),rgba(41,39,40,.22) 0)}
-.rd-vol:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-#rd.ios .rd-volw{display:none}
-@media(max-width:365px){.rd-body{--px:10px;--pb:8px;padding:16px var(--px) var(--pb)}.rd-top{gap:10px}.rd-disp{padding:8px 9px}.rd-keys{gap:4px}}
+.rd-vol i{position:absolute;left:0;bottom:calc(var(--v) * 12px - 7px);width:13px;height:26px;border-radius:4px 2px 2px 4px;background:repeating-linear-gradient(#2b2829 0 3px,#6a6466 3px 4px);box-shadow:0 2px 0 rgba(0,0,0,.35);transition:bottom .1s}
+.rd-vol:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+/* off, the knob is folded into the side of the radio; switching on swings it open */
+.rd-vol i{transform-origin:100% 50%;transform:perspective(70px) rotateY(92deg);visibility:hidden}
+.rd-vol i{transition:bottom .1s,transform .45s ease-in,visibility 0s .45s}
+#rd.on .rd-vol i{transform:perspective(70px) rotateY(0);visibility:visible;transition:bottom .1s,transform .8s cubic-bezier(.3,1.5,.5,1) .15s,visibility 0s}
+@media(prefers-reduced-motion:reduce){.rd-vol i{transition:none!important}}
+#rd.ios .rd-vol{display:none}
+@media(max-width:365px){.rd-body{--px:19px;--pb:8px;padding:16px var(--px) var(--pb)}.rd-top{gap:10px}.rd-disp{padding:8px 9px}.rd-keys{gap:4px}}
 @media(prefers-reduced-motion:reduce){#rd,#rd *{transition:none!important;animation:none!important}}
 </style>
 <div class="rd-ant" aria-hidden="true"><svg viewBox="0 0 30 68"><path d="M6.5 60 8 17Q8 8 15 8 22 8 22 17L23.5 60Z" fill="#2b2829"/><path d="M11 57 12 18Q12.3 12 14.6 10.6" fill="none" stroke="#fff" stroke-opacity=".24" stroke-width="2.6" stroke-linecap="round"/><rect x="3" y="54" width="24" height="14" rx="5" fill="#3a3536"/><rect x="5" y="55.5" width="20" height="3" rx="1.5" fill="#fff" fill-opacity=".16"/></svg></div>
 <div class="rd-body">
 <h2 class="nc-h" id="rd-h">Radio Somewhere</h2>
 <button class="hint" id="rd-q" type="button" aria-expanded="false" aria-label="About this" data-tip="">?</button>
+<div class="rd-vol" id="rd-vol" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="10" aria-valuenow="7"><b style="--i:0;--s:4px"></b><b style="--i:1;--s:4.5px"></b><b style="--i:2;--s:4.9px"></b><b style="--i:3;--s:5.3px"></b><b style="--i:4;--s:5.8px"></b><b style="--i:5;--s:6.2px"></b><b style="--i:6;--s:6.7px"></b><b style="--i:7;--s:7.2px"></b><b style="--i:8;--s:7.6px"></b><b style="--i:9;--s:8.1px"></b><b style="--i:10;--s:8.5px"></b><i></i></div>
 <div class="rd-top">
 <div class="rd-grille" aria-hidden="true"></div>
 <div class="rd-disp" id="rd-disp">
@@ -2132,7 +2138,6 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 <div class="rd-face">
 <div class="rd-keys" id="rd-keys" role="group"></div>
 <div class="rd-ctl">
-<div class="rd-cell rd-volw"><div class="rd-vol" id="rd-vol" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="10" aria-valuenow="7"><b style="--a:-135deg"></b><b style="--a:-108deg"></b><b style="--a:-81deg"></b><b style="--a:-54deg"></b><b style="--a:-27deg"></b><b style="--a:0deg"></b><b style="--a:27deg"></b><b style="--a:54deg"></b><b style="--a:81deg"></b><b style="--a:108deg"></b><b style="--a:135deg"></b><i id="rd-vol-i"></i><s></s></div><span class="rd-lab" id="rd-vol-l">VOL</span></div>
 <div class="rd-cell"><button type="button" class="rd-btn rd-pwr" id="rd-power" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.4 6.9a8 8 0 1 0 11.2 0"/></svg></button><span class="rd-lab" id="rd-pwr-l">POWER</span></div>
 <div class="rd-cell"><button type="button" class="rd-dial" id="rd-dial"><i id="rd-dial-i"></i></button><span class="rd-lab" id="rd-tune-l">TUNE</span></div>
 <div class="rd-cell"><button type="button" class="rd-btn rd-world" id="rd-shuf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button><span class="rd-lab" id="rd-world-l">NEW PLACE</span></div>
@@ -2162,7 +2167,7 @@ const TX={
 const tx=(k,...a)=>{const v=TX[k][es()?1:0];return typeof v==='function'?v(...a):v};
 const tn=(k,...a)=>{const v=TX[k];return typeof v==='function'?v(...a)[es()?1:0]:v[es()?1:0]};
 let data=null,pool=[],deck=[],cur=null,state='off',powered=false,token=0,failed=new Set(),reported=0,to=0,audio=null,vol=7,tick=0,angle=0;
-const el={};for(const k of ['power','today','sfx','dial','dial-i','shuf','vol','vol-i','keys','flag','country','station','ctx','time','lamp','status','map','home','sep','src','disp','tune-l','vol-l','world-l','pwr-l'])el[k]=$('rd-'+k);
+const el={};for(const k of ['power','today','sfx','dial','dial-i','shuf','vol','keys','flag','country','station','ctx','time','lamp','status','map','home','sep','src','disp','tune-l','world-l','pwr-l'])el[k]=$('rd-'+k);
 el.sfx=document.createElement('button');el.sfx.type='button';el.sfx.className='rd-sfxb';el.sfx.id='rd-sfx';window.__rdSfxBtn=el.sfx;   /* lives in the help note, shown when the ? is opened */
 const loc=()=>es()?'es':'en';
 try{const r=localStorage.getItem('mpg-rd-vol'),v=Number(r);if(r!==null&&r!==''&&v>=0&&v<=10)vol=Math.round(v)}catch(e){}
@@ -2280,7 +2285,7 @@ function paintText(){
   $('rd-h').textContent=tx('title');
   el.dial.setAttribute('aria-label',tx('dial'));el.dial.title=tx('dial');el.shuf.setAttribute('aria-label',tx('shuf'));el.shuf.title=tx('shuf');
   paintSfx();el.today.textContent=tx('today');el.today.setAttribute('aria-label',tx('todayl'));el.today.title=tx('todayl');
-  el['pwr-l'].textContent=tx('pwl');el['tune-l'].textContent=tx('tune');el['vol-l'].textContent=tx('vol');el['world-l'].textContent=tx('world');el.vol.setAttribute('aria-label',tx('volname'));el.vol.title=tx('volname');
+  el['pwr-l'].textContent=tx('pwl');el['tune-l'].textContent=tx('tune');el['world-l'].textContent=tx('world');el.vol.setAttribute('aria-label',tx('volname'));el.vol.title=tx('volname');
   el.keys.setAttribute('aria-label',tx('chans'));
   renderStatus();
   if(!data)return;
@@ -2391,23 +2396,18 @@ el.today.addEventListener('click',()=>{if(!data||!data.featured)return;failed.cl
 let volT=0;
 /* Making or removing room for the aerial scrolls the page by the same amount, so the button just pressed stays where it was. */
 function aerial(on){if(on===sec.classList.contains('on'))return;
-  const body=sec.querySelector('.rd-body'),root=document.documentElement,before=body.getBoundingClientRect().top;
-  root.style.overflowAnchor='none';sec.classList.toggle('on',on);
-  dispatchEvent(new Event('mpg:layout'));
-  /* on the wide layout the page only grows a moment later, so check again */
-  const keep=()=>{const moved=body.getBoundingClientRect().top-before;if(Math.abs(moved)>.5)scrollBy(0,moved)};keep();[60,200,450].forEach(t=>setTimeout(keep,t));
-  requestAnimationFrame(()=>{root.style.overflowAnchor=''})}
+  /* the radio eases down to uncover the aerial: the cards below follow it, and nothing above moves */
+  const root=document.documentElement;root.style.overflowAnchor='none';
+  dispatchEvent(new CustomEvent('mpg:grow',{detail:sec}));sec.classList.toggle('on',on);
+  setTimeout(()=>{root.style.overflowAnchor='';dispatchEvent(new Event('mpg:layout'))},900)}
 function setVol(v,show){vol=Math.max(0,Math.min(10,v));
   if(show){el.status.textContent=tx('volume')+' '+vol+'/10';clearTimeout(volT);volT=setTimeout(renderStatus,1200)}   /* the level, shown briefly where the status is */
-  el.vol.setAttribute('aria-valuenow',vol);el.vol.querySelectorAll('b').forEach((d,i)=>d.classList.toggle('lit',i<=vol));el.vol.style.setProperty('--v',vol/10);el['vol-i'].style.transform='rotate('+(-135+vol*27)+'deg)';if(audio)audio.volume=Math.pow(vol/10,1.5);try{localStorage.setItem('mpg-rd-vol',vol)}catch(e){}}
-/* the knob: point at, or turn to, the level wanted. The wheel and arrow keys work too. */
+  el.vol.setAttribute('aria-valuenow',vol);el.vol.querySelectorAll('b').forEach((d,i)=>d.classList.toggle('lit',i<=vol));el.vol.style.setProperty('--v',vol);if(audio)audio.volume=Math.pow(vol/10,1.5);try{localStorage.setItem('mpg-rd-vol',vol)}catch(e){}}
+/* slide the side knob, or press a circle. The wheel and arrow keys work too. */
 {let held=false;
- const point=(e,jump)=>{const r=el.vol.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
-  if(Math.hypot(x,y)<9)return;
-  const v=Math.round((Math.max(-135,Math.min(135,Math.atan2(x,-y)*180/Math.PI))+135)/27);
-  if(jump||Math.abs(v-vol)<=5)setVol(v,true)};   /* while turning, never leap across the gap at the bottom */
- el.vol.addEventListener('pointerdown',e=>{held=true;try{el.vol.setPointerCapture(e.pointerId)}catch(x){}point(e,true)});
- el.vol.addEventListener('pointermove',e=>{if(held)point(e,false)});
+ const point=e=>setVol(Math.round((el.vol.getBoundingClientRect().bottom-e.clientY-6)/12),true);
+ el.vol.addEventListener('pointerdown',e=>{held=true;try{el.vol.setPointerCapture(e.pointerId)}catch(x){}point(e)});
+ el.vol.addEventListener('pointermove',e=>{if(held)point(e)});
  for(const t of ['pointerup','pointercancel'])el.vol.addEventListener(t,()=>{held=false});
  el.vol.addEventListener('keydown',e=>{const m={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:3,PageDown:-3}[e.key];if(m){e.preventDefault();setVol(vol+m,true)}else if(e.key==='Home'){e.preventDefault();setVol(0,true)}else if(e.key==='End'){e.preventDefault();setVol(10,true)}});
  el.vol.addEventListener('wheel',e=>{e.preventDefault();const d=e.deltaY||-e.deltaX;if(d)setVol(vol+(d<0?1:-1),true)},{passive:false});}
@@ -3401,4 +3401,4 @@ go();
  const go=()=>{clearTimeout(t);t=setTimeout(snug,60)};
  addEventListener('resize',go);addEventListener('load',go);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);snug();
 })();
-</script><script src="layout.js?v=31"></script></body></html>
+</script><script src="layout.js?v=32"></script></body></html>

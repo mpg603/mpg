@@ -154,13 +154,16 @@ let locked=false;const LK=new Map();const MAXH=2400;   /* no card is ever this t
 /* A change of width (window resize, zoom, rotating a phone) changes every card's natural height, so heights kept for the old width are dropped and taken again once it has settled. */
 let lastW=innerWidth,rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!locked||Math.abs(innerWidth-lastW)<4)return;lastW=innerWidth;LK.clear();all.forEach(e=>{e.style.minHeight=''});later();setTimeout(()=>{all.forEach(e=>{const h=e.offsetHeight;if(h>40&&h<MAXH&&!e.hidden){LK.set(e,h);e.style.minHeight=h+'px'}});later()},700)},250)});
 /* A click is the visitor's own doing, so the card they clicked may shrink back (a closed section, a new calendar): re-measure it just after the change settles. */
-const relock=c=>{if(!c||c.hidden)return;c.style.minHeight='';const h=c.offsetHeight;if(h>40&&h<MAXH){LK.set(c,h);c.style.minHeight=h+'px'}later()};
+const relock=c=>{if(!c||c.hidden)return;c.style.minHeight='';if(Date.now()<(window.__hintUntil||0))return later();const h=c.offsetHeight;if(h>40&&h<MAXH){LK.set(c,h);c.style.minHeight=h+'px'}later()};
 addEventListener('click',ev=>{if(!locked)return;const c=ev.target.closest&&ev.target.closest('.pair>*');if(!c)return;[80,480,1500].forEach(t=>setTimeout(()=>relock(c),t))},true);
+/* A card that animates its own size (the radio and its aerial) is followed frame by frame, not re-animated or held at its old height. */
+addEventListener('mpg:grow',ev=>{const c=ev.detail,end=Date.now()+950,had=pair.classList.contains('nogl');window.__hintUntil=end;LK.delete(c);c.style.minHeight='';pair.classList.add('nogl');
+  (function follow(){H.set(c,c.offsetHeight);layout();if(Date.now()<end)requestAnimationFrame(follow);else{if(!had&&!locked)pair.classList.remove('nogl');relock(c)}})()});
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 function settle(e){e.style.height='';e.style.overflow='';e._busy=false;const h=e.offsetHeight;if(h!==H.get(e)){H.set(e,h);later()}}
 const watch=new ResizeObserver(list=>{
   for(const en of list){
-    const e=en.target;if(locked&&!e.hidden){const n=e.offsetHeight;if(n>(LK.get(e)||0)+1&&n<MAXH){LK.set(e,n);e.style.minHeight=n+'px'}}
+    const e=en.target;if(locked&&!e.hidden&&Date.now()>=(window.__hintUntil||0)){const n=e.offsetHeight;if(n>(LK.get(e)||0)+1&&n<MAXH){LK.set(e,n);e.style.minHeight=n+'px'}}
     if(!looping&&!e.classList.contains('in')&&e.offsetHeight)e.classList.add('in');
     if(e._busy)continue;
     const now=e.offsetHeight,was=H.get(e);
