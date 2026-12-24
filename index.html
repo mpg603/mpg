@@ -151,6 +151,7 @@ a{color:inherit}
 </style><style>.pair{opacity:0;transition:opacity .3s}.pair.ready{opacity:1}.pair.glide{transition:opacity .3s,height .35s ease}</style>
 <noscript><style>.pair{opacity:1}</style></noscript>
 <style>.cell .more,#clockcell .more{display:table;margin:6px auto 14px;padding:9px 18px;background:#fffdf7;border:1px solid var(--line);border-radius:999px;color:var(--ink)}.cell .more:hover,#clockcell .more:hover{text-decoration:none;border-color:#c9c3ad}
+.swapbox{position:relative;overflow:hidden;transition:height .35s ease}
 .shuf.nav{top:auto;bottom:20px}.shuf.nav.fwd{left:auto;right:12px}.shuf[hidden]{display:none}.shuf:disabled{opacity:.35;cursor:default}</style>
 <script>/* Safari on iPhone fires "resize" every time its toolbars slide in or out while you scroll; the page's layout code treated each one as a real resize and re-laid everything out mid-scroll. On touch screens, resize listeners now run only when the width changes (rotation) or when the page itself dispatches the event. */
 (()=>{if(!matchMedia('(hover: none) and (pointer: coarse)').matches)return;const add=window.addEventListener;window.addEventListener=function(t,f,o){if(t!=='resize'||typeof f!=='function')return add.call(this,t,f,o);let w=innerWidth;return add.call(this,t,function(e){if(e.isTrusted===false||innerWidth!==w){w=innerWidth;return f.apply(this,arguments)}},o)}})()</script><script>window.__cams=fetch('webcams/cameras.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()});window.__cams.catch(()=>{})</script><script>setTimeout(()=>document.querySelector('.pair')?.classList.add('ready'),4200)</script><script src="es.js?v=6"></script><script>if(matchMedia('(max-width:759px)').matches)document.documentElement.classList.add('mob')</script>
@@ -2067,6 +2068,8 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 .rd-flag{flex:none;display:inline-flex;align-items:center;font-size:17px;line-height:1}
 .rd-flag img{width:24px;height:17px;object-fit:cover;border-radius:2px;display:block;box-shadow:0 0 0 1px rgba(255,255,255,.3)}
 .rd-country{flex:1;min-width:0;font:800 clamp(15px,5cqw,20px)/1.12 var(--ui);overflow-wrap:anywhere;text-wrap:balance}
+#rd a.rd-country{color:inherit;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}#rd a.rd-country:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.rd-nation{margin:3px 0 0;font:800 10.5px/1.3 var(--ui);letter-spacing:.14em;text-transform:uppercase}.rd-nation:empty{display:none}
 .rd-time{flex:none;font:700 13px/1 var(--ui);font-variant-numeric:tabular-nums}
 .rd-time:empty{display:none}
 .rd-ctx{margin:2px 0 0;min-height:1.3em;font:700 11.5px/1.3 var(--ui);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.95}
@@ -2115,9 +2118,6 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 .rd-vol b.lit{background:var(--key)}
 .rd-vol i{position:absolute;left:0;bottom:calc(var(--v) * 12px - 7px);width:13px;height:26px;border-radius:4px 2px 2px 4px;background:repeating-linear-gradient(#2b2829 0 3px,#6a6466 3px 4px);box-shadow:0 2px 0 rgba(0,0,0,.35);transition:bottom .1s}
 .rd-vol:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
-/* off, the knob sits half folded against the side; switching on swings it open */
-.rd-vol i{transform-origin:100% 50%;transform:perspective(70px) rotateY(55deg);transition:bottom .1s,transform .45s ease-in}
-#rd.on .rd-vol i{transform:perspective(70px) rotateY(0);transition:bottom .1s,transform .8s cubic-bezier(.3,1.5,.5,1) .15s}
 @media(prefers-reduced-motion:reduce){.rd-vol i{transition:none!important}}
 #rd.ios .rd-vol{display:none}
 @media(max-width:365px){.rd-body{--px:19px;--pb:8px;padding:16px var(--px) var(--pb)}.rd-top{gap:10px}.rd-disp{padding:8px 9px}.rd-keys{gap:4px}}
@@ -2131,7 +2131,8 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 <div class="rd-top">
 <div class="rd-grille" aria-hidden="true"></div>
 <div class="rd-disp" id="rd-disp">
-<div class="rd-l1"><span class="rd-flag" id="rd-flag" aria-hidden="true"></span><span class="rd-country" id="rd-country">—</span><span class="rd-time" id="rd-time"></span></div>
+<div class="rd-l1"><span class="rd-flag" id="rd-flag" aria-hidden="true"></span><a class="rd-country" id="rd-country" target="_blank" rel="noopener noreferrer">—</a><span class="rd-time" id="rd-time"></span></div>
+<p class="rd-nation" id="rd-nation"></p>
 <p class="rd-station" id="rd-station" dir="auto">—</p>
 <p class="rd-ctx" id="rd-ctx"></p>
 <p class="rd-l4"><span class="rd-lamp" id="rd-lamp" aria-hidden="true"></span><span id="rd-status" role="status" aria-live="polite"></span></p>
@@ -2268,14 +2269,15 @@ function turnDial(jump){
 }
 function paint(jump){
   const {code,list,idx}=cur,s=list[idx],label=region(code,s.country),{sp,place}=where();
-  setFlag(code);el.country.textContent=place||label;el.country.title=place?place+', '+label:label;
+  setFlag(code);el.country.textContent=place||label;el.country.title=place?place+', '+label:label;$('rd-nation').textContent=place&&place!==label?label:'';
   sec.dataset.where=place?place+', '+label:label;
-  el.ctx.textContent=langs(s)[0]||'';el.ctx.removeAttribute('title');   /* the flag already says which country */
+  el.ctx.textContent=langs(s)[0]||'';el.ctx.removeAttribute('title');   /* the country is named under the place */
   el.flag.title=label;el.flag.setAttribute('role','img');el.flag.setAttribute('aria-label',label);el.flag.removeAttribute('aria-hidden');
   el.station.textContent=s.name;
   el.map.textContent=tx('map')+' ↗';el.home.textContent=tx('home')+' ↗';
   const pt=place&&sp.coords;   /* the map opens the place, never one station's own pin */
   el.map.href=pt?'https://www.google.com/maps/place/'+pt.join(',')+'/@'+pt.join(',')+','+(sp.level==='city'?11:8)+'z':'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([place,label].filter(Boolean).join(', '));
+  el.country.href=el.map.href;el.map.hidden=true;
   if(s.homepage&&safeHome(s.homepage,s.stream)){el.home.href=s.homepage;el.home.hidden=false;el.sep.hidden=false}else{el.home.removeAttribute('href');el.home.hidden=true;el.sep.hidden=true}
   turnDial(jump);
   const f=data&&data.featured,away=!!(f&&!(code===f.code&&s.id===f.station.id));el.today.hidden=!away;
@@ -2987,8 +2989,16 @@ const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);
 const ORDER=(()=>{let a=0x9e3779b9;const r=()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},o=POOL.slice();for(let i=o.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o})();   /* a fresh shuffle of the whole collection: every calendar comes up once before any repeats */
 const id=ORDER[((day%ORDER.length)+ORDER.length)%ORDER.length],c=document.getElementById('cell'),to='calendars.html';
 c.innerHTML='<div class="chead">Calendar of the day <button class="hint" type="button" aria-label="About the calendar of the day" data-tip="A new calendar every day, picked at random from the collection. Tap the card to see all of them, or use the shuffle button for another.">?</button></div>';
-const f=document.createElement('iframe');f.setAttribute('aria-label',id);f.src='widgets/'+id+'.html?embed=1&v=1798140000&dial='+DIAL;f.style.height=(H[id]||420)+'px';
-c.appendChild(f);addEventListener('message',e=>{if(e.source===f.contentWindow&&e.data&&e.data.type==='calendar:height')f.style.height=e.data.height+'px'});
+let f=document.createElement('iframe');f.setAttribute('aria-label',id);f.src='widgets/'+id+'.html?embed=1&v=1798140000&dial='+DIAL;f.style.height=(H[id]||420)+'px';
+const box=c.appendChild(document.createElement('div'));box.className='swapbox';box.appendChild(f);
+/* The next calendar or clock loads out of sight while the current one stays put; then one fades out and the other in. */
+window.mpgSwap=(box,old,make,show)=>{if(box._next)box._next.remove();const g=box._next=make();g.style.cssText+=';position:absolute;left:0;top:0;opacity:0';
+  g.addEventListener('load',()=>setTimeout(()=>{if(box._next!==g)return;const prev=old();prev.style.transition='opacity .18s ease';prev.style.opacity='0';
+    setTimeout(()=>{if(box._next!==g)return;box._next=null;box.style.height=box.offsetHeight+'px';box.offsetHeight;
+      prev.remove();g.style.position=g.dataset.pos||'';g.style.transition='opacity .3s ease';show(g);g.style.opacity='1';
+      clearTimeout(box._t);box._t=setTimeout(()=>{if(!box.dataset.keep)box.style.height=''},450)},190)},220),{once:true});
+  box.appendChild(g)};
+addEventListener('message',e=>{if(!e.data||e.data.type!=='calendar:height')return;const g=[...box.children].find(x=>x.contentWindow===e.source);if(g)g.style.height=e.data.height+'px'});
 let cur=id;c.insertAdjacentHTML('beforeend','<a class="hit" href="'+to+'" aria-label="See all calendars, starting at '+id+'"></a><a class="more" href="'+to+'">See all calendars →</a>');
 const btn=document.createElement('button');btn.type='button';btn.className='shuf';btn.setAttribute('aria-label','Show a different calendar');
 btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>';
@@ -3000,7 +3010,8 @@ window.mpgHistory=(card,apply,first)=>{const hist=[first];let pos=0;
   const back=make('','Back','M15 18l-6-6 6-6',-1),fwd=make(' fwd','Forward','M9 18l6-6-6-6',1);
   const sync=()=>{back.hidden=fwd.hidden=hist.length<2;back.disabled=pos===0;fwd.disabled=pos===hist.length-1};
   return id=>{hist.splice(pos+1);hist.push(id);pos++;apply(id);sync()}};
-const showCal=x=>{cur=x;f.setAttribute('aria-label',x);f.style.height=(H[x]||420)+'px';f.src='widgets/'+x+'.html?embed=1&v=1798140000&dial='+DIAL;c.querySelector('.hit').setAttribute('aria-label','See all calendars, starting at '+x)};
+const showCal=x=>{cur=x;window.mpgSwap(box,()=>f,()=>{const g=document.createElement('iframe');g.setAttribute('aria-label',x);g.style.height=(H[x]||420)+'px';g.src='widgets/'+x+'.html?embed=1&v=1798140000&dial='+DIAL;return g},
+  g=>{f=g;box.style.height=(g.offsetHeight+2)+'px'});c.querySelector('.hit').setAttribute('aria-label','See all calendars, starting at '+x)};
 const go=window.mpgHistory(c,showCal,cur);
 let deck=[];btn.addEventListener('click',()=>{if(!deck.length){deck=POOL.filter(x=>x!==cur);for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}}
 go(deck.pop())});
@@ -3381,7 +3392,7 @@ cell.addEventListener('load',e=>{
 /* Looping decorations (bunting, live dots) rest while their card is off screen. */
 if('IntersectionObserver' in window)setTimeout(()=>{const io=new IntersectionObserver(l=>l.forEach(e=>e.target.classList.toggle('rest',!e.isIntersecting)));document.querySelectorAll('.pair>*').forEach(e=>io.observe(e))},0);
 </script>
-<script src="clocks/home.js?v=9"></script><script src="mobile.js?v=20"></script><script src="quake.js?v=2"></script><script>
+<script src="clocks/home.js?v=10"></script><script src="mobile.js?v=20"></script><script src="quake.js?v=2"></script><script>
 /* Every "?" button sits the same distance (15px) from its card's top-right corner, whatever the heading looks like. */
 (()=>{
 let raf=0;
