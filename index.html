@@ -2037,22 +2037,23 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 <section class="nc" id="rd" hidden aria-labelledby="rd-h">
 <style>
 #rd{--case:#32674E;--case-d:#244A38;--face-d:#D9D0B6;--face-ink:#292728;--ink:#FAF1D9;--face:#FAF1D9;--grille:#292728;--key:#FFF8EF;--key-edge:#1d4231;--key-ink:#292728;--sel:#292728;--sel-ink:#FFF8EF;--accent:#E7793C;--accent-ink:#28231F;--disp:#1E1D1F;--lit:#F2EFE6;--lit-off:#B5B1A8;
- position:relative;overflow:visible;text-align:left;padding:0 0 6px;border:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);margin-bottom:0;container-type:inline-size}
-.rd-ant{position:absolute;z-index:0;top:0;right:44px;width:30px;height:68px;transform-origin:50% 100%;transform:rotate(4deg);pointer-events:none}
-.rd-ant svg{display:block;width:100%;height:100%;overflow:visible}
+ position:relative;overflow:visible;text-align:left;padding:0 9px 6px;border:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);margin-bottom:0;container-type:inline-size}
+.rd-ant{position:absolute;z-index:0;top:-59px;right:53px;width:30px;height:68px;transform-origin:50% 61px;transform:rotate(-90deg);pointer-events:none}
+.rd-ant svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 61px}
 /* the aerial, and the room for it, only exist while the radio is on */
 #rd.on{padding-top:64px}
-.rd-ant{visibility:hidden;transition:visibility 0s .8s}
-#rd.on .rd-ant{visibility:visible;transition:none}
+/* the aerial lies folded away inside the radio and swings up on its hinge when switched on */
+.rd-ant{visibility:hidden;transition:transform .7s ease-in-out,top .8s cubic-bezier(.45,0,.25,1),visibility 0s .8s}
+#rd.on .rd-ant{top:5px;transform:rotate(4deg);visibility:visible;transition:transform .9s cubic-bezier(.4,1.35,.45,1) .12s,top .8s cubic-bezier(.45,0,.25,1),visibility 0s}
 #rd{transition:padding-top .8s cubic-bezier(.45,0,.25,1)}
 @media(prefers-reduced-motion:reduce){#rd,.rd-ant{transition:none!important}}
 .rd-body{--px:22px;--pb:9px;position:relative;z-index:1;padding:17px var(--px) var(--pb);border-radius:36px 36px 26px 26px;background:var(--case);color:var(--ink);box-shadow:0 3px 0 var(--case-d)}
 @keyframes rd-shake{0%{transform:none}25%{transform:translate(-1.5px,.5px) rotate(-.4deg)}60%{transform:translate(1.5px,-.5px) rotate(.4deg)}100%{transform:none}}
-@keyframes rd-flex{0%{transform:rotate(4deg)}30%{transform:rotate(-3deg)}62%{transform:rotate(7deg)}100%{transform:rotate(4deg)}}
-@keyframes rd-flex2{0%{transform:rotate(4deg)}25%{transform:rotate(-9deg)}55%{transform:rotate(11deg)}80%{transform:rotate(0deg)}100%{transform:rotate(4deg)}}
+@keyframes rd-flex{0%{transform:none}30%{transform:rotate(-7deg)}62%{transform:rotate(3deg)}100%{transform:none}}
+@keyframes rd-flex2{0%{transform:none}25%{transform:rotate(-13deg)}55%{transform:rotate(7deg)}80%{transform:rotate(-4deg)}100%{transform:none}}
 #rd.shake .rd-body{animation:rd-shake .15s ease-out}
-#rd.shake .rd-ant{animation:rd-flex .24s cubic-bezier(.3,1.4,.5,1)}
-#rd.shake.big .rd-ant{animation:rd-flex2 .3s cubic-bezier(.3,1.4,.5,1)}
+#rd.shake .rd-ant svg{animation:rd-flex .24s cubic-bezier(.3,1.4,.5,1)}
+#rd.shake.big .rd-ant svg{animation:rd-flex2 .3s cubic-bezier(.3,1.4,.5,1)}
 #rd .nc-h{padding:0 30px;text-align:center;color:var(--ink);font:800 14px/1.1 var(--ui);letter-spacing:.12em}
 #rd .hint{position:absolute;z-index:3;top:8px;right:14px;width:20px;height:20px;font-size:11px;color:var(--ink);opacity:.9}
 #rd .hint-note{margin:10px 0 0;text-align:left;color:var(--ink);border-color:currentColor}
@@ -2107,15 +2108,14 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 #rd-today{padding:0 12px;border-radius:999px;border:1.5px solid var(--ink);font-weight:700;text-decoration:none}
 .rd-today[hidden]{display:none}
 /* volume: a thin knob sticking out of the left side, slid up and down, with a tiny circle to press for each level */
-.rd-vol{position:absolute;z-index:2;left:-10px;top:42px;width:30px;height:132px;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+.rd-vol{position:absolute;z-index:2;left:-9px;top:42px;width:30px;height:132px;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
 .rd-vol b{position:absolute;left:19px;width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);bottom:calc(var(--i) * 12px + 6px - var(--s));border-radius:50%;background:rgba(0,0,0,.35)}
 .rd-vol b.lit{background:var(--key)}
 .rd-vol i{position:absolute;left:0;bottom:calc(var(--v) * 12px - 7px);width:13px;height:26px;border-radius:4px 2px 2px 4px;background:repeating-linear-gradient(#2b2829 0 3px,#6a6466 3px 4px);box-shadow:0 2px 0 rgba(0,0,0,.35);transition:bottom .1s}
 .rd-vol:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
-/* off, the knob is folded into the side of the radio; switching on swings it open */
-.rd-vol i{transform-origin:100% 50%;transform:perspective(70px) rotateY(92deg);visibility:hidden}
-.rd-vol i{transition:bottom .1s,transform .45s ease-in,visibility 0s .45s}
-#rd.on .rd-vol i{transform:perspective(70px) rotateY(0);visibility:visible;transition:bottom .1s,transform .8s cubic-bezier(.3,1.5,.5,1) .15s,visibility 0s}
+/* off, the knob sits half folded against the side; switching on swings it open */
+.rd-vol i{transform-origin:100% 50%;transform:perspective(70px) rotateY(55deg);transition:bottom .1s,transform .45s ease-in}
+#rd.on .rd-vol i{transform:perspective(70px) rotateY(0);transition:bottom .1s,transform .8s cubic-bezier(.3,1.5,.5,1) .15s}
 @media(prefers-reduced-motion:reduce){.rd-vol i{transition:none!important}}
 #rd.ios .rd-vol{display:none}
 @media(max-width:365px){.rd-body{--px:19px;--pb:8px;padding:16px var(--px) var(--pb)}.rd-top{gap:10px}.rd-disp{padding:8px 9px}.rd-keys{gap:4px}}
@@ -3369,7 +3369,7 @@ cell.addEventListener('load',e=>{
 /* Looping decorations (bunting, live dots) rest while their card is off screen. */
 if('IntersectionObserver' in window)setTimeout(()=>{const io=new IntersectionObserver(l=>l.forEach(e=>e.target.classList.toggle('rest',!e.isIntersecting)));document.querySelectorAll('.pair>*').forEach(e=>io.observe(e))},0);
 </script>
-<script src="clocks/home.js?v=8"></script><script src="mobile.js?v=18"></script><script src="quake.js?v=2"></script><script>
+<script src="clocks/home.js?v=8"></script><script src="mobile.js?v=19"></script><script src="quake.js?v=2"></script><script>
 /* Every "?" button sits the same distance (15px) from its card's top-right corner, whatever the heading looks like. */
 (()=>{
 let raf=0;
@@ -3401,4 +3401,4 @@ go();
  const go=()=>{clearTimeout(t);t=setTimeout(snug,60)};
  addEventListener('resize',go);addEventListener('load',go);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);snug();
 })();
-</script><script src="layout.js?v=32"></script></body></html>
+</script><script src="layout.js?v=33"></script></body></html>

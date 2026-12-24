@@ -1,0 +1,32 @@
+name: Decide homepage card layout
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 1,9,17 * * *"    # 8pm, 4am and noon New York (an hour later in summer; the file is written days ahead)
+  push:
+    branches: [main]
+    paths: ["scripts/card_layout.py", ".github/workflows/layout.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: card-layout
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - run: python3 scripts/card_layout.py "$RUNNER_TEMP/layout.json"
+      - name: Publish to the layout-data branch
+        run: |
+          mkdir "$RUNNER_TEMP/out" && cp "$RUNNER_TEMP/layout.json" "$RUNNER_TEMP/out/"
+          cd "$RUNNER_TEMP/out"
+          git init -q -b layout-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add layout.json && git commit -qm "card layout"
+          git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" layout-data
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
