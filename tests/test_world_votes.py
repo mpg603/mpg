@@ -56,6 +56,10 @@ REAL_LOCAL = ('<div class="mw-parser-output"><div class="mw-heading mw-heading2"
 class Fake(W.Api):
     def __init__(self, pages, wd=None, ext=None, qid=None):
         self.pages, self.wd, self.ext, self.q = pages, wd or {}, ext or {}, qid or {}
+        self.text = {}
+
+    def wikitext(self, title, host="en.wikipedia.org"):
+        return self.text.get(title)
 
     def parse(self, title, host="en.wikipedia.org"):
         return self.pages.get(title)
@@ -304,6 +308,52 @@ class Build(unittest.TestCase):
         prev = {"elections": [{"id": "2027-atlantis-presidential-election", "participants": {"kind": "candidates", "complete": False, "total_known": 1, "items": [{"name": {"en": "Kept"}, "kind": "person"}]}}]}
         d = self.build(prev=prev)
         self.assertEqual(self.by(d, "2027 Atlantis presidential election")[0]["participants"]["items"][0]["name"]["en"], "Kept")
+
+
+# From the live "2026 Serbian presidential election" article (December 2026), when Wikidata named no candidates.
+SERBIA = """{{Short description|none}}
+{{Infobox election
+| type = presidential
+| before_election = {{nowrap|[[Aleksandar Čupić]] {{small|(acting)}}}}
+<!-- Bogoljub Karić -->| candidate1 = [[Bogoljub Karić]]
+| image1 = Bogoljub Karić (2017).jpg
+| party1 = [[Strength of Serbia Movement|PSS]]
+| colour1 = #0C4076
+<!-- Ivica Dačić -->| candidate2 = [[Ivica Dačić]]
+| image2 = Ivica Dačić (2023).jpg
+| party2 = [[Socialist Party of Serbia|SPS]]
+| alliance2 = [[Ivica Dačić – Factor of Stability!|No Surrender, Long Live Serbia]]
+| colour2 = {{party color|Socialist Party of Serbia}}
+<!-- Radomir Saičić -->| candidate3 = [[Radomir Saičić]]
+| image3 = Radomir Saičić (2026-11).png
+| party3 = [[Independent politician|Independent]]
+}}
+A presidential election will be held."""
+
+
+class Infobox(unittest.TestCase):
+    def test_candidates_parties_and_portraits(self):
+        p = W.infobox_participants(SERBIA)
+        self.assertEqual((p["kind"], p["total_known"], p["source"]), ("candidates", 3, "wikipedia"))
+        self.assertEqual([(x["name"]["en"], x["party"]["name"]["en"], x["image"]) for x in p["items"]],
+                         [("Bogoljub Karić", "Strength of Serbia Movement", "Bogoljub Karić (2017).jpg"),
+                          ("Ivica Dačić", "Socialist Party of Serbia", "Ivica Dačić (2023).jpg"),
+                          ("Radomir Saičić", "Independent", "Radomir Saičić (2026-11).png")])
+
+    def test_parties_only_and_nothing(self):
+        p = W.infobox_participants("{{Infobox legislative election|leader1=[[A B]]|party1=[[Blue Party (Fiji)|Blue Party]]|party2=TBD}}")
+        self.assertEqual((p["kind"], [x["name"]["en"] for x in p["items"]]), ("parties", ["Blue Party"]))
+        self.assertIsNone(W.infobox_participants("No infobox here."))
+        self.assertIsNone(W.infobox_participants("{{Infobox election|candidate1=TBD}}"))
+
+    def test_used_when_wikidata_names_nobody(self):
+        b = Build()
+        q, wd = b.country_world()
+        api = Fake(b.pages(), wd, {}, q)
+        api.text = {"2027 Atlantis presidential election": SERBIA}
+        d = W.finish(W.build(api, Build.NOW, log=lambda *x: None))
+        e = [e for e in d["elections"] if e["article"] == "2027 Atlantis presidential election"][0]
+        self.assertEqual(len(e["participants"]["items"]), 3)
 
 
 class Sanity(unittest.TestCase):

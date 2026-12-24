@@ -499,6 +499,13 @@ class Api:
                 out.update({k: v for k, v in d["entities"].items() if "missing" not in v})
         return out
 
+    def wikitext(self, title, host="en.wikipedia.org"):
+        """Source of the article's top section, where the election infobox is."""
+        d = self.get(host, {"action": "parse", "page": title, "prop": "wikitext", "section": "0", "redirects": "1", "format": "json", "formatversion": "2"})
+        if not d or "parse" not in d:
+            return None
+        return d["parse"].get("wikitext")
+
     def extracts(self, titles, host="en.wikipedia.org"):
         out = {}
         titles = list(dict.fromkeys(t for t in titles if t))
@@ -715,6 +722,80 @@ def build(api, now, prev=None, zones=None, log=print):
     return {"schema": SCHEMA, "generated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "elections": elections, "stats": stats}
 
 
+def infobox_fields(wikitext):
+    """{field: raw value} of the election infobox, or {} when the article has none."""
+    s = re.sub(r"<!--.*?-->|<ref[^>/]*/>|<ref[^>]*>.*?</ref>", "", wikitext or "", flags=re.S)
+    m = re.search(r"\{\{\s*Infobox[ _](?:election|legislative election)\b", s, re.I)
+    if not m:
+        return {}
+    depth, i, parts, cur = 0, m.start(), [], []
+    while i < len(s):
+        two = s[i:i + 2]
+        if two in ("{{", "[["):
+            depth += 1
+        elif two in ("}}", "]]"):
+            depth -= 1
+            if depth == 0:
+                break
+        elif s[i] == "|" and depth == 1:
+            parts.append("".join(cur))
+            cur = []
+            i += 1
+            continue
+        else:
+            two = s[i]
+        cur.append(two)
+        i += len(two)
+    parts.append("".join(cur))
+    out = {}
+    for p in parts[1:]:
+        k, eq, v = p.partition("=")
+        if eq:
+            out[k.strip().lower()] = v.strip()
+    return out
+
+
+def plain_name(v, full=False):
+    """The readable name in an infobox value. full: spell out a linked abbreviation."""
+    v = v or ""
+    v = re.sub(r"\{\{\s*(?:nowrap|nobr|small)\s*\|((?:[^{}]|\{\{[^{}]*\}\})*)\}\}", r"\1", v, flags=re.I)
+    v = re.split(r"<br\s*/?>", v)[0]
+    v = re.sub(r"\{\{[^{}]*\}\}|\[\[(?:File|Image):[^\]]*\]\]|<[^>]+>|''+", "", v)
+
+    def link(m):
+        target, shown = m.group(1), m.group(2) or m.group(1)
+        if full and len(shown) <= 7 and shown.isupper():
+            shown = target
+        return re.sub(r"\s*\([^()]*\)$", "", shown.split("#")[0])
+
+    v = re.sub(r"\[\[([^\]|]*)(?:\|([^\]]*))?\]\]", link, v)
+    v = re.sub(r"\s+", " ", v).strip(" ,;")
+    return "" if v.lower() in ("", "tbd", "tba", "to be determined", "vacant", "none", "tbc") else v
+
+
+def infobox_participants(wikitext):
+    """Candidates (or, failing that, parties) named in the article's infobox."""
+    f = infobox_fields(wikitext)
+    people, parties = [], []
+    for n in range(1, 40):
+        party = plain_name(f.get("party%d" % n), full=True)
+        name = plain_name(f.get("candidate%d" % n) or f.get("nominee%d" % n))
+        if name:
+            img = re.sub(r"^\s*(?:\[\[)?(?:File|Image):", "", f.get("image%d" % n, "")).split("|")[0].strip(" ]")
+            row = {"name": {"en": name, "es": None}, "kind": "person",
+                   "image": img if re.search(r"\.(?:jpe?g|png|webp|svg|gif|tiff?)$", img, re.I) else None}
+            if party:
+                row["party"] = {"name": {"en": party, "es": None}, "logo": None}
+            people.append(row)
+        elif party and party not in [p["name"]["en"] for p in parties]:
+            parties.append({"name": {"en": party, "es": None}, "kind": "party", "logo": None})
+    use = people or parties
+    if not use:
+        return None
+    return {"kind": "candidates" if people else "parties", "complete": False, "total_known": len(use), "items": use[:MAX_PARTICIPANTS],
+            "source": "wikipedia"}
+
+
 def enrich(api, near, countries, zones, prev_by, stats, today, log):
     have = [e for e in near if e.get("wd")]
     ents = api.entities([e["wd"] for e in have])
@@ -762,7 +843,13 @@ def enrich(api, near, countries, zones, prev_by, stats, today, log):
                         e["place"] = nm
                     break
             e["participants"] = participants(ent, pents)
-        elif pv and pv.get("participants"):
+        # Wikidata often names nobody, even when the article's infobox does
+        if not e.get("participants") and e.get("article") and e["type"] != "referendum":
+            try:
+                e["participants"] = infobox_participants(api.wikitext(e["article"]))
+            except Exception as err:
+                log("infobox unreadable for %s: %r" % (e["article"], err))
+        if not e.get("participants") and pv and pv.get("participants"):
             e["participants"] = pv["participants"]
         lead = clean_lead(lead_en.get(e.get("article") or "", ""))
         if lead and re.search(r"\b(cancel+ed|annul+ed)\b", lead[:420], re.I):

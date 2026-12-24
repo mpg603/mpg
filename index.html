@@ -1315,17 +1315,17 @@ const S={
  en:{h:'The World Votes',lead:'The next election is',today:'Today!',tomorrow:'Tomorrow!',inDays:n=>'In '+n+' days',
   one:'1 election on this date',many:n=>n+' elections on this date',oneT:'1 election today',manyT:n=>n+' elections today',
   none:'No upcoming election with a confirmed day in the data.',
-  cand:'Candidates',parties:'Parties',partial:'Partial list from Wikidata. Others may be running.',nolist:'No participants listed in the sources yet.',
+  cand:'Candidates',parties:'Parties',partial:'Partial list from Wikidata. Others may be running.',partialWp:'From Wikipedia. Others may be running.',nolist:'No participants listed in the sources yet.',
   noq:'The question is not yet described in the sources.',more:n=>'+'+n+' more on Wikipedia',tent:'Date not confirmed',
   tentTip:'Wikipedia or Wikidata marks this date as provisional, or they disagree.',
   wiki:'Read on Wikipedia',cal:'Wikipedia calendar',upd:'Updated',old:'Data last refreshed',
   page:i=>'Election '+(i+1),prev:'Previous election',next:'Next election',about:'About this',
   type:{presidential:'Presidential',gubernatorial:'Governor',mayoral:'Mayoral',parliamentary:'Parliament',referendum:'Referendum',byelection:'By-election',local:'Local',regional:'Regional',indirect:'Indirect',other:'Election'},
-  tip:'<b>How this works.</b> Every 6 hours a script reads Wikipedia’s electoral calendars for this year and next, then looks up candidates, parties and portraits on Wikidata. Only elections with an exact day count. Month-only entries are skipped, and postponed or cancelled ones are dropped. “Today” follows each country’s own time zones. Candidate lists are often partial. <b>This is not a complete record</b>: elections that Wikipedia does not list, many small local ones included, are missing. See the <a href="https://en.wikipedia.org/wiki/List_of_elections_in_YEAR" target="_blank" rel="noopener">Wikipedia calendar</a>.'},
+  tip:'<b>How this works.</b> Every 6 hours a script reads Wikipedia’s electoral calendars for this year and next, then looks up candidates, parties and portraits on Wikidata, or in the election’s Wikipedia article. Only elections with an exact day count. Month-only entries are skipped, and postponed or cancelled ones are dropped. “Today” follows each country’s own time zones. Candidate lists are often partial. <b>This is not a complete record</b>: elections that Wikipedia does not list, many small local ones included, are missing. See the <a href="https://en.wikipedia.org/wiki/List_of_elections_in_YEAR" target="_blank" rel="noopener">Wikipedia calendar</a>.'},
  es:{h:'El mundo vota',lead:'La próxima elección es',today:'¡Hoy!',tomorrow:'¡Mañana!',inDays:n=>'En '+n+' días',
   one:'1 elección en esta fecha',many:n=>n+' elecciones en esta fecha',oneT:'1 elección hoy',manyT:n=>n+' elecciones hoy',
   none:'No hay en los datos una próxima elección con día confirmado.',
-  cand:'Candidatos',parties:'Partidos',partial:'Lista parcial de Wikidata. Puede haber más.',nolist:'Aún no hay participantes en las fuentes.',
+  cand:'Candidatos',parties:'Partidos',partial:'Lista parcial de Wikidata. Puede haber más.',partialWp:'De Wikipedia. Puede haber más.',nolist:'Aún no hay participantes en las fuentes.',
   noq:'La pregunta aún no está descrita en las fuentes.',more:n=>'+'+n+' más en Wikipedia',tent:'Fecha sin confirmar',
   tentTip:'Wikipedia o Wikidata marcan esta fecha como provisional, o no coinciden.',
   wiki:'Leer en Wikipedia',cal:'Calendario de Wikipedia',upd:'Actualizado',old:'Datos actualizados por última vez',
@@ -1334,6 +1334,13 @@ const S={
   tip:'<b>Cómo funciona.</b> Cada 6 horas un script lee los calendarios electorales de Wikipedia de este año y el próximo, y busca candidatos, partidos y retratos en Wikidata. Solo cuentan las elecciones con día exacto. Se omiten las que solo tienen mes, y las aplazadas o canceladas. «Hoy» sigue los husos horarios de cada país. Las listas de candidatos suelen ser parciales. <b>No es un registro completo</b>: faltan las elecciones que Wikipedia no recoge, entre ellas muchas locales pequeñas. Consulta el <a href="https://en.wikipedia.org/wiki/List_of_elections_in_YEAR" target="_blank" rel="noopener">calendario de Wikipedia</a> (en inglés).'}};
 const lang=()=>(document.documentElement.lang||'').startsWith('es')?'es':'en',t=()=>S[lang()],loc=()=>lang()==='es'?'es-ES':'en-US';
 const IND=new Set(['presidential','gubernatorial','mayoral','byelection']);
+/* same day: national votes first (president, then parliament, then referendum), then states and regions, then local */
+const NAT=['presidential','parliamentary','referendum','other'],SUB=['gubernatorial','parliamentary','referendum','mayoral','local','byelection'];
+function rank(e){
+  const sub=!!e.place||['gubernatorial','mayoral','local','byelection'].includes(e.type)||/\b(state (legislative|election)|provincial|regional|local|municipal|county)/i.test(e.article||'');
+  const n=(sub?SUB:NAT).indexOf(e.type);
+  return (sub?10:0)+(n<0?9:n);
+}
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const L=o=>o?(lang()==='es'?(o.es||o.en):(o.en||o.es))||'':'';
 /* only Wikimedia's standard thumbnail widths (60, 120 ...) are requested, and a slide's pictures load when it is shown, not all at once */
@@ -1396,7 +1403,7 @@ function who(e){
  items.slice(0,MAXSHOW).forEach(i=>ul.append(kind==='parties'?party(i):person(i,true)));
  const total=Math.max(p.total_known||0,items.length);
  const rest=total-Math.min(items.length,MAXSHOW);
- box.append(el('p','wv-more',(rest>0?T.more(rest)+', ':'')+T.partial));
+ box.append(el('p','wv-more',(rest>0?T.more(rest)+', ':'')+(p.source==='wikipedia'?T.partialWp:T.partial)));
  box.lastChild.style.marginTop='7px';
  return box;
 }
@@ -1481,7 +1488,7 @@ function render(force){
  G=g;
  if(s!==sig||force){
   sig=s;track.replaceChildren();
-  if(g){g.rows.sort((a,b)=>(a.e.status==='tentative')-(b.e.status==='tentative')||(L(a.e.country.name)).localeCompare(L(b.e.country.name)));
+  if(g){g.rows.sort((a,b)=>rank(a.e)-rank(b.e)||(a.e.status==='tentative')-(b.e.status==='tentative')||(L(a.e.country.name)).localeCompare(L(b.e.country.name)));
    g.rows.forEach((r,i)=>track.append(slide(r,i,g.rows.length)));pages=g.rows.length}
   else{const n=el('div','wv-slide'),w=el('div','wv-in');w.append(el('p','wv-none',t().none));n.append(w);track.append(n);pages=0}
   page=0;spent=0;track.scrollLeft=0;buildNav();hydrate(0);foot();dispatchEvent(new Event('mpg:layout'));
