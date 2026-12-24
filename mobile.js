@@ -53,7 +53,6 @@ const camImg=()=>{const i=document.querySelector('#sr img');return i&&i.src&&/^h
 /* ---------- the tiles move on every hour, counted in universal time, so everyone sees the same widget at the same moment ---------- */
 const hourU=()=>Math.floor(Date.now()/36e5);
 
-let ytN=0;fetch('youtube-videos.json').then(r=>r.json()).then(l=>{ytN=l.length}).catch(()=>{});
 /* ---------- what each category card can preview. Time of day is never used: a phone already shows it. ---------- */
 const imgOf=sel=>{const i=document.querySelector(sel);const u=i&&!i.hidden&&i.getAttribute('src');return u&&/^https:/.test(i.src)?i.src:''};
 const first=(id,sel)=>{const e=$(id)&&$(id).querySelector(sel);return e?clean(e.textContent):''};
@@ -91,10 +90,11 @@ const C={
  emp:()=>{const v=tx('emp-km');return avail('emp')&&v&&v!=='—'?{id:'emp',kind:'hu',k:es()?'Luz del sol en el Imperio Británico':'Sunlight on the British Empire',v,s:es()?'con sol ahora mismo':'in sunlight right now',live:'emp'}:null},
  wv:()=>{if(!avail('wv'))return null;const v=first('wv','.wv-when').replace(/\u00a0/g,'').trim(),c=first('wv','.wv-c'),ty=first('wv','.wv-type');return v&&c?{id:'wv',k:es()?'El mundo vota: próxima elección':'The World Votes: next election',v,s:c+(ty?', '+ty:'')}:null},
  hu:()=>{const v=tx('hu-now');return avail('hu')&&v?{id:'hu',kind:'hu',k:es()?'Humanos vivos ahora':'Humans alive right now',v,s:tx('hu-ever')?tx('hu-ever')+(es()?' han nacido en total':' ever born'):'',live:'hu'}:null},
- yt:()=>avail('yt')?{id:'yt',k:'¡Que viva YouTube!',v:ytN?(es()?ytN+' vídeos del viejo internet':ytN+' old internet videos'):(es()?'Vídeos del viejo internet':'Old internet videos'),s:es()?'Uno distinto en cada visita':'A different one every visit'}:null};
+ yt:()=>avail('yt')?{id:'yt',k:'¡Que viva YouTube!',v:'',s:'',img:imgOf('.yt-play img')}:null};
 /* Each widget sits in one list only, so two tiles can never show the same one. Every hour each tile moves to the next in its list. */
 const PREV={where:['sr','iss','sm','eq','rd'],when:['wv','cell','sw','clockcell'],what:['an','fs','ipa','yt'],much:['hu','emp','wk','wx']};
-const startAt=c=>(hourU()+CATS.indexOf(c))%PREV[c.k].length;
+/* Where? always opens on the webcam and its picture; the other tiles take turns by the hour */
+const startAt=c=>c.k==='where'?0:(hourU()+CATS.indexOf(c))%PREV[c.k].length;
 const lead=c=>PREV[c.k][startAt(c)];
 const previews=c=>{const l=PREV[c.k],n=l.length,start=startAt(c),out=[];
  for(let j=0;j<n;j++){const id=l[(start+j)%n];let x=null;try{x=C[id]()}catch(e){}if(x)out.push(x)}return out};
@@ -127,18 +127,18 @@ const calm=()=>reduce.matches?'auto':'smooth';
 const H=window.mpgHome;
 let hrIds=[],hrAt=0,hrShown=[],hrHour=-1,hrKeep='';
 const hrWait=Date.now();
-const gap=40;
-/* distance from one card to the next (offsetWidth ignores the tilt and the fit scaling) */
-const step=()=>{const e=hrShown.length&&$(hrShown[0]);return (e?e.offsetWidth:pair.clientWidth)+gap};
-function tiltCards(){if(root.dataset.mv!=='home')return;const w=step();
- hrShown.forEach((id,i)=>{const e=$(id);if(!e)return;const d=reduce.matches?0:Math.max(-1.5,Math.min(1.5,i-pair.scrollLeft/w));
-  e.style.rotate=d?(d*6)+'deg':'';e.style.translate=d?'0 '+(Math.abs(d)*26)+'px':'';e.style.opacity=Math.abs(d)>.98?'0':''})}
-/* once per visit the front card leans aside to show the next one behind it: the only hint needed that this swipes */
+const gap=28;
+/* card width plus gap, and each card's height: measured when they change, never during a swipe */
+let stepW=0;const tall=new Map();
+const step=()=>stepW||pair.clientWidth;
+/* the row is as tall as the card in front; CSS eases the change */
+function setH(i){const h=tall.get(hrShown[i]);if(h>9&&pair.style.height!==h+'px')pair.style.height=h+'px'}
+function measure(){const e=hrShown.length&&$(hrShown[0]);if(!e)return;stepW=e.offsetWidth+gap;hrShown.forEach(id=>tall.set(id,$(id).offsetHeight))}
+/* once per visit the front card leans aside to show there is another beside it */
 let nudged=false;
 function nudge(){if(nudged||reduce.matches||hrShown.length<2)return;nudged=true;
  setTimeout(()=>{if(root.dataset.mv!=='home'||hrAt!==0||pair.scrollLeft>1)return;
-  hrShown.slice(0,2).forEach((id,i)=>{const y=i*26,a='0px '+y+'px',b='-72px '+y+'px',o=i?1:undefined;
-   $(id).animate([{translate:a,opacity:o},{translate:b,opacity:o,offset:.4},{translate:b,opacity:o,offset:.6},{translate:a,opacity:o}],{duration:1100,easing:'ease-in-out'})})},2200)}
+  hrShown.slice(0,2).forEach(id=>$(id).animate([{translate:'0px'},{translate:'-56px',offset:.4},{translate:'-56px',offset:.6},{translate:'0px'}],{duration:1100,easing:'ease-in-out'}))},2200)}
 function hrList(){const h=H.hourNo();if(h===hrHour&&hrIds.length)return;hrHour=h;hrIds=H.order(h);hrAt=0}
 const usable=id=>{const e=$(id);return !!e&&!e.dataset.gone&&!e.hidden};
 function hrSync(){
@@ -151,36 +151,35 @@ function hrSync(){
  if(ids.join()===hrShown.join())return;
  const cur=hrShown[hrAt]||hrKeep;
  hrShown=ids;
- pair.querySelectorAll('.m-on').forEach(e=>{e.classList.remove('m-on','m-far');e.style.order='';unfit(e)});
+ pair.querySelectorAll('.m-on').forEach(e=>{e.classList.remove('m-on','m-far');e.style.order='';ro.unobserve(e)});
  ids.forEach((id,i)=>{const e=$(id);e.classList.add('m-on');e.style.order=i;ro.observe(e)});
- hrAt=Math.max(0,ids.indexOf(cur));
+ hrAt=Math.max(0,ids.indexOf(cur));hrSeen=hrAt;
  pair.hidden=false;ph.hidden=!!ids.length;bar.classList.toggle('on',ids.length>1);
  dotsEl.innerHTML=ids.map((id,i)=>'<button type="button" data-hr="'+i+'" aria-label="'+esc(title(id))+'"></button>').join('');
- pair.scrollLeft=hrAt*(step());
+ measure();
+ pair.scrollLeft=hrAt*step();
  hrMark();
 }
 function hrMark(){
  hrShown.forEach((id,i)=>{const e=$(id);e.classList.toggle('m-far',Math.abs(i-hrAt)>1);e.inert=i!==hrAt});
  [...dotsEl.children].forEach((d,i)=>d.setAttribute('aria-current',i===hrAt?'true':'false'));
- hrFit();tiltCards();nudge();
+ setH(hrAt);nudge();
 }
-/* The row is always the same height, so the question tiles never move. A taller card is scaled down to fit; a shorter one is centred. */
-const BOX=460;
-const unfit=e=>{e.style.opacity='';e.style.rotate=e.style.translate=e.style.transform=e.style.transformOrigin=e.style.marginTop=''};
-function fitCard(e){const h=e.offsetHeight;if(h<9)return;const k=Math.min(1,BOX/h);
- e.style.transformOrigin='50% 0';e.style.transform=k<1?'scale('+k+')':'';e.style.marginTop=Math.max(0,Math.round((BOX-h*k)/2))+'px'}
-function hrFit(){if(root.dataset.mv==='home')hrShown.forEach(id=>{const e=$(id);if(e)fitCard(e)})}
-const ro=new ResizeObserver(l=>{if(root.dataset.mv==='home')l.forEach(x=>{if(hrShown.includes(x.target.id))fitCard(x.target)})});
-let hrT=0;
-pair.addEventListener('scroll',()=>{if(root.dataset.mv!=='home')return;clearTimeout(hrT);tiltCards();
- const i=Math.max(0,Math.min(hrShown.length-1,Math.round(pair.scrollLeft/(step()))));
- [...dotsEl.children].forEach((d,n)=>d.setAttribute('aria-current',n===i?'true':'false'));
- hrShown.forEach((id,n)=>{if(Math.abs(n-i)<=1)$(id).classList.remove('m-far')});
+const ro=new ResizeObserver(l=>{if(root.dataset.mv!=='home'||!hrShown.length)return;const was=stepW;
+ l.forEach(x=>{if(hrShown.includes(x.target.id))tall.set(x.target.id,x.target.offsetHeight)});
+ const e=$(hrShown[0]);if(e.offsetWidth)stepW=e.offsetWidth+gap;
+ if(was!==stepW)pair.scrollLeft=hrAt*step();
+ setH(hrSeen)});
+let hrT=0,hrSeen=0;
+pair.addEventListener('scroll',()=>{if(root.dataset.mv!=='home')return;clearTimeout(hrT);
+ const i=Math.max(0,Math.min(hrShown.length-1,Math.round(pair.scrollLeft/step())));
+ if(i!==hrSeen){hrSeen=i;[...dotsEl.children].forEach((d,n)=>d.setAttribute('aria-current',n===i?'true':'false'));
+  hrShown.forEach((id,n)=>{if(Math.abs(n-i)<=1)$(id).classList.remove('m-far')});setH(i)}
  hrT=setTimeout(()=>{hrAt=i;hrMark()},140)},{passive:true});
 bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=hrShown.length;if(!n)return;
  const i=b.dataset.hr!=null?+b.dataset.hr:(hrAt+(+b.dataset.step)+n)%n;
  $(hrShown[i]).classList.remove('m-far');pair.scrollTo({left:i*(step()),behavior:calm()})});
-function hrOff(){hrKeep=hrShown[hrAt]||hrKeep;pair.querySelectorAll('.m-on').forEach(e=>{e.classList.remove('m-on','m-far');e.style.order='';e.inert=false;unfit(e)});pair.scrollLeft=0;hrShown=[];bar.classList.remove('on');ph.hidden=true}
+function hrOff(){hrKeep=hrShown[hrAt]||hrKeep;pair.querySelectorAll('.m-on').forEach(e=>{e.classList.remove('m-on','m-far');e.style.order='';e.inert=false;ro.unobserve(e)});pair.scrollLeft=0;pair.style.height='';hrSeen=0;hrShown=[];bar.classList.remove('on');ph.hidden=true}
 
 /* ---------- the four category cards ---------- */
 const at={},swiped={};  /* which preview each card is showing, and whether the visitor chose it */
@@ -242,7 +241,7 @@ function paint(st){
  if(st.v==='list'){list.innerHTML=listHTML(st);st.c.ids.filter(avail).forEach((id,i)=>{const e=$(id);e.style.order=i;e.classList.add('m-on')});pair.hidden=false}
  else{list.innerHTML='';pair.hidden=true;ph.hidden=false;fillAll();hrSync()}
 }
-$('mn-hrl').textContent=es()?'De esta hora · Desliza':'Pick of the hour · Swipe';
+$('mn-hrl').innerHTML=(es()?'Selección de la hora':'Pick of the hour')+'<span style="display:inline-block;margin-left:1em;opacity:.7">'+(es()?'Desliza':'Swipe')+'</span>';
 
 /* ---------- opening and closing, the way iOS does it: the card grows into the page and shrinks back into its place ---------- */
 const EASE='cubic-bezier(.32,.72,0,1)';
@@ -300,7 +299,7 @@ home.addEventListener('click',e=>{const b=e.target.closest('#mn [data-go],#mn-li
  forward(g)});
 const onNav=()=>{const was=lastSt?depth(lastSt.v):0,now=depth(parse().v);if(now<was&&pushed>0)pushed=Math.max(0,pushed-(was-now));render()};
 addEventListener('hashchange',onNav);addEventListener('popstate',onNav);
-addEventListener('mpg:layout',()=>hrFit());
+addEventListener('mpg:layout',()=>{if(root.dataset.mv==='home'){measure();setH(hrAt)}});
 render(true);
 /* fill the cards as their information arrives: quickly while the page loads, then every few seconds */
 let n=0;(function again_(){setTimeout(()=>{if(!document.hidden)render();again_()},++n<16?400:4000)})();
