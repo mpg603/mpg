@@ -64,6 +64,9 @@ text(0,66,'12',19);
 });
 [30,60,120,150,210,240,300,330].forEach((deg,i)=>text(deg,70,i%2?'i10':'i5',10));
 const hh=add('line',{y1:0,y2:-36,style:'stroke:#da121a;stroke-width:8'}),mh=add('line',{y1:0,y2:-55,style:'stroke:#fcdd09;stroke-width:7'}),sh=add('line',{y1:12,y2:-58,style:'stroke:#0f47af;stroke-width:1.5'});
+// the estelada's white star on its blue, as the hub the hands turn on
+add('circle',{r:10.5,fill:'#0f47af'});
+add('path',{fill:'#fff',d:'M'+[...Array(10).keys()].map(i=>{const a=i*Math.PI/5,r=i%2?3.1:8.1;return (r*Math.sin(a)).toFixed(2)+' '+(-r*Math.cos(a)).toFixed(2)}).join('L')+'Z'});
 // The clock always keeps Barcelona time, wherever the visitor is.
 const BCN=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'});
 function barcelona(d){const p={};BCN.formatToParts(d).forEach(x=>{p[x.type]=+x.value});return p}
