@@ -34,11 +34,11 @@ for(let i=0;i<list.length;i++){
     }catch(e){status='Could not check (network or blocked)';cls='unk';unk++}
   }
   cell(live);cell(status,cls);cell(shape);
-  const fc=cell('');fc.className='flag';fc.textContent=flags.join(' · ');
+  const fc=cell('');fc.className='flag';fc.textContent=flags.join(', ');
   rec.checked=new Date().toISOString().slice(0,10);
   out.push(rec);
 }
-document.getElementById('sum').textContent=list.length+' entries · '+new Set(list.map(v=>v.id)).size+' unique IDs · '+bad+' problem'+(bad===1?'':'s')+' · '+unk+' could not be checked · '+gen+' generic label'+(gen===1?'':'s')+' now filled from YouTube';
+document.getElementById('sum').textContent=list.length+' entries, '+new Set(list.map(v=>v.id)).size+' unique IDs, '+bad+' problem'+(bad===1?'':'s')+', '+unk+' could not be checked, '+gen+' generic label'+(gen===1?'':'s')+' now filled from YouTube';
 const dl=document.getElementById('dl');dl.disabled=false;
 document.getElementById('dlnote').textContent='Fills in real titles and statuses. Nothing is removed or replaced. YouTube’s quick check does not return upload dates, so those stay empty.';
 dl.onclick=()=>{

@@ -103,7 +103,7 @@ function render(){
   const mins=rows.map(w=>Math.max(1,Math.ceil((w.departure_epoch-now)/60))),key=snap.generated_epoch+'|'+mins.join(',');
   if(key!==shown){shown=key;list.replaceChildren(...rows.map((w,i)=>rowEl(w,mins[i])))}
   list.hidden=false;
-  s.textContent=demo?'Design preview · example data':'Updated '+Math.max(0,Math.floor((now-snap.generated_epoch)/60))+' min ago';
+  s.textContent=demo?'Design preview: example data':'Updated '+Math.max(0,Math.floor((now-snap.generated_epoch)/60))+' min ago';
   snapRules();
 }
 async function refresh(){

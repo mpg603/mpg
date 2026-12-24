@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><link rel="icon" href="/favicon.ico?v=2" sizes="any"><link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" sizes="any"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Clocks</title><meta property="og:type" content="website"><meta property="og:title" content="Clocks · Miguel PG"><meta property="og:url" content="https://miguelpg.org/clocks.html"><meta property="og:image" content="https://miguelpg.org/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<html lang="en"><head><link rel="icon" href="/favicon.ico?v=2" sizes="any"><link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" sizes="any"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Clocks</title><meta property="og:type" content="website"><meta property="og:title" content="Clocks | Miguel PG"><meta property="og:url" content="https://miguelpg.org/clocks.html"><meta property="og:image" content="https://miguelpg.org/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <style>
 @font-face{font-family:Lato;font-weight:400;font-style:normal;font-display:swap;src:url(fonts/lato-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Lato;font-weight:700;font-style:normal;font-display:swap;src:url(fonts/lato-latin-700-normal.woff2) format("woff2")}
@@ -45,7 +45,7 @@ input[type=range]{width:100%;accent-color:var(--blue);height:24px;margin:0}
 .cell iframe{display:block;width:100%;border:0;background:transparent;margin-top:10px}
 .cell.wide{grid-column:span 2}
 @media(max-width:559px){.cell.wide{grid-column:span 1}}
-</style><script src="es.js?v=2"></script></head><body>
+</style><script src="es.js?v=6"></script></head><body>
 <header class="top"><a class="mark" href="index.html">Miguel PG</a><nav aria-label="Main"><a href="index.html">Home</a><a href="funstuff.html" aria-current="page">Fun Stuff</a></nav></header>
 <div class="page"><p class="crumb"><a href="funstuff.html">Fun Stuff</a> / Clocks</p><h1>Clocks</h1></div>
 <div class="scrub" role="group" aria-label="Time scrubber"><div class="in">
@@ -62,7 +62,7 @@ function setCols(){grid.style.setProperty('--cols',cols())}setCols();let rt;addE
 const $=id=>document.getElementById(id);
 for(let i=ITEMS.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ITEMS[i],ITEMS[j]]=[ITEMS[j],ITEMS[i]]}
 ITEMS.forEach(it=>{const c=document.createElement('div');c.className='cell'+(WIDE.includes(it.id)?' wide':'');
- const f=document.createElement('iframe');f.setAttribute('aria-label',it.name);f.loading='lazy';f.src='clocks/'+it.id+'.html?v=5';f.style.height=(H[it.id]||420)+'px';
+ const f=document.createElement('iframe');f.setAttribute('aria-label',it.name);f.loading='lazy';f.src='clocks/'+it.id+'.html?v=6';f.style.height=(H[it.id]||420)+'px';
  f.addEventListener('load',()=>send(f));
  c.id=it.id;c.appendChild(f);grid.appendChild(c);frames.push(f)});
 addEventListener('message',e=>{const d=e.data;if(!d||d.type!=='clock:height')return;const f=frames.find(x=>x.contentWindow===e.source);if(f){f.style.height=d.height+'px';place()}});

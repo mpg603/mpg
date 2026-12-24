@@ -123,7 +123,7 @@ const Calendars = (() => {
     if(remaining<0)return null;
     let year=1;while(remaining>=365+Number(frenchLeap(year))){remaining-=365+Number(frenchLeap(year));year++;}
     const length=365+Number(frenchLeap(year)), extra=remaining>=360, month=Math.floor(remaining/30), day=remaining%30+1;
-    return {year,day:remaining+1,length,marks:Array.from({length:13},(_,i)=>i===12?[i*30/length,'Jours complémentaires · Sansculottides, the 5 or 6 supplementary days']:i*30/length),progress:(remaining+.5)/length,monthDay:day,date:extra?`Fête de ${frenchFestivals[remaining-360]}, an ${year}`:`${day} ${frenchMonths[month]}, an ${year}`,historical:+d<Date.UTC(1806,0,1,12),extra};
+    return {year,day:remaining+1,length,marks:Array.from({length:13},(_,i)=>i===12?[i*30/length,'Jours complémentaires, Sansculottides, the 5 or 6 supplementary days']:i*30/length),progress:(remaining+.5)/length,monthDay:day,date:extra?`Fête de ${frenchFestivals[remaining-360]}, an ${year}`:`${day} ${frenchMonths[month]}, an ${year}`,historical:+d<Date.UTC(1806,0,1,12),extra};
   }
   return {DAY,parseDate,gregorian,julian,discordian,darian,lunar,aztec,hebrew,islamic,persian,ethiopian,frenchRepublican,frenchLeap,marsLeap,marsYearLength,marsMonthLength,lunarAngle};
 })();

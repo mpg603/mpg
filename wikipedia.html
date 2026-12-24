@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><link rel="icon" href="/favicon.ico?v=2" sizes="any"><link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" sizes="any"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wikipedia in every language · Miguel PG</title>
+<html lang="en"><head><link rel="icon" href="/favicon.ico?v=2" sizes="any"><link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" sizes="any"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wikipedia in every language | Miguel PG</title>
 <meta name="description" content="Every Wikipedia edition ranked by how much gets written compared to how many people speak the language. Live.">
 <style>
 @font-face{font-family:Lato;font-weight:400;font-style:normal;font-display:swap;src:url(fonts/lato-latin-400-normal.woff2) format("woff2")}
@@ -375,8 +375,8 @@ function describeRow(w){
  const k=kindOf(w);
  w.row.querySelector('.nm').textContent=nameOf(w);
  w.row.querySelector('.kd').dataset.k=k;
- const tags=(w.tags||[]).length?' \u00b7 '+(w.tags||[]).join(', '):'';
- w.row.querySelector('.kt').innerHTML=esc(w.code)+' \u00b7 '+esc(t('ks_'+k))+(tags?'<span class="tg">'+esc(tags)+'</span>':'');
+ const tags=(w.tags||[]).length?', '+(w.tags||[]).join(', '):'';
+ w.row.querySelector('.kt').innerHTML=esc(w.code)+', '+esc(t('ks_'+k))+(tags?'<span class="tg">'+esc(tags)+'</span>':'');
  w.star.title=pins.has(w.code)?t('unpin'):t('pin');
 }
 
@@ -458,7 +458,7 @@ function tick(force){
   const e=w.cells.edits,a=w.cells.articles,s=w.cells.spk;
   const lvTxt=w.obsN>0?`+${w.obsN.toLocaleString(loc())}`:'';
   if(e.s.dataset.t!==lvTxt){e.s.dataset.t=lvTxt;e.s.innerHTML=lvTxt?`<span class="lv" title="${esc(t('live_tip'))}">${lvTxt}</span>`:''}
-  const sp=w.spk,spt=sp&&sp.n?((t('bs')[sp.basis]||sp.basis||'')+(sp.st!=='checked'?' \u00b7 '+t('provisional'):sp.yr?' \u00b7 '+sp.yr:'')):'',uw=sp&&sp.unc&&w.m.spk?'\u26A0 ':'';
+  const sp=w.spk,spt=sp&&sp.n?((t('bs')[sp.basis]||sp.basis||'')+(sp.st!=='checked'?', '+t('provisional'):sp.yr?', '+sp.yr:'')):'',uw=sp&&sp.unc&&w.m.spk?'\u26A0 ':'';
   setText(s.s,w.m.spk?uw+spt:'');
   s.c.classList.toggle('prov',!!(sp&&sp.n&&sp.st!=='checked'&&w.m.spk));
   s.c.dataset.unc=(sp&&sp.unc&&w.m.spk)?'1':'';s.c.title=s.c.dataset.unc?t('d_unc'):(s.c.classList.contains('prov')?t('d_prov'):'');
@@ -517,7 +517,7 @@ function openCompare(){
 function renderCompare(){
  const ws=[...pins].map(c=>byCode.get(c)).filter(Boolean);if(ws.length<2)return;
  const rows=[['edits'],['articles'],['spk'],['eps'],['ap1k']];
- let h=`<thead><tr><th></th>${ws.map(w=>`<th><button type="button" data-open="${esc(w.code)}">${esc(w.nm)}</button><small>${esc(w.code)} \u00b7 ${esc(t('ks_'+kindOf(w)))}</small><small><button type="button" data-rm="${esc(w.code)}">${esc(t('rm'))}</button></small></th>`).join('')}</tr></thead><tbody>`;
+ let h=`<thead><tr><th></th>${ws.map(w=>`<th><button type="button" data-open="${esc(w.code)}">${esc(w.nm)}</button><small>${esc(w.code)}, ${esc(t('ks_'+kindOf(w)))}</small><small><button type="button" data-rm="${esc(w.code)}">${esc(t('rm'))}</button></small></th>`).join('')}</tr></thead><tbody>`;
  for(const [k] of rows){
   const vals=ws.map(w=>w.m[k]);const ok=vals.filter(v=>v!=null);const mx=ok.length>1&&k!=='spk'?Math.max(...ok):null;
   h+=`<tr><td>${esc(t('m_'+k))}</td>${vals.map(v=>v==null?`<td class="na">${esc(NA())}</td>`:`<td${v===mx?' class="hi"':''}>${esc(MET[k](v))}${v===mx?`<span class="most">${esc(t('most'))}</span>`:''}</td>`).join('')}</tr>`;
@@ -541,11 +541,11 @@ function openSheet(code){
  const k=kindOf(w),sp=w.spk;
  const row=(a,b,sub)=>`<dt>${esc(a)}</dt><dd>${b}${sub?`<small>${sub}</small>`:''}</dd>`;
  const xe=key=>{const a=m[key],b=me[key];return a!=null&&b?` <small>${esc(t('d_x',a/b))}</small>`:''};
- let h=`<h2 id="sh-h">${esc(w.nm)}</h2><div class="meta"><span class="kd" data-k="${k}"></span>${esc(t('kind_'+k))} \u00b7 ${esc(w.code)}${(w.tags||[]).map(x=>' \u00b7 <i>'+esc(x)+'</i>').join('')}</div><div class="acts"><button type="button" class="btn" id="sh-pin">${esc(pins.has(w.code)?t('del'):t('add'))}</button>`;
+ let h=`<h2 id="sh-h">${esc(w.nm)}</h2><div class="meta"><span class="kd" data-k="${k}"></span>${esc(t('kind_'+k))}, ${esc(w.code)}${(w.tags||[]).map(x=>', <i>'+esc(x)+'</i>').join('')}</div><div class="acts"><button type="button" class="btn" id="sh-pin">${esc(pins.has(w.code)?t('del'):t('add'))}</button>`;
  if(/^[a-z0-9-]+\.wikipedia\.org$/.test(w.host||''))h+=`<a class="btn" href="https://${esc(w.host)}/" target="_blank" rel="noopener">${esc(t('d_open'))} \u2197</a>`;
  h+=`</div><h3>${esc(t('d_stats'))}</h3><dl>`;
- h+=row(t('d_edits'),fInt(w.edits+w.obsN),w.obsN?esc(t('live_n',w.obsN.toLocaleString(loc())))+' \u00b7 '+esc(t('since')):'');
- if(w.human!=null)h+=row(t('d_human'),fInt(w.human),esc(t('d_through',w.humanThrough||''))+' \u00b7 '+Math.round(100*w.human/w.edits)+'%');
+ h+=row(t('d_edits'),fInt(w.edits+w.obsN),w.obsN?esc(t('live_n',w.obsN.toLocaleString(loc())))+', '+esc(t('since')):'');
+ if(w.human!=null)h+=row(t('d_human'),fInt(w.human),esc(t('d_through',w.humanThrough||''))+', '+Math.round(100*w.human/w.edits)+'%');
  h+=row(t('d_articles'),fInt(w.articles));
  h+=row(t('d_pages'),fInt(w.pages));
  h+=row(t('d_other'),fInt(w.pages-w.articles),esc(t('d_other_s')));
@@ -693,7 +693,7 @@ function renderStatus(now){
  let rate='';
  if(STATE==='on'){let n=0;for(let i=0;i<30;i++)n+=bucket[i][0];
   if(n>0)rate=(n/Math.min(30,Math.max(5,Math.floor(now/1000)-sinceOpen))).toFixed(1).replace('.',lang()==='es'?',':'.')}
- const lbl={on:t('l_on')+(rate?' \u00b7 '+rate+' '+t('eps'):''),retry:t('l_retry'),wait:t('l_wait'),hid:t('l_hid'),off:t('l_off')}[STATE];
+ const lbl={on:t('l_on')+(rate?', '+rate+' '+t('eps'):''),retry:t('l_retry'),wait:t('l_wait'),hid:t('l_hid'),off:t('l_off')}[STATE];
  $('live-d').className='dot '+dot;setText($('live-t'),lbl);
  const ab=$('ab-now');
  if(mode==='about'&&ab){

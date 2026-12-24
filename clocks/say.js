@@ -4,7 +4,6 @@ const id=location.pathname.split('/').pop().replace('.html','');
 const pad=(n,w=2,base=10)=>Math.floor(n).toString(base).toUpperCase().padStart(w,'0');
 const bin=(n,w)=>pad(n,w,2);
 const sinceMidnight=d=>((d.getHours()*60+d.getMinutes())*60+d.getSeconds())*1000+d.getMilliseconds(); // milliseconds
-const plural=(n,word)=>n+' '+word+(n===1?'':'s');
 // each entry returns [the time as that clock writes it, a short explanation]
 const SYSTEMS={
   'classic':d=>[(d.getHours()%12||12)+':'+pad(d.getMinutes())+(d.getHours()<12?' a.m.':' p.m.'),''],

@@ -97,7 +97,7 @@ const DIR={north:'norte',south:'sur',east:'este',west:'oeste',northeast:'noreste
 const mon='(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|January|February|March|April|June|July|August|September|October|November|December)';
 const R=[
 [/^(\d+) min ago$/,'hace $1 min'],[/^(\d+) hours? ago$/,'hace $1 h'],[/^1 day ago$/,'hace 1 día'],[/^(\d+) days ago$/,'hace $1 días'],
-[/^(.*) · (\d+) min ago$/,'$1 · hace $2 min'],[/^(.*) · (\d+) hours? ago$/,'$1 · hace $2 h'],[/^(.*) · 1 day ago$/,'$1 · hace 1 día'],[/^(.*) · (\d+) days ago$/,'$1 · hace $2 días'],[/^(.*) · Just published$/,'$1 · recién publicado'],
+[/^(.*), (\d+) min ago$/,'$1, hace $2 min'],[/^(.*), (\d+) hours? ago$/,'$1, hace $2 h'],[/^(.*), 1 day ago$/,'$1, hace 1 día'],[/^(.*), (\d+) days ago$/,'$1, hace $2 días'],[/^(.*), Just published$/,'$1, recién publicado'],
 [/^Updated (\d+) min ago$/,'Actualizado hace $1 min'],
 [/^([\d.]+)% of everyone ever born is alive right now$/,(m,n)=>'El '+n.replace('.',',')+' % de todas las personas que han nacido está viva ahora mismo'],
 [/^Show original \(.*\)$/,'Ver original'],
@@ -110,7 +110,7 @@ const R=[
 [/^([\d.]+)% illuminated$/,'$1 % iluminada'],
 [/^All (\d+) calendars →$/,'Los $1 calendarios →'],[/^All (\d+) clocks →$/,'Los $1 relojes →'],
 [/^(\d+:\d+) in the morning$/,'$1 de la mañana'],[/^(\d+:\d+) in the day$/,'$1 del día'],[/^(\d+:\d+) in the (afternoon|evening)$/,'$1 de la tarde'],[/^(\d+:\d+) (in the|at) night$/,'$1 de la noche'],
-[new RegExp('^(.*· )?'+mon+' (\\d{1,2})$'),(m,p,a,d)=>(p||'')+d+' '+M[a]],
+[new RegExp('^(.*, )?'+mon+' (\\d{1,2})$'),(m,p,a,d)=>(p||'')+d+' '+M[a]],
 [new RegExp('^(.*)· '+mon+' (\\d{1,2}), (\\d{1,2}:\\d\\d\\s?[AP]M)$'),(m,p,a,d,t)=>p+'· '+d+' '+M[a]+', '+t],
 [new RegExp('^· '+mon+' (\\d{1,2}), (\\d{1,2}:\\d\\d\\s?[AP]M)$'),(m,a,d,t)=>'· '+d+' '+M[a]+', '+t],
 [new RegExp('^'+mon+' (\\d{1,2}), (\\d{1,2}:\\d\\d\\s?[AP]M)$'),(m,a,d,t)=>d+' '+M[a]+', '+t],

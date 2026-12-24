@@ -7,7 +7,7 @@
 const FOUR=false;
 if(matchMedia('(max-width:759px)').matches)return; // phones use mobile.js instead
 const pair=document.querySelector('.pair'),$=i=>document.getElementById(i);
-const wr=$('wr'),sw=$('sw'),clock=$('clockcell');
+const wr=$('wr'),sw=$('sw');
 if(!pair||!wr||!sw)return;
 function period(){
   const p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric'}).formatToParts(new Date()).forEach(x=>p[x.type]=+x.value);
@@ -73,12 +73,6 @@ function best(n,base,T){
   const ok=found.filter(f=>f.s<=low+40);
   return{cols:ok[Math.floor(rnd()*ok.length)].cols,low};
 }
-// How even a given plan is (lower is better), with the heights the cards have right now.
-function evalPlan(cols,n,base){
-  const hs=base.slice(),ht=free.map(e=>tall(e)+GAP);
-  cols.forEach((q,i)=>{hs[q]+=ht[i]});
-  const max=Math.max(...hs),min=Math.min(...hs);return max+(max-min);
-}
 // Four columns: too many combinations to try them all, so give each card (in this period's shuffled order) to the shortest column.
 function shortest(base){
   const hs=base.slice(),cols=[],ht=free.map(e=>tall(e)+GAP);
@@ -100,7 +94,6 @@ function layout(){
     pair.style.height=y+'px';return;
   }
   const top=m===2?sz(wr)+GAP:0;
-  const base=baseOf(m);
   if(changed||!plan){
     HSok=!!saved.hw&&Math.abs(saved.hw-W)<150;
     const key=slot+'|'+n+'|'+Math.round(W/40)+'|'+(HSok?1:0)+'|'+free.map(e=>e.id).join(',');

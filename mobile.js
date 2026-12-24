@@ -33,8 +33,6 @@ const read=e=>{if(!e)return[];const out=[],w=document.createTreeWalker(e,NodeFil
 const tx=id=>read($(id)).join(' ');
 const frameDoc=id=>{const f=$(id)&&$(id).querySelector('iframe');try{return f&&f.contentDocument&&f.contentDocument.body?f.contentDocument:null}catch(e){return null}};
 const fq=(id,sels)=>{const d=frameDoc(id);if(!d)return '';for(const s of sels.split('|')){const e=d.querySelector(s);const t=e&&clean(e.textContent);if(t)return t}return ''};
-const fre=(id,re)=>{const d=frameDoc(id);if(!d)return '';const m=clean(d.body.innerText||d.body.textContent).match(re);return m?m[0]:''};
-const localDate=()=>new Intl.DateTimeFormat(es()?'es':'en',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
 const calName=()=>fq('cell','.sf-name|h1|h2')||'';
 const calDate=()=>fq('cell','.primary')||'';
 const CLOCKS={classic:['A classic dial','Esfera clásica'],'24-hour':['A 24-hour dial','Esfera de 24 horas'],french:['French Revolutionary time','Hora revolucionaria francesa'],beat:['Internet beats','Tiempo Internet'],catalan:['Catalan quarter-hours','Cuartos a la catalana'],'binary-columns':['Time in binary','La hora en binario'],'binary-watch':['A binary watch','Reloj binario'],'binary-shapes':['Binary in shapes','Binario en formas'],bell:['Time told by bells','La hora a campanadas'],unix:['Seconds since 1970','Segundos desde 1970'],ethiopian:['Ethiopian time','Hora etíope'],swahili:['Swahili time','Hora suajili'],mars:['What time is it on Mars?','¿Qué hora es en Marte?'],thai:['The Thai six-hour clock','El reloj tailandés de seis horas'],hex:['Hexadecimal time','Hora hexadecimal'],sidereal:['Time by the stars','La hora según las estrellas'],molossia:['Molossia Standard Time','Hora oficial de Molossia']};
@@ -44,9 +42,6 @@ const camImg=()=>{const i=document.querySelector('#sr img');return i&&i.src&&/^h
 
 /* ---------- each day gets its own order and its own thumbnails (day turns over at 4am New York, same as the desktop) ---------- */
 const dayNo=(()=>{const p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>{p[x.type]=x.value});return Math.floor(Date.UTC(+p.year,+p.month-1,+p.day,+p.hour-4)/864e5)})();
-const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const perm=(seed,n)=>{const r=rng(seed),a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const order=(()=>{const y=perm((dayNo-1)*7919+13,CATS.length);let p=perm(dayNo*7919+13,CATS.length),s=1;while(p.every((x,i)=>x===y[i])&&s<9)p=perm(dayNo*7919+13+s++,CATS.length);return p})();
 
 let ytN=0;fetch('youtube-videos.json').then(r=>r.json()).then(l=>{ytN=l.length}).catch(()=>{});
 /* ---------- what each category card can preview. Time of day is never used: a phone already shows it. ---------- */
@@ -80,16 +75,16 @@ const C={
  eq:()=>{if(!avail('eq'))return null;const v=tx('eq-big');return v?{id:'eq',k:es()?'Terremotos':'Earthquakes',v,s:''}:null},
  rd:()=>{if(!avail('rd'))return null;const w=document.getElementById('rd'),v=(w&&w.dataset.where)||tx('rd-country'),s=tx('rd-station');return v&&v!=='—'?{id:'rd',k:es()?'Radio en algún lugar':'Radio somewhere',v,s}:null},
  sm:()=>{if(!avail('sm'))return null;const v=tx('sm-place');return v?{id:'sm',k:es()?'Noticias locales':'Local news',v,s:first('sm','.sm-title'),img:imgOf('#sm-img')}:null},
- wx:()=>{const v=first('wx','.wx-value'),k=first('wx','.wx-label');return avail('wx')&&v&&k?{id:'wx',k:(es()?'Extremos del mundo · ':'World extremes · ')+k,v,s:first('wx','.wx-place')}:null},
- sw:()=>{const w=avail('sw')&&longestWait();if(!w)return null;const to=/^to\s/i.test(w.to)?w.to:(es()?'Hacia ':'To ')+w.to;return{id:'sw',kind:'sw',k:es()?'La espera más larga en Nueva York':'Longest wait in New York City',v:w.n+' min',s:w.st?w.st+(w.to?' · '+to:''):to,r:w.r}},
- cell:()=>{if(!avail('cell'))return null;const n=calName(),d=calDate();return n&&d?{id:'cell',k:es()?'Hoy en el calendario · '+n:'Today on the '+n+' calendar',v:d,s:es()?'Un calendario distinto cada día':'A different calendar every day'}:null},
+ wx:()=>{const v=first('wx','.wx-value'),k=first('wx','.wx-label');return avail('wx')&&v&&k?{id:'wx',k:(es()?'Extremos del mundo: ':'World extremes: ')+k,v,s:first('wx','.wx-place')}:null},
+ sw:()=>{const w=avail('sw')&&longestWait();if(!w)return null;const to=/^to\s/i.test(w.to)?w.to:(es()?'Hacia ':'To ')+w.to;return{id:'sw',kind:'sw',k:es()?'La espera más larga en Nueva York':'Longest wait in New York City',v:w.n+' min',s:w.st?w.st+(w.to?', '+to:''):to,r:w.r}},
+ cell:()=>{if(!avail('cell'))return null;const n=calName(),d=calDate();return n&&d?{id:'cell',k:es()?'Hoy en el calendario: '+n:'Today on the '+n+' calendar',v:d,s:es()?'Un calendario distinto cada día':'A different calendar every day'}:null},
  clockcell:()=>{const id=clockId();return avail('clockcell')&&id?{id:'clockcell',k:es()?'El reloj de hoy':"Today's clock",v:CLOCKS[id][es()?1:0],s:es()?'Otra manera de decir la hora':'Another way to tell the time'}:null},
  an:()=>{const v=tx('an-n');return avail('an')&&v?{id:'an',kind:'an',k:es()?'Animal nuevo':'Newest animal',v,s:tx('an-k'),img:imgOf('#an-img')}:null},
  ipa:()=>{const v=tx('ipa-sym');return avail('ipa')&&v?{id:'ipa',kind:'ipa',k:es()?'Sonido del día':'Sound of the day',v,s:tx('ipa-name')}:null},
  fs:()=>{const v=tx('fs-t');return avail('fs')&&v?{id:'fs',kind:'fs',k:es()?'Última primera escucha':'Latest first spin',v,s:tx('fs-a'),img:imgOf('#fs-cover img')}:null},
  wk:()=>{const v=tx('wk-n');return avail('wk')&&v&&v!=='—'?{id:'wk',kind:'hu',k:es()?'Ediciones en Wikipedia, desde siempre':'Wikipedia edits, ever',v,s:es()?'en todos los idiomas, contando en directo':'in every language, counting live',live:'wk'}:null},
  emp:()=>{const v=tx('emp-km');return avail('emp')&&v&&v!=='—'?{id:'emp',kind:'hu',k:es()?'Luz del sol en el Imperio Británico':'Sunlight on the British Empire',v,s:es()?'con sol ahora mismo':'in sunlight right now',live:'emp'}:null},
- wv:()=>{if(!avail('wv'))return null;const v=first('wv','.wv-when').replace(/\u00a0/g,'').trim(),c=first('wv','.wv-c'),ty=first('wv','.wv-type');return v&&c?{id:'wv',k:es()?'El mundo vota · próxima elección':'The World Votes · next election',v,s:c+(ty?' · '+ty:'')}:null},
+ wv:()=>{if(!avail('wv'))return null;const v=first('wv','.wv-when').replace(/\u00a0/g,'').trim(),c=first('wv','.wv-c'),ty=first('wv','.wv-type');return v&&c?{id:'wv',k:es()?'El mundo vota: próxima elección':'The World Votes: next election',v,s:c+(ty?', '+ty:'')}:null},
  hu:()=>{const v=tx('hu-now');return avail('hu')&&v?{id:'hu',kind:'hu',k:es()?'Humanos vivos ahora':'Humans alive right now',v,s:tx('hu-ever')?tx('hu-ever')+(es()?' han nacido en total':' ever born'):'',live:'hu'}:null},
  yt:()=>avail('yt')?{id:'yt',k:'¡Que viva YouTube!',v:ytN?(es()?ytN+' vídeos del viejo internet':ytN+' old internet videos'):(es()?'Vídeos del viejo internet':'Old internet videos'),s:es()?'Uno distinto en cada visita':'A different one every visit'}:null};
 /* Where? and How much? open on the webcam and the population. When? and What? open on a different preview each day. */
