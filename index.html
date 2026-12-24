@@ -1293,6 +1293,9 @@ dispatchEvent(new Event('mpg:layout'));
 .wv-ring circle{fill:none;stroke:#1b223030;stroke-width:3}
 .wv-ring .f{stroke:var(--teal);stroke-dasharray:100;stroke-dashoffset:100}
 #wv .nc-foot{margin-top:8px}
+#wv-local{margin:10px 0 0;font:400 13px/1.45 var(--text);color:var(--muted);text-wrap:balance}
+#wv-local b{color:var(--ink)}
+#wv-local a{color:var(--teal)}
 #wv .nc-foot a{color:inherit}
 #wv .nc-foot .old{color:var(--orange);font-weight:700}
 @container (max-width:340px){.wv-ppl{gap:7px 8px}.wv-av{width:30px;height:30px;line-height:30px}.wv-nm b{font-size:12px}.wv-type{font-size:9px;padding:3px 7px}}
@@ -1312,7 +1315,7 @@ const sec=document.getElementById('wv'),$=i=>document.getElementById(i);
 const URL_='https://raw.githubusercontent.com/mpg603/mpg/elections-data/elections.json';
 const STALE_H=36,TICK=30000,WAIT=12000,MAXSHOW=6;
 const S={
- en:{h:'The World Votes',lead:'The next election is',today:'Today!',tomorrow:'Tomorrow!',inDays:n=>'In '+n+' days',
+ en:{h:'The World Votes',lead:'The next national election is',local:'Local and regional until then:',today:'Today!',tomorrow:'Tomorrow!',inDays:n=>'In '+n+' days',
   one:'1 election on this date',many:n=>n+' elections on this date',oneT:'1 election today',manyT:n=>n+' elections today',
   none:'No upcoming election with a confirmed day in the data.',
   cand:'Candidates',parties:'Parties',partial:'Partial list from Wikidata. Others may be running.',partialWp:'From Wikipedia. Others may be running.',nolist:'No participants listed in the sources yet.',
@@ -1321,8 +1324,8 @@ const S={
   wiki:'Read on Wikipedia',cal:'Wikipedia calendar',upd:'Updated',old:'Data last refreshed',
   page:i=>'Election '+(i+1),prev:'Previous election',next:'Next election',about:'About this',
   type:{presidential:'Presidential',gubernatorial:'Governor',mayoral:'Mayoral',parliamentary:'Parliament',referendum:'Referendum',byelection:'By-election',local:'Local',regional:'Regional',indirect:'Indirect',other:'Election'},
-  tip:'<b>How this works.</b> Every 6 hours a script reads Wikipedia’s electoral calendars for this year and next, then looks up candidates, parties and portraits on Wikidata, or in the election’s Wikipedia article. Only elections with an exact day count. Month-only entries are skipped, and postponed or cancelled ones are dropped. “Today” follows each country’s own time zones. Candidate lists are often partial. <b>This is not a complete record</b>: elections that Wikipedia does not list, many small local ones included, are missing. See the <a href="https://en.wikipedia.org/wiki/List_of_elections_in_YEAR" target="_blank" rel="noopener">Wikipedia calendar</a>.'},
- es:{h:'El mundo vota',lead:'La próxima elección es',today:'¡Hoy!',tomorrow:'¡Mañana!',inDays:n=>'En '+n+' días',
+  tip:'<b>How this works.</b> Every 6 hours a script reads Wikipedia’s electoral calendars for this year and next, then looks up candidates, parties and portraits on Wikidata, or in the election’s Wikipedia article. Only elections with an exact day count. Month-only entries are skipped, and postponed or cancelled ones are dropped. “Today” follows each country’s own time zones. Candidate lists are often partial. <b>This is not a complete record</b>: elections that Wikipedia does not list, many small local ones included, are missing. See the <a href="https://en.wikipedia.org/wiki/List_of_elections_in_YEAR" target="_blank" rel="noopener">Wikipedia calendar</a>. Only national votes get the countdown; local and regional ones are listed underneath.'},
+ es:{h:'El mundo vota',lead:'La próxima elección nacional es',local:'Locales y regionales hasta entonces:',today:'¡Hoy!',tomorrow:'¡Mañana!',inDays:n=>'En '+n+' días',
   one:'1 elección en esta fecha',many:n=>n+' elecciones en esta fecha',oneT:'1 elección hoy',manyT:n=>n+' elecciones hoy',
   none:'No hay en los datos una próxima elección con día confirmado.',
   cand:'Candidatos',parties:'Partidos',partial:'Lista parcial de Wikidata. Puede haber más.',partialWp:'De Wikipedia. Puede haber más.',nolist:'Aún no hay participantes en las fuentes.',
@@ -1331,7 +1334,7 @@ const S={
   wiki:'Leer en Wikipedia',cal:'Calendario de Wikipedia',upd:'Actualizado',old:'Datos actualizados por última vez',
   page:i=>'Elección '+(i+1),prev:'Elección anterior',next:'Elección siguiente',about:'Sobre esto',
   type:{presidential:'Presidencial',gubernatorial:'Gobernador',mayoral:'Alcaldía',parliamentary:'Parlamento',referendum:'Referéndum',byelection:'Elección parcial',local:'Local',regional:'Regional',indirect:'Indirecta',other:'Elección'},
-  tip:'<b>Cómo funciona.</b> Cada 6 horas un script lee los calendarios electorales de Wikipedia de este año y el próximo, y busca candidatos, partidos y retratos en Wikidata. Solo cuentan las elecciones con día exacto. Se omiten las que solo tienen mes, y las aplazadas o canceladas. «Hoy» sigue los husos horarios de cada país. Las listas de candidatos suelen ser parciales. <b>No es un registro completo</b>: faltan las elecciones que Wikipedia no recoge, entre ellas muchas locales pequeñas. Consulta el <a href="https://en.wikipedia.org/wiki/List_of_elections_in_YEAR" target="_blank" rel="noopener">calendario de Wikipedia</a> (en inglés).'}};
+  tip:'<b>Cómo funciona.</b> Cada 6 horas un script lee los calendarios electorales de Wikipedia de este año y el próximo, y busca candidatos, partidos y retratos en Wikidata. Solo cuentan las elecciones con día exacto. Se omiten las que solo tienen mes, y las aplazadas o canceladas. «Hoy» sigue los husos horarios de cada país. Las listas de candidatos suelen ser parciales. <b>No es un registro completo</b>: faltan las elecciones que Wikipedia no recoge, entre ellas muchas locales pequeñas. Consulta el <a href="https://en.wikipedia.org/wiki/List_of_elections_in_YEAR" target="_blank" rel="noopener">calendario de Wikipedia</a> (en inglés). Solo las votaciones nacionales llevan la cuenta atrás; las locales y regionales van en una línea aparte.'}};
 const lang=()=>(document.documentElement.lang||'').startsWith('es')?'es':'en',t=()=>S[lang()],loc=()=>lang()==='es'?'es-ES':'en-US';
 const IND=new Set(['presidential','gubernatorial','mayoral','byelection']);
 /* same day: national votes first (president, then parliament, then referendum), then states and regions, then local */
@@ -1354,13 +1357,16 @@ const okE=e=>e&&typeof e.id==='string'&&(e.status==='scheduled'||e.status==='ten
 function pickGroup(list,ms){
  const rows=list.filter(okE).map(e=>{const ea=dnum(dayIn(e.tz[0],ms)),we=dnum(dayIn(e.tz[1],ms)),s=dnum(e.date_start),en=dnum(e.date_end);
   return {e,ea,state:we>en?'over':ea>=s?'live':'soon'}}).filter(r=>r.state!=='over');
- const live=rows.filter(r=>r.state==='live');
- if(live.some(r=>r.e.status==='scheduled'))return {live:true,days:0,rows:live};
- const soon=rows.filter(r=>r.state==='soon'&&r.e.status==='scheduled');
+ /* only national votes get the countdown and a slide; local and regional ones up to that day are listed underneath */
+ const nat=rows.filter(r=>rank(r.e)<10),main=nat.some(r=>r.e.status==='scheduled')?nat:rows;
+ const under=to=>main===rows?[]:rows.filter(r=>rank(r.e)>=10&&r.e.status==='scheduled'&&dnum(r.e.date_start)<=to).sort((a,b)=>dnum(a.e.date_start)-dnum(b.e.date_start)||rank(a.e)-rank(b.e));
+ const live=main.filter(r=>r.state==='live');
+ if(live.some(r=>r.e.status==='scheduled'))return {live:true,days:0,rows:live,local:under(Math.max(...live.map(r=>dnum(r.e.date_start))))};
+ const soon=main.filter(r=>r.state==='soon'&&r.e.status==='scheduled');
  if(!soon.length)return null;
  const first=Math.min(...soon.map(r=>dnum(r.e.date_start)));
- const grp=rows.filter(r=>r.state==='soon'&&dnum(r.e.date_start)===first);
- return {live:false,days:first-Math.max(...grp.map(r=>r.ea)),rows:grp};
+ const grp=main.filter(r=>r.state==='soon'&&dnum(r.e.date_start)===first);
+ return {live:false,days:first-Math.max(...grp.map(r=>r.ea)),rows:grp,local:under(first)};
 }
 function fmtDate(a,b){
  const o={day:'numeric',month:'long',year:'numeric',timeZone:'UTC'},w={weekday:'long',...o};
@@ -1392,7 +1398,11 @@ function who(e){
   if(s){const q=el('p','wv-q',s);if(lang()==='es'&&!(e.summary.es))q.lang='en';box.append(q)}else box.append(el('p','wv-none',T.noq));
   return box;
  }
- if(!p||!p.items||!p.items.length){box.append(el('p','wv-none',T.nolist));return box}
+ if(!p||!p.items||!p.items.length){ /* no names: say what the vote is, from the article */
+  const s=e.summary&&(lang()==='es'?e.summary.es||e.summary.en:e.summary.en);
+  if(s){const q=el('p','wv-q',s);if(lang()==='es'&&!e.summary.es)q.lang='en';box.append(q)}else box.append(el('p','wv-none',T.nolist));
+  return box;
+ }
  let kind=p.kind,items=p.items;
  if(!IND.has(e.type)&&kind==='candidates'){ /* a parliament: show the parties the listed candidates stand for, when the data names them */
   const seen=new Map();items.forEach(i=>{if(i.party&&i.party.name){const k=L(i.party.name);if(!seen.has(k))seen.set(k,{name:i.party.name,logo:i.party.logo})}});
@@ -1467,6 +1477,19 @@ function headline(){
  if(G.live)w.setAttribute('data-live','');else w.removeAttribute('data-live');
  const n=G.rows.length;$('wv-count').textContent=G.live?(n===1?T.oneT:T.manyT(n)):(n===1?T.one:T.many(n));
 }
+function localLine(){
+ let p=$('wv-local');
+ if(!p){p=el('p');p.id='wv-local';$('wv-foot').before(p)}
+ p.textContent='';
+ const list=G&&G.local||[],T=t();p.hidden=!list.length;
+ if(!list.length)return;
+ p.append(el('b',null,T.local),' ');
+ list.slice(0,3).forEach((r,i)=>{const e=r.e,day=new Date(dnum(e.date_start)*864e5).toLocaleDateString(loc(),{day:'numeric',month:'short',timeZone:'UTC'});
+  const name=(L(e.place)||L(e.country.name)||e.country.iso)+' ('+day+')';
+  const a=el(e.article?'a':'span',null,name);if(e.article){a.href=wiki('en',e.article);a.target='_blank';a.rel='noopener'}
+  if(i)p.append(', ');p.append(a)});
+ if(list.length>3)p.append(', '+T.more(list.length-3));
+}
 function foot(){
  const T=t(),f=$('wv-foot');f.textContent='';
  if(!D)return;
@@ -1484,14 +1507,14 @@ function tip(){
 function render(force){
  if(!D)return;
  const g=pickGroup(D.elections||[],Date.now());
- const s=g?(g.live?'L':'F')+g.rows.map(r=>r.e.id+r.e.status).join('|')+lang():'none'+lang();
+ const s=g?(g.live?'L':'F')+g.rows.concat(g.local||[]).map(r=>r.e.id+r.e.status).join('|')+lang():'none'+lang();
  G=g;
  if(s!==sig||force){
   sig=s;track.replaceChildren();
   if(g){g.rows.sort((a,b)=>rank(a.e)-rank(b.e)||(a.e.status==='tentative')-(b.e.status==='tentative')||(L(a.e.country.name)).localeCompare(L(b.e.country.name)));
    g.rows.forEach((r,i)=>track.append(slide(r,i,g.rows.length)));pages=g.rows.length}
   else{const n=el('div','wv-slide'),w=el('div','wv-in');w.append(el('p','wv-none',t().none));n.append(w);track.append(n);pages=0}
-  page=0;spent=0;track.scrollLeft=0;buildNav();hydrate(0);foot();dispatchEvent(new Event('mpg:layout'));
+  page=0;spent=0;track.scrollLeft=0;buildNav();hydrate(0);localLine();foot();dispatchEvent(new Event('mpg:layout'));
  }
  headline();
 }

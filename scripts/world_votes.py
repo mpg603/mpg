@@ -784,6 +784,9 @@ def infobox_participants(wikitext):
             img = re.sub(r"^\s*(?:\[\[)?(?:File|Image):", "", f.get("image%d" % n, "")).split("|")[0].strip(" ]")
             row = {"name": {"en": name, "es": None}, "kind": "person",
                    "image": img if re.search(r"\.(?:jpe?g|png|webp|svg|gif|tiff?)$", img, re.I) else None}
+            alliance = plain_name(f.get("alliance%d" % n))
+            if alliance and party in ("", "Independent"):   # an independent backed by a list: name the list too
+                party = "%s, %s" % (party, alliance) if party else alliance
             if party:
                 row["party"] = {"name": {"en": party, "es": None}, "logo": None}
             people.append(row)

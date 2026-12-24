@@ -327,6 +327,7 @@ SERBIA = """{{Short description|none}}
 <!-- Radomir Saičić -->| candidate3 = [[Radomir Saičić]]
 | image3 = Radomir Saičić (2026-11).png
 | party3 = [[Independent politician|Independent]]
+| alliance3 = [[Student List|Students Are Winning Again]]
 }}
 A presidential election will be held."""
 
@@ -338,7 +339,7 @@ class Infobox(unittest.TestCase):
         self.assertEqual([(x["name"]["en"], x["party"]["name"]["en"], x["image"]) for x in p["items"]],
                          [("Bogoljub Karić", "Strength of Serbia Movement", "Bogoljub Karić (2017).jpg"),
                           ("Ivica Dačić", "Socialist Party of Serbia", "Ivica Dačić (2023).jpg"),
-                          ("Radomir Saičić", "Independent", "Radomir Saičić (2026-11).png")])
+                          ("Radomir Saičić", "Independent, Students Are Winning Again", "Radomir Saičić (2026-11).png")])
 
     def test_parties_only_and_nothing(self):
         p = W.infobox_participants("{{Infobox legislative election|leader1=[[A B]]|party1=[[Blue Party (Fiji)|Blue Party]]|party2=TBD}}")
