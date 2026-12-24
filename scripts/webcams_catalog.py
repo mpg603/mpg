@@ -1,5 +1,5 @@
 """Builds webcams/cameras.json, the catalogue behind the "Somewhere, Right Now" card.
-Every camera below was opened and seen working before it was added (see lastChecked). Add a camera by adding one row,
+The rows below were opened and seen working before they were added (see lastSuccessfulCheck); webcams_more.json says which of its rows were not. Add a camera by adding one row,
 then run:  python3 scripts/webcams_catalog.py   (needs nothing but Python). Cells are the same HEALPix cells as the news grid."""
 import json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
@@ -139,10 +139,13 @@ for row in ROWS:
         "category": P.get("category", "road"), "night": False, "provider": P["provider"], "providerCameraId": cid, "mediaType": "still_image",
         "refreshSeconds": P["refresh"], "embedUrl": P["url"].format(id=cid), "cameraUrl": P["url"].format(id=cid), "sourceUrl": P["sourceUrl"], "attribution": P["source"],
         "embeddingPermitted": True, "status": "ok", "lastChecked": chk, "lastSuccessfulCheck": chk})
+# Added 2026-12-24 from webcams_more.json. Rows with "lastSuccessfulCheck": null were found by search but not opened; the card skips a stream or picture that fails to load.
+with open(os.path.join(os.path.dirname(__file__), "webcams_more.json"), encoding="utf-8") as f:
+    out += [{**c, "cellId": cell_of(c["latitude"], c["longitude"])} for c in json.load(f)]
 ids = [c["id"] for c in out]
 assert len(ids) == len(set(ids))
 path = os.path.join(os.path.dirname(__file__), "..", "webcams", "cameras.json")
 os.makedirs(os.path.dirname(path), exist_ok=True)
-json.dump({"version": 1, "updated": TODAY, "cameras": out}, open(path, "w"), ensure_ascii=False, indent=1)
+json.dump({"version": 1, "updated": "2026-12-24", "cameras": out}, open(path, "w"), ensure_ascii=False, indent=1)
 cells = {c["cellId"] for c in out}
 print(len(out), "cameras,", len(cells), "cells,", len({c["countryCode"] for c in out}), "countries")
