@@ -581,7 +581,7 @@ def sitelink(ent, site):
     return ((ent or {}).get("sitelinks", {}).get(site) or {}).get("title")
 
 
-def clean_lead(t, limit=260):
+def clean_lead(t, limit=440):
     t = re.sub(r"\s+", " ", t or "").strip()
     t = re.sub(r"\s*\([^()]*\)", "", t) if len(t) > limit else t
     if len(t) <= limit:
