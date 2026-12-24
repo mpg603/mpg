@@ -21,11 +21,11 @@ let server=null,answered=false;
 fetch('https://raw.githubusercontent.com/mpg603/mpg/layout-data/layout.json?v='+slot).then(r=>r.ok?r.json():null).then(d=>{
   if(!shown)server=d&&d.periods&&d.periods[slot]||null}).catch(()=>{}).then(()=>{answered=true});
 const css=document.createElement('style');
-css.textContent='.pair.placed{display:block;position:relative}.pair.placed>*{position:absolute!important;margin:0!important;max-width:none!important;box-sizing:border-box;opacity:0;scale:.965}'
- +'.pair.placed>.in{opacity:1;scale:1;transition:opacity .55s ease,scale .55s ease}'
- +'.pair.placed.glide>*{transition:top .45s ease,left .45s ease,height .35s ease,background-color .4s,border-color .4s,opacity .55s ease,scale .55s ease}'
- +'.pair.placed.glide.nogl>*{transition:opacity .55s ease,scale .55s ease}'
- +'@media(prefers-reduced-motion:reduce){.pair.placed>*{scale:1}.pair.placed>.in{transition:none}}';
+css.textContent='.pair.placed{display:block;position:relative}.pair.placed>*{position:absolute!important;margin:0!important;max-width:none!important;box-sizing:border-box;opacity:0}'
+ +'.pair.placed>.in{opacity:1;transition:opacity .45s ease}'
+ +'.pair.placed.glide>*{transition:top .45s ease,left .45s ease,height .35s ease,background-color .4s,border-color .4s,opacity .45s ease}'
+ +'.pair.placed.glide.nogl>*{transition:opacity .45s ease}'
+ +'@media(prefers-reduced-motion:reduce){.pair.placed>.in{transition:none}}';
 document.head.appendChild(css);pair.classList.add('placed');
 // Typical heights. Columns are chosen from these and never from what happened to load this time.
 const DEF={wv:470,rd:405,emp:560,wk:780,wr:490,sw:390,cell:640,yt:430,fs:118,wx:395,clockcell:420,hu:282,ipa:290,an:250,sm:520,iss:420,eq:600,sr:450};
@@ -75,14 +75,19 @@ function ready(e){
   if([...e.querySelectorAll('img')].some(i=>i.offsetHeight&&i.getAttribute('src')&&i.loading!=='lazy'&&!i.complete))return false;
   return [...e.querySelectorAll('iframe')].every(f=>{if(!f.offsetHeight||f.closest('#yt')||f.closest('#sr')||f.loading==='lazy')return true;try{const d=f.contentDocument;return !!d&&d.URL!=='about:blank'&&d.readyState==='complete'}catch(x){return true}});
 }
-// The page appears as soon as fonts are in. Each card then materializes the moment it is ready (3.2s at most), in the place it was given.
-let looping=true;
+// Cards on the first screen fade in together, once they are all ready (3.2s at most). Cards further down follow as they are ready.
+let looping=true,together=false;
 function reveal(){
   const t=Date.now()-start;
   if(!shown){
     if((!fonts||!answered)&&t<1500)return setTimeout(reveal,40);
     layout();shown=true;pair.classList.add('ready');
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setTimeout(()=>pair.classList.add('glide'),350);
+  }
+  if(!together){
+    const top=pair.getBoundingClientRect().top;
+    if(t<=3200&&!all.filter(e=>top+(parseFloat(e.style.top)||0)<innerHeight).every(e=>e.dataset.gone||ready(e)))return setTimeout(reveal,80);
+    together=true;
   }
   for(const e of all)if(!e.classList.contains('in')&&e.offsetHeight&&(t>3200||ready(e)))e.classList.add('in');
   if(t<6000)setTimeout(reveal,150);else looping=false;
@@ -108,7 +113,7 @@ function settle(e){e.style.height='';e.style.overflow='';e._busy=false;const h=e
 const watch=new ResizeObserver(list=>{
   for(const en of list){
     const e=en.target;if(locked&&!e.hidden&&Date.now()>=(window.__hintUntil||0)){const n=e.offsetHeight;if(n>(LK.get(e)||0)+1&&n<MAXH){LK.set(e,n);e.style.minHeight=n+'px'}}
-    if(!looping&&!e.classList.contains('in')&&e.offsetHeight)e.classList.add('in');
+    if(!looping&&together&&!e.classList.contains('in')&&e.offsetHeight)e.classList.add('in');
     if(e._busy)continue;
     const now=e.offsetHeight,was=H.get(e);
     if(Date.now()<(window.__hintUntil||0)){H.set(e,now);continue}

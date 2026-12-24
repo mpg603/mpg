@@ -6,6 +6,15 @@ const mq=matchMedia('(max-width:759px)');
 if(!mq.matches)return;
 const root=document.documentElement,$=i=>document.getElementById(i),home=document.querySelector('.home'),pair=document.querySelector('.pair');
 if(!home||!pair)return;
+/* hold the home view until fonts and pictures are in (2s at most), then fade it in as one piece */
+if(root.classList.contains('mob')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const t0=Date.now();let fonts=!document.fonts;if(document.fonts)document.fonts.ready.then(()=>{fonts=true});
+  home.style.opacity='0';
+  const show=()=>{const t=Date.now()-t0,pics=[...home.querySelectorAll('img')].every(i=>i.loading==='lazy'||!i.getAttribute('src')||i.complete);
+    if(t<2000&&(t<600||!fonts||!pics))return setTimeout(show,80);
+    home.style.transition='opacity .4s ease';home.style.opacity='1'};
+  setTimeout(show,80);
+}
 mq.addEventListener('change',e=>{if(!e.matches)location.reload()});
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const es=()=>(root.lang||'').startsWith('es');

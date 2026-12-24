@@ -150,6 +150,8 @@ a{color:inherit}
 .pair>.stack.one{justify-self:stretch;max-width:none}
 </style><style>.pair{opacity:0;transition:opacity .3s}.pair.ready{opacity:1}.pair.glide{transition:opacity .3s,height .35s ease}</style>
 <noscript><style>.pair{opacity:1}</style></noscript>
+<style>.cell .more,#clockcell .more{display:table;margin:6px auto 14px;padding:9px 18px;background:#fffdf7;border:1px solid var(--line);border-radius:999px;color:var(--ink)}.cell .more:hover,#clockcell .more:hover{text-decoration:none;border-color:#c9c3ad}
+.shuf.nav{top:auto;bottom:20px}.shuf.nav.fwd{left:auto;right:12px}.shuf[hidden]{display:none}.shuf:disabled{opacity:.35;cursor:default}</style>
 <script>/* Safari on iPhone fires "resize" every time its toolbars slide in or out while you scroll; the page's layout code treated each one as a real resize and re-laid everything out mid-scroll. On touch screens, resize listeners now run only when the width changes (rotation) or when the page itself dispatches the event. */
 (()=>{if(!matchMedia('(hover: none) and (pointer: coarse)').matches)return;const add=window.addEventListener;window.addEventListener=function(t,f,o){if(t!=='resize'||typeof f!=='function')return add.call(this,t,f,o);let w=innerWidth;return add.call(this,t,function(e){if(e.isTrusted===false||innerWidth!==w){w=innerWidth;return f.apply(this,arguments)}},o)}})()</script><script>window.__cams=fetch('webcams/cameras.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()});window.__cams.catch(()=>{})</script><script>setTimeout(()=>document.querySelector('.pair')?.classList.add('ready'),4200)</script><script src="es.js?v=6"></script><script>if(matchMedia('(max-width:759px)').matches)document.documentElement.classList.add('mob')</script>
 <style>
@@ -2990,8 +2992,18 @@ c.appendChild(f);addEventListener('message',e=>{if(e.source===f.contentWindow&&e
 let cur=id;c.insertAdjacentHTML('beforeend','<a class="hit" href="'+to+'" aria-label="See all calendars, starting at '+id+'"></a><a class="more" href="'+to+'">See all calendars →</a>');
 const btn=document.createElement('button');btn.type='button';btn.className='shuf';btn.setAttribute('aria-label','Show a different calendar');
 btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>';
+/* back and forward: hidden until the first shuffle */
+window.mpgHistory=(card,apply,first)=>{const hist=[first];let pos=0;
+  const make=(cls,label,d,step)=>{const b=document.createElement('button');b.type='button';b.className='shuf nav'+cls;b.hidden=true;b.setAttribute('aria-label',label);b.title=label;
+    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
+    b.addEventListener('click',()=>{if(!hist[pos+step])return;pos+=step;apply(hist[pos]);sync()});card.appendChild(b);return b};
+  const back=make('','Back','M15 18l-6-6 6-6',-1),fwd=make(' fwd','Forward','M9 18l6-6-6-6',1);
+  const sync=()=>{back.hidden=fwd.hidden=hist.length<2;back.disabled=pos===0;fwd.disabled=pos===hist.length-1};
+  return id=>{hist.splice(pos+1);hist.push(id);pos++;apply(id);sync()}};
+const showCal=x=>{cur=x;f.setAttribute('aria-label',x);f.style.height=(H[x]||420)+'px';f.src='widgets/'+x+'.html?embed=1&v=1798140000&dial='+DIAL;c.querySelector('.hit').setAttribute('aria-label','See all calendars, starting at '+x)};
+const go=window.mpgHistory(c,showCal,cur);
 let deck=[];btn.addEventListener('click',()=>{if(!deck.length){deck=POOL.filter(x=>x!==cur);for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}}
-cur=deck.pop();f.setAttribute('aria-label',cur);f.style.height=(H[cur]||420)+'px';f.src='widgets/'+cur+'.html?embed=1&v=1798140000&dial='+DIAL;c.querySelector('.hit').setAttribute('aria-label','See all calendars, starting at '+cur)});
+go(deck.pop())});
 c.appendChild(btn);
 </script>
 <script>(()=>{
@@ -3369,7 +3381,7 @@ cell.addEventListener('load',e=>{
 /* Looping decorations (bunting, live dots) rest while their card is off screen. */
 if('IntersectionObserver' in window)setTimeout(()=>{const io=new IntersectionObserver(l=>l.forEach(e=>e.target.classList.toggle('rest',!e.isIntersecting)));document.querySelectorAll('.pair>*').forEach(e=>io.observe(e))},0);
 </script>
-<script src="clocks/home.js?v=8"></script><script src="mobile.js?v=19"></script><script src="quake.js?v=2"></script><script>
+<script src="clocks/home.js?v=9"></script><script src="mobile.js?v=20"></script><script src="quake.js?v=2"></script><script>
 /* Every "?" button sits the same distance (15px) from its card's top-right corner, whatever the heading looks like. */
 (()=>{
 let raf=0;
@@ -3401,4 +3413,4 @@ go();
  const go=()=>{clearTimeout(t);t=setTimeout(snug,60)};
  addEventListener('resize',go);addEventListener('load',go);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);snug();
 })();
-</script><script src="layout.js?v=33"></script></body></html>
+</script><script src="layout.js?v=34"></script></body></html>
