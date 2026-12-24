@@ -692,17 +692,11 @@ def build(api, now, prev=None, zones=None, log=print):
         elections.append(e)
 
     # the same election with no article in one list and an article in another: same country, day and type
-    seen = {}
-    for e in list(elections):
-        k = (e["country"]["iso"], e["date_start"], e["type"])
-        if e["article"] is None and k in seen and seen[k]["article"]:
-            elections.remove(e)
-            continue
-        if e["article"] is not None:
-            for o in list(elections):
-                if o is not e and o["article"] is None and (o["country"]["iso"], o["date_start"], o["type"]) == k:
-                    elections.remove(o)
-        seen[k] = e
+    def same(e):
+        return (e["country"]["iso"], e["date_start"], e["type"])
+
+    named = {same(e) for e in elections if e["article"]}
+    elections = [e for e in elections if e["article"] or same(e) not in named]
 
     # enrich the nearest
     prev_by = {x["id"]: x for x in (prev or {}).get("elections", [])}

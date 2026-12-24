@@ -216,6 +216,15 @@ class Build(unittest.TestCase):
         d = self.build()
         self.assertEqual(len(self.by(d, "2027 Atlantis presidential election")), 1)
 
+    def test_same_vote_listed_with_and_without_an_article(self):
+        # crashed every run on GitHub: the copy without an article was removed twice
+        named = "<li>9 March: %s, %s</li>" % (a("Elections in Atlantis", "Atlantis"), a("2027 Atlantis mayoral election", "Mayor"))
+        bare = "<li>9 March: %s, Mayor</li>" % a("Elections in Atlantis", "Atlantis")
+        for lines in (named + bare, bare + named, bare + named + bare):
+            api = Fake({"2027 local electoral calendar": page("<ul>", lines, "</ul>")}, self.country_world()[1], {}, self.country_world()[0])
+            d = W.finish(W.build(api, self.NOW, log=lambda *x: None))
+            self.assertEqual([e["article"] for e in d["elections"]], ["2027 Atlantis mayoral election"])
+
     def test_tentative_status(self):
         d = self.build()
         self.assertEqual(self.by(d, "2027 Hyrule presidential election")[0]["status"], "tentative")
