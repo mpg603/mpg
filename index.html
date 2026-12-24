@@ -36,7 +36,7 @@ a{color:inherit}
 .qrow i{flex:1 1 24px;height:0;border-top:1.5px solid var(--ink)}
 .qrow blockquote{flex:0 1 auto;max-width:48em;margin:0;font:italic 400 17px/1.45 var(--text);color:#403f3b;text-wrap:balance}
 .qrow blockquote .qo{display:block}.qrow blockquote .qd{display:block;margin:4px 0;font-style:normal;font-size:11px;line-height:1;color:var(--muted)}.qrow blockquote .qe{display:block}.qrow:has(blockquote.two){justify-content:center}.qrow:has(blockquote.two) i{flex:1 1 24px;min-width:0}@media(max-width:759px){.qrow:has(blockquote.two) i{display:none}}.qrow blockquote.two{flex:0 1 auto;width:fit-content;max-width:min(100%,40em)}.qrow blockquote .qo,.qrow blockquote .qe,.qrow blockquote .qd{text-align:center}
-@media(min-width:760px){.qrow blockquote.two{display:grid;grid-template-columns:minmax(0,auto) auto minmax(0,auto);column-gap:28px;align-items:center;width:auto;max-width:min(100%,1000px)}.qrow blockquote.two .qo{text-align:right}.qrow blockquote.two .qe{text-align:left}.qrow blockquote.two .qd{margin:0;align-self:stretch;width:0;border-left:1px solid var(--line);font-size:0;line-height:0;overflow:hidden}}.qname{margin:6px 0 0;font:400 14px/1.3 var(--text);color:var(--muted)}
+@media(min-width:760px){.qrow blockquote.two .qd{display:none}.qrow blockquote.two .qe{margin-top:3px}}
 @media(max-width:759px){.qt{margin-top:44px}.qrow blockquote{font-size:15px;line-height:1.45}.qname{font-size:13px}}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;row-gap:14px;align-items:start;margin-top:42px}.pair>.sw{justify-self:end}.pair>.cell{justify-self:start;width:100%;max-width:520px;margin-top:0}
 /* My Latest Writing is the first card. Wide screens: three across. Medium: it takes its own row above the other two. Narrow: everything stacks, writing first. */
@@ -1270,7 +1270,7 @@ dispatchEvent(new Event('mpg:layout'));
 .wv-ppl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
 .wv-ppl li{display:flex;align-items:center;gap:8px;min-width:0}
 .wv-av{flex:none;width:34px;height:34px;border-radius:50%;position:relative;overflow:hidden;background:#e4dbc3;color:#4a4536;font:800 12px/34px var(--ui);text-align:center;box-shadow:0 0 0 1px #0000001f}
-.wv-av.lg{border-radius:7px;background:#fff;line-height:34px}
+.wv-av{display:block;text-decoration:none}.wv-av.lg{border-radius:7px;background:#fff;line-height:34px}
 .wv-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .wv-av.lg img{object-fit:contain;padding:3px;box-sizing:border-box}
 .wv-nm{min-width:0}
@@ -1315,7 +1315,7 @@ const S={
  en:{h:'The World Votes',lead:'The next election is',today:'Today!',tomorrow:'Tomorrow!',inDays:n=>'In '+n+' days',
   one:'1 election on this date',many:n=>n+' elections on this date',oneT:'1 election today',manyT:n=>n+' elections today',
   none:'No upcoming election with a confirmed day in the data.',
-  cand:'Candidates',parties:'Parties',partial:'Partial list from Wikidata. Others may be running.',partialWp:'From Wikipedia. Others may be running.',nolist:'No participants listed in the sources yet.',
+  cand:'Candidates',parties:'Parties',partial:'Partial list from Wikidata. Others may be running.',partialWp:'From Wikipedia. Others may be running.',photo:'Image credit and licence',photos:'Tap a picture for its credit and licence.',nolist:'No participants listed in the sources yet.',
   noq:'The question is not yet described in the sources.',more:n=>'+'+n+' more on Wikipedia',tent:'Date not confirmed',
   tentTip:'Wikipedia or Wikidata marks this date as provisional, or they disagree.',
   wiki:'Read on Wikipedia',cal:'Wikipedia calendar',upd:'Updated',old:'Data last refreshed',
@@ -1325,7 +1325,7 @@ const S={
  es:{h:'El mundo vota',lead:'La próxima elección es',today:'¡Hoy!',tomorrow:'¡Mañana!',inDays:n=>'En '+n+' días',
   one:'1 elección en esta fecha',many:n=>n+' elecciones en esta fecha',oneT:'1 elección hoy',manyT:n=>n+' elecciones hoy',
   none:'No hay en los datos una próxima elección con día confirmado.',
-  cand:'Candidatos',parties:'Partidos',partial:'Lista parcial de Wikidata. Puede haber más.',partialWp:'De Wikipedia. Puede haber más.',nolist:'Aún no hay participantes en las fuentes.',
+  cand:'Candidatos',parties:'Partidos',partial:'Lista parcial de Wikidata. Puede haber más.',partialWp:'De Wikipedia. Puede haber más.',photo:'Autor y licencia de la imagen',photos:'Toca una imagen para ver autor y licencia.',nolist:'Aún no hay participantes en las fuentes.',
   noq:'La pregunta aún no está descrita en las fuentes.',more:n=>'+'+n+' más en Wikipedia',tent:'Fecha sin confirmar',
   tentTip:'Wikipedia o Wikidata marcan esta fecha como provisional, o no coinciden.',
   wiki:'Leer en Wikipedia',cal:'Calendario de Wikipedia',upd:'Actualizado',old:'Datos actualizados por última vez',
@@ -1370,8 +1370,9 @@ function fmtDate(a,b){
 }
 const initials=n=>(n||'?').replace(/\(.*?\)/g,'').split(/[\s-]+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('')||'?';
 function avatar(name,file,logo){
- const a=el('span','wv-av'+(logo?' lg':''),initials(name));a.setAttribute('aria-hidden','true');
- if(file){const i=new Image();i.alt='';i.loading='lazy';i.decoding='async';i.referrerPolicy='no-referrer';i.onerror=()=>i.remove();i.dataset.src=img(file,120);a.append(i)}
+ const a=el(file?'a':'span','wv-av'+(logo?' lg':''),initials(name));
+ if(file){a.href='https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(file.replace(/ /g,'_'));a.target='_blank';a.rel='noopener';a.title=t().photo;a.setAttribute('aria-label',name+': '+t().photo)}else a.setAttribute('aria-hidden','true');
+ if(file){const i=new Image();i.alt='';i.loading='lazy';i.decoding='async';i.referrerPolicy='no-referrer';i.onerror=()=>{i.remove();a.removeAttribute('href')};i.dataset.src=img(file,120);a.append(i)}
  return a;
 }
 function person(it,withParty){
@@ -1410,6 +1411,7 @@ function who(e){
  const rest=total-Math.min(items.length,MAXSHOW);
  box.append(el('p','wv-more',(rest>0?T.more(rest)+', ':'')+(p.source==='wikipedia'?T.partialWp:T.partial)));
  box.lastChild.style.marginTop='7px';
+ if(items.slice(0,MAXSHOW).some(x=>x.image||x.logo))box.append(el('p','wv-more',T.photos));
  return box;
 }
 function slide(r,i,n){
@@ -3369,7 +3371,7 @@ cell.addEventListener('load',e=>{
 /* Looping decorations (bunting, live dots) rest while their card is off screen. */
 if('IntersectionObserver' in window)setTimeout(()=>{const io=new IntersectionObserver(l=>l.forEach(e=>e.target.classList.toggle('rest',!e.isIntersecting)));document.querySelectorAll('.pair>*').forEach(e=>io.observe(e))},0);
 </script>
-<script src="clocks/home.js?v=11"></script><script src="mobile.js?v=20"></script><script src="quake.js?v=2"></script><script>
+<script src="clocks/home.js?v=12"></script><script src="mobile.js?v=20"></script><script src="quake.js?v=2"></script><script>
 /* Every "?" button sits the same distance (15px) from its card's top-right corner, whatever the heading looks like. */
 (()=>{
 let raf=0;
@@ -3401,4 +3403,4 @@ go();
  const go=()=>{clearTimeout(t);t=setTimeout(snug,60)};
  addEventListener('resize',go);addEventListener('load',go);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);snug();
 })();
-</script><script src="layout.js?v=36"></script></body></html>
+</script><script src="layout.js?v=38"></script></body></html>

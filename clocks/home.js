@@ -14,7 +14,7 @@ const fit=h=>{const k=Math.min(1,(BOX-12)/h);f.style.height=h+'px';f.style.top='
 // one clock per local day, going through a fixed shuffled order
 const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5),n=POOL.length;
 let cur=POOL[((day*7)%n+n)%n];
-const src=id=>'clocks/'+id+'.html?v=8';
+const src=id=>'clocks/'+id+'.html?v=9';
 box.dataset.keep='1';   /* this box always has a set height */
 const show=id=>{cur=id;if(!f.getAttribute('src')){f.title=id+' clock';fit(BOX);f.src=src(id);return}
   window.mpgSwap(box,()=>f,()=>{const g=document.createElement('iframe');g.title=id+' clock';g.style.height=BOX+'px';g.dataset.pos='absolute';g.src=src(id);return g},g=>{f=g;fit(g._h||BOX)})};

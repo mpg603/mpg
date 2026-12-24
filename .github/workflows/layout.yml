@@ -13,11 +13,14 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          sparse-checkout: scripts
+          python-version: "3.12"
+      - name: Install the browser that measures the cards
+        run: pip install playwright && playwright install --with-deps chromium
       - run: python3 scripts/card_layout.py "$RUNNER_TEMP/layout.json"
       - name: Publish to the layout-data branch
         run: |
