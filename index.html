@@ -153,12 +153,106 @@ a{color:inherit}
 <script>/* Safari on iPhone fires "resize" every time its toolbars slide in or out while you scroll; the page's layout code treated each one as a real resize and re-laid everything out mid-scroll. On touch screens, resize listeners now run only when the width changes (rotation) or when the page itself dispatches the event. */
 (()=>{if(!matchMedia('(hover: none) and (pointer: coarse)').matches)return;const add=window.addEventListener;window.addEventListener=function(t,f,o){if(t!=='resize'||typeof f!=='function')return add.call(this,t,f,o);let w=innerWidth;return add.call(this,t,function(e){if(e.isTrusted===false||innerWidth!==w){w=innerWidth;return f.apply(this,arguments)}},o)}})()</script><script>window.__cams=fetch('webcams/cameras.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()});window.__cams.catch(()=>{})</script><script>setTimeout(()=>document.querySelector('.pair')?.classList.add('ready'),4200)</script><script src="es.js?v=5"></script><script>if(matchMedia('(max-width:759px)').matches)document.documentElement.classList.add('mob')</script>
 <style>
-html.mob .pair{opacity:1!important;display:block!important;position:relative;margin-top:14px;max-width:520px}
-html.mob .pair>*:not(.m-on){position:absolute!important;left:-9999px;top:0;width:min(520px,calc(100vw - 40px));visibility:hidden;pointer-events:none}
-html.mob .pair>.m-on{position:relative!important;visibility:visible;width:auto;max-width:none}
-html.mob:not([data-mv=home]) .home>.qt{display:none}
-html.mob .qt{margin-top:22px}
 html.mob .shuf::after{content:"";position:absolute;inset:-10px}
+</style>
+<script>if(matchMedia("(max-width:759px)").matches){document.documentElement.classList.add("mob");document.documentElement.dataset.mv="home"}</script>
+<style>
+html.mob{--paper:#f6f2e7;--rule:rgba(23,23,23,.11)}
+html.mob .xp-top{min-height:100lvh}
+html.mob header.top{box-sizing:border-box;min-height:52px;align-items:center;gap:10px;padding:14px 14px 0}
+html.mob header.top nav{align-items:center;min-height:34px;gap:13px}
+html.mob header.top .mark{font-size:22px;white-space:nowrap}
+html.mob header.top nav a{font-size:14px;white-space:nowrap}
+html.mob .home{display:flex;flex-direction:column;padding:0 14px calc(36px + env(safe-area-inset-bottom))}
+html.mob #mn-bar{order:1;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:32px;margin:12px 0 4px;padding:0 2px}
+html.mob #mn-hrl{margin:0;font:700 10.5px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+#mn-nav{display:flex;align-items:center;gap:2px;visibility:hidden}
+#mn-bar.on #mn-nav{visibility:visible}
+#mn-nav button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#mn-nav>button{width:30px;height:32px;font:400 22px/1 var(--ui);color:var(--muted)}
+#mn-dots{display:flex}
+#mn-dots button{width:14px;height:32px}
+#mn-dots button::after{content:"";width:6px;height:6px;border-radius:50%;background:rgba(23,23,23,.22)}
+#mn-dots button[aria-current=true]::after{background:var(--ink)}
+#mn-nav button:focus-visible{outline:2px solid var(--blue);border-radius:6px}
+html.mob #mn-ph{order:2;box-sizing:border-box;height:420px;margin:0 auto 8px;width:100%;max-width:520px;border-radius:18px;border:1px solid var(--rule);background:var(--card)}
+html.mob #mn-ph[hidden],html.mob .pair[hidden]{display:none!important}
+html.mob .pair{opacity:1!important;order:2;position:relative;display:block;width:100%;max-width:520px;margin:0 auto}
+html.mob .pair>*:not(.m-on){position:absolute!important;left:-9999px;top:0;width:min(520px,calc(100vw - 40px));visibility:hidden;pointer-events:none}
+html.mob .pair>.m-on{position:relative!important;visibility:visible;box-sizing:border-box;width:100%;max-width:none;margin:0}
+html.mob[data-mv=home] .pair{display:flex;align-items:flex-start;column-gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;transition:height .28s ease}
+html.mob[data-mv=home] .pair::-webkit-scrollbar{display:none}
+html.mob[data-mv=home] .pair>.m-on{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
+html.mob .pair>.m-on.m-far{visibility:hidden}
+html.mob[data-mv=list] .pair{display:flex;flex-direction:column;align-items:center;gap:14px;order:4}
+html.mob #mn-list{order:3}
+html.mob[data-mv=list] :is(#mn,#mn-bar,#mn-ph,.home>.wr,.home>.qt){display:none!important}
+html.mob #mn{order:3;display:block;margin:6px 0 0}
+#mn button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#mn .pn{position:relative;height:134px;margin:0 0 14px;border-radius:24px;overflow:hidden}
+#mn .pn-top{position:absolute;z-index:2;left:18px;right:18px;top:0;height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:none}
+#mn .pn-q{all:unset;box-sizing:border-box;cursor:pointer;pointer-events:auto;font:600 20px/1 var(--text);letter-spacing:-.01em;padding:12px 16px 12px 0;-webkit-tap-highlight-color:transparent}
+#mn .pn-q::after{content:" ›";opacity:.55}
+#mn .pn-q:focus-visible{outline:2px solid currentColor;border-radius:6px}
+#mn .pn-dots{display:flex;gap:5px}
+#mn .pn-dots i{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.32}
+#mn .pn-dots i.on{opacity:1}
+#mn .pn-track{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+#mn .pn-track::-webkit-scrollbar{display:none}
+#mn .pn-sl{all:unset;box-sizing:border-box;cursor:pointer;position:relative;flex:0 0 100%;height:100%;display:flex;flex-direction:column;justify-content:center;padding:36px 18px 6px;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;text-align:left;-webkit-tap-highlight-color:transparent}
+#mn .pn-sl:focus-visible{outline:2px solid currentColor;outline-offset:-4px;border-radius:24px}
+#mn .pn-sl:active .pn-body{opacity:.7}
+#mn .pn-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#mn .pn-sl.has-img{color:#fff}
+#mn .pn-sl.has-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,12,10,.58) 0%,rgba(6,12,10,.3) 40%,rgba(6,12,10,.82) 100%)}
+#mn .pn-body{position:relative;z-index:1;display:block;min-width:0}
+#mn .pn-sl.has-img .pn-body{text-shadow:0 1px 10px rgba(0,0,0,.5)}
+#mn .pn-k{display:block;margin-bottom:5px;font:700 10.5px/1.2 var(--ui);letter-spacing:.13em;text-transform:uppercase;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mn .pn-v{display:block;font:400 22px/1.18 var(--text);letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mn .pn-s{display:block;margin-top:3px;font:400 13px/1.35 var(--ui);opacity:.86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mn .pn-s:empty{display:none}
+#mn .pn-sl[data-kind=an] .pn-v{font-style:italic}
+#mn .pn-sl[data-kind=hu] .pn-v{font-size:28px;font-weight:300;line-height:1.1}
+#mn .pn-sl[data-kind=ipa] .pn-v{position:absolute;right:2px;bottom:-4px;font-size:52px;line-height:1;overflow:visible}
+#mn .pn-sl[data-sym] .pn-body,#mn .pn-sl[data-kind=ipa] .pn-body{padding-right:66px}
+#mn .pn-sym,#mn .pn-bul{position:absolute;right:18px;bottom:16px;width:48px;height:48px;z-index:1}
+#mn .pn-where{color:#fff;background:#1d3540}
+#mn .pn-when{background:#fffdf8;color:#171717;box-shadow:inset 0 0 0 1px var(--rule)}
+#mn .pn-when .pn-q{color:#b8452c}
+#mn .pn-when .pn-dots{color:#171717}
+#mn .pn-what{background:#26331f;color:#eef2e1}
+#mn .pn-what .pn-q{color:#d5e5a8}
+#mn .pn-much{background:#2d1f18;color:#f8ece0}
+#mn .pn-much .pn-q{color:#efc29b}
+#mn .pn-where .pn-sym{color:#cfe6ee}#mn .pn-when .pn-sym{color:#171717}#mn .pn-what .pn-sym{color:#d5e5a8}#mn .pn-much .pn-sym{color:#efc29b}
+#mn .pn-sl[data-kind=sw]{background:#1b1c1e;color:#f2f2ef;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+#mn .pn-sl[data-kind=sw] :is(.pn-k,.pn-v,.pn-s){font-family:inherit}
+#mn .pn-sl[data-kind=sw] .pn-v{font-size:30px;font-weight:700;line-height:1}
+#mn .pn[data-tone=img] :is(.pn-q,.pn-dots){color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+#mn .pn[data-tone=sw] :is(.pn-q,.pn-dots){color:#fff}
+html.mob .home>.wr{order:4;align-self:center;max-width:520px}
+html.mob .home>.qt{order:5}
+html.mob{--paper:#f6f2e7;--rule:rgba(23,23,23,.11)}
+html.mob .home{display:flex;flex-direction:column;padding:0 14px calc(36px + env(safe-area-inset-bottom))}
+#mn button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.mn-ex{position:fixed;z-index:60;overflow:hidden;pointer-events:none;will-change:top,left,width,height}
+.mn-ex img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mn-ex i{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,12,10,.5) 0%,rgba(6,12,10,.04) 40%,rgba(6,12,10,.82) 100%)}
+.mn-ex b{position:absolute;left:18px;top:14px;font:600 20px/1 var(--text);letter-spacing:-.01em}
+#mn-list .mn-back{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:0 0 0 -4px;padding:0 12px 0 4px;border:0;background:none;color:var(--muted);font:700 15px/1 var(--ui);cursor:pointer}
+#mn-list .mn-back span{font:400 26px/1 var(--ui);margin-top:-3px}
+#mn-list .mn-back:active{opacity:.55}
+#mn-list .mn-hd{margin:0 0 16px}
+#mn-list .mn-k{display:block;font:700 11px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase}
+#mn-list .mn-h{margin:8px 0 6px;font:600 30px/1.05 var(--text);letter-spacing:-.015em}
+#mn-list .mn-sub{margin:0;font:400 14px/1.4 var(--ui);color:var(--muted)}
+html.mob .qt{margin:26px 0 0;padding:18px 0 0;border-top:1px solid var(--rule)}
+html.mob .qt #qtext{font-size:17px;line-height:1.45}
+html.mob .top{padding:14px 14px 0}
+html.mob .xp,html.mob .xp-top,html.mob .xp-next{display:none!important}
+html.mob .qt{margin:26px 0 0;padding:18px 0 0;border-top:1px solid var(--rule)}
+@media(min-width:760px){#mn-bar,#mn-ph,#mn,#mn-list{display:none}}
+@media(prefers-reduced-motion:reduce){html.mob[data-mv=home] .pair{transition:none}}
 </style>
 </head><body>
 <script>
@@ -211,7 +305,8 @@ if(tiled)box.classList.add('tiled');
 /* redraws the copies only when the picture changed (force) or a copy is new or resized; a page that merely grows or shrinks no longer repaints every copy, which made iPhone scrolling stutter */
 function sync(force){
   if(!tiled||!w)return;
-  const H=document.body.offsetHeight,n=Math.min(30,Math.max(1,Math.ceil(H/cv.clientHeight)));
+  const H=document.body.offsetHeight,CH=cv.clientHeight;if(!CH||!H)return;
+  const n=Math.min(30,Math.max(1,Math.ceil(H/CH)));
   if(box.style.height!==H+'px')box.style.height=H+'px';
   while(box.children.length<n){const c=document.createElement('canvas');c.dataset.stale='1';box.appendChild(c)}
   while(box.children.length>n)box.lastChild.remove();
@@ -271,6 +366,29 @@ addEventListener('resize',under);
 </script>
 <header class="top"><a class="mark" href="index.html">Miguel PG</a><nav aria-label="Main"><a href="index.html" aria-current="page">Home</a><a href="funstuff.html">Fun Stuff</a></nav></header>
 <main class="home">
+<div id="mn-bar"><p id="mn-hrl">Pick of the hour</p><div id="mn-nav"><button type="button" data-step="-1" aria-label="Previous widget">&#8249;</button><div id="mn-dots"></div><button type="button" data-step="1" aria-label="Next widget">&#8250;</button></div></div>
+<div id="mn-ph"></div>
+<div id="mn"><section class="pn pn-where" data-cat="where"><div class="pn-top"><button type="button" class="pn-q" data-go="where">Where?</button><span class="pn-dots" aria-hidden="true"></span></div><div class="pn-track"><button type="button" class="pn-sl" data-go="where"><span class="pn-body"><span class="pn-v">Cameras, space and radio</span></span></button></div></section><section class="pn pn-when" data-cat="when"><div class="pn-top"><button type="button" class="pn-q" data-go="when">When?</button><span class="pn-dots" aria-hidden="true"></span></div><div class="pn-track"><button type="button" class="pn-sl" data-go="when"><span class="pn-body"><span class="pn-v">Calendars and elections</span></span></button></div></section><section class="pn pn-what" data-cat="what"><div class="pn-top"><button type="button" class="pn-q" data-go="what">What?</button><span class="pn-dots" aria-hidden="true"></span></div><div class="pn-track"><button type="button" class="pn-sl" data-go="what"><span class="pn-body"><span class="pn-v">Animals, sounds and songs</span></span></button></div></section><section class="pn pn-much" data-cat="much"><div class="pn-top"><button type="button" class="pn-q" data-go="much">How much?</button><span class="pn-dots" aria-hidden="true"></span></div><div class="pn-track"><button type="button" class="pn-sl" data-go="much"><span class="pn-body"><span class="pn-v">People and sunlight</span></span></button></div></section></div>
+<div id="mn-list"></div>
+<script>(()=>{
+if(!document.documentElement.classList.contains('mob'))return;
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const perm=(seed,n)=>{const r=rng(seed),a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* one widget leads each hour (never the same as the hour before); the rest of this hour's order follows it in the swipe row */
+const POOL=['sr','iss','eq','sm','rd','wx','sw','cell','clockcell','an','ipa','fs','yt','hu','wk','emp','wv'];
+const raw=h=>perm(h*7919+101,POOL.length).map(i=>POOL[i]);
+const hourNo=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*-6e4)/36e5);
+const order=h=>{const o=raw(h),prev=raw(h-1)[0];if(o[0]===prev)o.push(o.shift());return o};
+window.mpgHome={hourNo,order};
+/* hold the space the leading widget will need, and put the categories in today's order, before anything is drawn */
+const DEF={wv:470,rd:405,emp:600,wk:780,sw:390,cell:640,yt:330,fs:118,wx:395,clockcell:420,hu:282,ipa:290,an:250,sm:520,iss:420,eq:600,sr:450};
+document.getElementById('mn-ph').style.height=DEF[order(hourNo())[0]]+'px';
+const p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>{p[x.type]=x.value});
+const day=Math.floor(Date.UTC(+p.year,+p.month-1,+p.day,+p.hour-4)/864e5);
+const y=perm((day-1)*7919+13,4);let q=perm(day*7919+13,4),s=1;while(q.every((x,i)=>x===y[i])&&s<9)q=perm(day*7919+13+s++,4);
+const nav=document.getElementById('mn'),cards=[...nav.children];q.forEach(i=>nav.appendChild(cards[i]));
+})();</script>
+
 <section class="qt" aria-label="Quote of the hour"><p class="cap"><span class="cl">Quote of the hour<button class="hint" type="button" aria-label="About the quote of the hour" data-tip="A new quote every hour, on the hour. Reload within the same hour and you will see the same one.">?</button></span></p><div class="qrow"><i></i><blockquote id="qtext"></blockquote><i></i></div><p class="qname" id="qname"></p></section>
 <div class="pair">
 <a class="wr" id="wr" href="https://mpg603.substack.com" aria-labelledby="wr-h">
@@ -952,6 +1070,14 @@ new MutationObserver(()=>{if(D)renderAll()}).observe(document.documentElement,{a
 @keyframes empSway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
 @media(prefers-reduced-motion:reduce){.emp-bunt .f{animation:none}.emp-tg .k,.emp-tg .k::after{transition:none}}
 #emp .hint{top:38px}
+@media(max-width:759px){
+ .emp-lg{font-size:13px;color:#dbe5fb;gap:8px 14px}
+ .emp-tg{font-size:13px;padding:7px 6px 7px 12px}
+ .emp-cap{font-size:14px;color:#dbe5fb;min-height:38px;margin-top:7px}
+ .emp-w{font-size:13.5px;color:#cfdcf7}
+ .emp-of{font-size:13px;color:#cfdcf7}
+ .emp-u,.emp-sl{font-size:11.5px;color:#cfdcf7}
+}
 </style>
 <h2 class="nc-h" id="emp-h">The Sun Never Sets on the British Empire</h2>
 <button class="hint" id="emp-q" type="button" aria-expanded="false" aria-label="About this" data-tip="">?</button>
@@ -1875,26 +2001,27 @@ async function poll(){
     const keep=S&&S.code,keepPl=S&&S.pl;
     S={at:now,lat,lon,alt:+j.altitude,vel:+j.velocity,dir,u,li,code:keep,pl:keepPl};
     sec.hidden=false;sec.dataset.gone='';tried=0;
-    show();text();window.dispatchEvent(new Event('resize'));   /* paint first, name the place after */
+    show();text();resized();   /* paint first, name the place after */
     if(!lastCode||now-lastCode>20000||Math.hypot(lat-lastLat,lon-lastLon)>8){
       lastCode=now;lastLat=lat;lastLon=lon;
       let code='';try{const c=await fetch('https://api.wheretheiss.at/v1/coordinates/'+lat.toFixed(4)+','+lon.toFixed(4));const cj=await c.json();code=cj.country_code}catch(e){}
       where(code,null);
       place(lat,lon).then(pl=>{if(pl&&S&&S.lat===lat){S.pl=pl;show()}});
     }else show();
-    text();window.dispatchEvent(new Event('resize'));
+    text();resized();
   }catch(e){
     if(!S&&++tried>=2){sec.dataset.gone="1"}
   }
   busy=0;
 }
-function frame(ts){draw(Date.now());requestAnimationFrame(frame)}
+/* tell the page only when this card really changed height */
+var tallWas=0;function resized(){const h=sec.hidden?0:sec.offsetHeight;if(h!==tallWas){tallWas=h;dispatchEvent(new Event('mpg:layout'))}}
 try{   /* the last known position paints the card at once; the first live fix replaces it */
   const c=JSON.parse(localStorage.getItem('mpg-iss')||'null');
   if(c&&Date.now()-c.at<40*60000&&isFinite(c.lat)&&isFinite(c.lon)){
     const u=phase(c.lat,c.dir);
     S={at:c.at,lat:c.lat,lon:c.lon,alt:c.alt,vel:c.vel,dir:c.dir,u,li:Math.atan2(Math.cos(INC)*Math.sin(u),Math.cos(u))/RAD,code:c.code||'',pl:c.pl||null,cached:1};
-    sec.hidden=false;sec.dataset.gone='';show();text();window.dispatchEvent(new Event('resize'))}
+    sec.hidden=false;sec.dataset.gone='';show();text();resized()}
 }catch(e){}
 poll();setInterval(poll,10000);setInterval(text,30000);
 mpgLoop(sec,()=>draw(Date.now()));
@@ -1925,7 +2052,7 @@ new MutationObserver(()=>{if(S){show();text()}}).observe(document.documentElemen
 .rd-l1{display:flex;align-items:center;gap:7px;min-height:22px}
 .rd-flag{flex:none;display:inline-flex;align-items:center;font-size:17px;line-height:1}
 .rd-flag img{width:24px;height:17px;object-fit:cover;border-radius:2px;display:block;box-shadow:0 0 0 1px rgba(255,255,255,.3)}
-.rd-country{flex:1;min-width:0;font:800 clamp(16px,5.2cqw,20px)/1.15 var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-country{flex:1;min-width:0;font:800 clamp(15px,5cqw,20px)/1.12 var(--ui);overflow-wrap:anywhere;text-wrap:balance}
 .rd-time{flex:none;font:700 13px/1 var(--ui);font-variant-numeric:tabular-nums}
 .rd-time:empty{display:none}
 .rd-ctx{margin:2px 0 0;min-height:1.3em;font:700 11.5px/1.3 var(--ui);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.95}
@@ -2309,6 +2436,7 @@ setTimeout(load,1500);setInterval(load,36e5);
 .sr-nav:disabled{opacity:.3;cursor:default}
 .sr-nav svg,.sr-shuf svg{width:17px;height:17px;flex:none}
 .sr-place{margin:0;font:600 22px/1.2 var(--text);white-space:nowrap;overflow:hidden}
+@media(max-width:759px){.sr-place,.sr-spot{white-space:normal;overflow:visible;overflow-wrap:anywhere;text-wrap:balance}}
 .sr-place a{color:inherit;text-decoration:none}.sr-place a:hover{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}
 .sr-spot{margin:3px 0 0;font:400 14px/1.35 var(--ui);color:var(--muted);white-space:nowrap;overflow:hidden}
 .sr-time{margin:6px 0 0;font:700 11px/1.3 var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
@@ -2316,6 +2444,7 @@ setTimeout(load,1500);setInterval(load,36e5);
 .sr-foot a{color:inherit}.sr-links{display:flex;gap:14px}.sr-links a{font:700 13px/1 var(--ui);color:var(--ink);text-decoration:none;white-space:nowrap}.sr-links a:hover{text-decoration:underline}
 @media(prefers-reduced-motion:no-preference){.sr-frame img{animation:srin .5s ease}}
 @keyframes srin{from{opacity:.2}to{opacity:1}}
+@media(max-width:759px){#sr .sr-place,#sr .sr-spot{white-space:normal;overflow:visible}}
 </style>
 <h2 class="nc-h" id="sr-h">Somewhere, Right Now</h2>
 <button class="hint" id="sr-q" type="button" aria-expanded="false" aria-label="About this" data-tip="A camera somewhere in the world. It changes every 15 minutes, or press Shuffle.">?</button>
@@ -2830,13 +2959,13 @@ const ymd=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString(
 const ORDER=(()=>{let a=0x9e3779b9;const r=()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},o=POOL.slice();for(let i=o.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o})();   /* a fresh shuffle of the whole collection: every calendar comes up once before any repeats */
 const id=PIN[ymd]||ORDER[((day%ORDER.length)+ORDER.length)%ORDER.length],c=document.getElementById('cell'),to='calendars.html';
 c.innerHTML='<div class="chead">Calendar of the day <button class="hint" type="button" aria-label="About the calendar of the day" data-tip="A new calendar every day, picked at random from the collection. Tap the card to see all of them, or use the shuffle button for another.">?</button></div>';
-const f=document.createElement('iframe');f.setAttribute('aria-label',id);f.src='widgets/'+id+'.html?embed=1&v=1797733000&dial='+DIAL;f.style.height=(H[id]||420)+'px';
+const f=document.createElement('iframe');f.setAttribute('aria-label',id);f.src='widgets/'+id+'.html?embed=1&v=1798130000&dial='+DIAL;f.style.height=(H[id]||420)+'px';
 c.appendChild(f);addEventListener('message',e=>{if(e.source===f.contentWindow&&e.data&&e.data.type==='calendar:height')f.style.height=e.data.height+'px'});
 let cur=id;c.insertAdjacentHTML('beforeend','<a class="hit" href="'+to+'" aria-label="See all calendars, starting at '+id+'"></a><a class="more" href="'+to+'">See all calendars →</a>');
 const btn=document.createElement('button');btn.type='button';btn.className='shuf';btn.setAttribute('aria-label','Show a different calendar');
 btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>';
 let deck=[];btn.addEventListener('click',()=>{if(!deck.length){deck=POOL.filter(x=>x!==cur);for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}}
-cur=deck.pop();f.setAttribute('aria-label',cur);f.style.height=(H[cur]||420)+'px';f.src='widgets/'+cur+'.html?embed=1&v=1797733000&dial='+DIAL;c.querySelector('.hit').setAttribute('aria-label','See all calendars, starting at '+cur)});
+cur=deck.pop();f.setAttribute('aria-label',cur);f.style.height=(H[cur]||420)+'px';f.src='widgets/'+cur+'.html?embed=1&v=1798130000&dial='+DIAL;c.querySelector('.hit').setAttribute('aria-label','See all calendars, starting at '+cur)});
 c.appendChild(btn);
 </script>
 <script>(()=>{
@@ -2906,12 +3035,14 @@ function render(){
   // the three longest waits, shown soonest first like the real countdown signs; a row whose train has left drops off the top until the next snapshot
   const rows=snap?rowsOf(snap).slice().sort((a,b)=>b.departure_epoch-a.departure_epoch).slice(0,3).reverse().filter(w=>w.departure_epoch>now):[];
   const stale=!snap||now-snap.oldest_feed_epoch>MAX_FEED_AGE||snap.generated_epoch-now>CLOCK_SKEW||!rows.length;
-  if(stale){list.hidden=true;s.textContent=snap?'Subway data temporarily unavailable':(tried||!URL_?'Subway data unavailable':'Loading subway data…');shown='';snapRules();return}
+  const say=v=>{if(s.textContent!==v){s.textContent=v;return true}return false};
+  if(stale){const was=list.hidden;list.hidden=true;shown='';if(say(snap?'Subway data temporarily unavailable':(tried||!URL_?'Subway data unavailable':'Loading subway data…'))||!was)snapRules();return}
   const mins=rows.map(w=>Math.max(1,Math.ceil((w.departure_epoch-now)/60))),key=snap.generated_epoch+'|'+mins.join(',');
-  if(key!==shown){shown=key;list.replaceChildren(...rows.map((w,i)=>rowEl(w,mins[i])))}
+  let changed=list.hidden;
+  if(key!==shown){changed=true;shown=key;list.replaceChildren(...rows.map((w,i)=>rowEl(w,mins[i])))}
   list.hidden=false;
-  s.textContent=demo?'Design preview · example data':'Updated '+Math.max(0,Math.floor((now-snap.generated_epoch)/60))+' min ago';
-  snapRules();
+  if(say(demo?'Design preview · example data':'Updated '+Math.max(0,Math.floor((now-snap.generated_epoch)/60))+' min ago'))changed=true;
+  if(changed)snapRules();
 }
 async function refresh(){
   if(demo||busy||!URL_)return;busy=true;
@@ -3049,7 +3180,7 @@ function pick(){
 function say(t){msg.textContent=t||'';msg.hidden=!t}
 function ratioOf(r,note){return r&&isFinite(r)&&r>1&&r<2.2?r:16/9}
 /* ---------- play cover: a click inside YouTube's frame is invisible to the page, so the first play goes through our own button ---------- */
-const EGG='dQw4w9WgXcQ',REMOVED=new Set(['BkI6tKFMETE','3z_gcxG2Z0o','szGxq3pvJPQ','sdUUx5FdySs','dL-VrVlv3Xo','l6p6bCyoDYI','biGJ_5t30Lk','t8ZGAzsGi2s','dQw4w9WgXcQ','B8lhc96XgoU','YL0ymDtGN4c']),EGGKEY='mpg-yt-egg';
+const EGG='dQw4w9WgXcQ',EGGKEY='mpg-yt-egg';
 let ready=false,wanted=false,egg=false;
 const cover=document.createElement('button');cover.type='button';cover.className='yt-play';cover.hidden=true;cover.setAttribute('aria-label','Play video');frame.appendChild(cover);
 /* one eligible click in 200, at most once per tab session; if the tab can't remember that, it never happens */
@@ -3126,7 +3257,7 @@ function plain(id){
 }
 next.addEventListener('click',()=>{autoLeft=0;if(!pick()){tried.clear()}say('');show(pick())});
 fetch('youtube-videos.json',{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()).then(list=>{
-  const seen=new Set();vids=(Array.isArray(list)?list:[]).map(x=>typeof x==='string'?x:x&&x.id).filter(i=>typeof i==='string'&&RE.test(i)&&!REMOVED.has(i)&&!seen.has(i)&&seen.add(i));
+  const seen=new Set();vids=(Array.isArray(list)?list:[]).map(x=>typeof x==='string'?x:x&&x.id).filter(i=>typeof i==='string'&&RE.test(i)&&!seen.has(i)&&seen.add(i));
   if(!vids.length)return;
   show(pick());
 }).catch(()=>{});
@@ -3209,7 +3340,11 @@ cell.addEventListener('load',e=>{
 },true);
 })();
 </script>
-<script src="clocks/home.js?v=5"></script><script src="mobile.js?v=16"></script><script src="quake.js?v=2"></script><script>
+<style>.pair>.rest *,.pair>.rest *::before,.pair>.rest *::after{animation-play-state:paused!important}</style><script>
+/* Looping decorations (bunting, live dots) rest while their card is off screen. */
+if('IntersectionObserver' in window)setTimeout(()=>{const io=new IntersectionObserver(l=>l.forEach(e=>e.target.classList.toggle('rest',!e.isIntersecting)));document.querySelectorAll('.pair>*').forEach(e=>io.observe(e))},0);
+</script>
+<script src="clocks/home.js?v=6"></script><script src="mobile.js?v=17"></script><script src="quake.js?v=2"></script><script>
 /* Every "?" button sits the same distance (15px) from its card's top-right corner, whatever the heading looks like. */
 (()=>{
 let raf=0;
@@ -3227,7 +3362,7 @@ function align(){
 const go=()=>{if(!raf)raf=requestAnimationFrame(align)};
 ['resize','mpg:layout','load'].forEach(e=>addEventListener(e,go));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);
-new MutationObserver(go).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','lang']});
+new MutationObserver(list=>{if(list.some(m=>m.type==='attributes'||[...m.addedNodes].some(n=>n.nodeType===1&&!n.closest('svg,.sw-list,#mn'))))go()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','lang']});
 go();
 })();
 </script><script>

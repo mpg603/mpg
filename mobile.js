@@ -6,7 +6,6 @@ const mq=matchMedia('(max-width:759px)');
 if(!mq.matches)return;
 const root=document.documentElement,$=i=>document.getElementById(i),home=document.querySelector('.home'),pair=document.querySelector('.pair');
 if(!home||!pair)return;
-root.classList.add('mob');
 mq.addEventListener('change',e=>{if(!e.matches)location.reload()});
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const es=()=>(root.lang||'').startsWith('es');
@@ -35,12 +34,11 @@ const tx=id=>read($(id)).join(' ');
 const frameDoc=id=>{const f=$(id)&&$(id).querySelector('iframe');try{return f&&f.contentDocument&&f.contentDocument.body?f.contentDocument:null}catch(e){return null}};
 const fq=(id,sels)=>{const d=frameDoc(id);if(!d)return '';for(const s of sels.split('|')){const e=d.querySelector(s);const t=e&&clean(e.textContent);if(t)return t}return ''};
 const fre=(id,re)=>{const d=frameDoc(id);if(!d)return '';const m=clean(d.body.innerText||d.body.textContent).match(re);return m?m[0]:''};
-const localTime=()=>new Intl.DateTimeFormat(es()?'es':'en',{hour:'numeric',minute:'2-digit'}).format(new Date());
 const localDate=()=>new Intl.DateTimeFormat(es()?'es':'en',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
-const clockNow=()=>fq('clockcell','#sub|#time|#readout|#digital')||fre('clockcell',/\b\d{1,2}:\d{2}(?::\d{2})?\s?(?:[ap]\.?m\.?)?/i)||'';
-const clockName=()=>fq('clockcell','h1')||'';
 const calName=()=>fq('cell','.sf-name|h1|h2')||'';
-const calDate=()=>fq('cell','.primary|#stamp')||'';
+const calDate=()=>fq('cell','.primary')||'';
+const CLOCKS={classic:['A classic dial','Esfera clásica'],'24-hour':['A 24-hour dial','Esfera de 24 horas'],french:['French Revolutionary time','Hora revolucionaria francesa'],beat:['Internet beats','Tiempo Internet'],catalan:['Catalan quarter-hours','Cuartos a la catalana'],'binary-columns':['Time in binary','La hora en binario'],'binary-watch':['A binary watch','Reloj binario'],'binary-shapes':['Binary in shapes','Binario en formas'],bell:['Time told by bells','La hora a campanadas'],unix:['Seconds since 1970','Segundos desde 1970'],ethiopian:['Ethiopian time','Hora etíope'],swahili:['Swahili time','Hora suajili'],mars:['What time is it on Mars?','¿Qué hora es en Marte?'],thai:['The Thai six-hour clock','El reloj tailandés de seis horas'],hex:['Hexadecimal time','Hora hexadecimal'],sidereal:['Time by the stars','La hora según las estrellas'],molossia:['Molossia Standard Time','Hora oficial de Molossia']};
+const clockId=()=>{const f=$('clockcell')&&$('clockcell').querySelector('iframe'),m=f&&/clocks\/([\w-]+)\.html/.exec(f.getAttribute('src')||'');return m&&CLOCKS[m[1]]?m[1]:''};
 const camId=()=>{const a=[...document.querySelectorAll('#sr a')].map(x=>x.href).join(' ');const m=a.match(/[?&]v=([\w-]{11})/)||a.match(/youtu\.be\/([\w-]{11})/);return m?m[1]:''};
 const camImg=()=>{const i=document.querySelector('#sr img');return i&&i.src&&/^https:/.test(i.src)?i.src:''};
 
@@ -50,7 +48,8 @@ const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.i
 const perm=(seed,n)=>{const r=rng(seed),a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const order=(()=>{const y=perm((dayNo-1)*7919+13,CATS.length);let p=perm(dayNo*7919+13,CATS.length),s=1;while(p.every((x,i)=>x===y[i])&&s<9)p=perm(dayNo*7919+13+s++,CATS.length);return p})();
 
-/* ---------- what each tile can show: one candidate per widget, the day picks which ---------- */
+let ytN=0;fetch('youtube-videos.json').then(r=>r.json()).then(l=>{ytN=l.length}).catch(()=>{});
+/* ---------- what each category card can preview. Time of day is never used: a phone already shows it. ---------- */
 const imgOf=sel=>{const i=document.querySelector(sel);const u=i&&!i.hidden&&i.getAttribute('src');return u&&/^https:/.test(i.src)?i.src:''};
 const first=(id,sel)=>{const e=$(id)&&$(id).querySelector(sel);return e?clean(e.textContent):''};
 const longestWait=()=>{const l=$('sw-list');if(!l||l.hidden||!l.lastElementChild)return null;const li=l.lastElementChild,g=c=>{const e=li.querySelector(c);return e?clean(e.textContent):''},n=g('.sw-n'),svg=li.querySelector('.sw-bul'),r=svg?(svg.getAttribute('aria-label')||'').replace(/\s*train$/i,''):'';return /^\d+$/.test(n)?{n,st:g('.sw-st'),to:g('.sw-de'),r}:null};
@@ -72,121 +71,121 @@ const ICON={
  rd:()=>'<rect x="4" y="15" width="44" height="31" rx="7" fill="currentColor"/><path d="M33 15 44 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><rect x="26" y="21" width="17" height="8" rx="2" fill="#ffe0a0"/><g fill="#fffdf8" opacity=".85"><circle cx="12" cy="24" r="1.6"/><circle cx="18" cy="24" r="1.6"/><circle cx="12" cy="30" r="1.6"/><circle cx="18" cy="30" r="1.6"/><circle cx="12" cy="36" r="1.6"/><circle cx="18" cy="36" r="1.6"/></g><circle cx="38" cy="37" r="5" fill="#e7793c"/>',
  hu:()=>'<circle cx="26" cy="15" r="8.5" fill="currentColor"/><path d="M8 47c0-11 8-17.5 18-17.5S44 36 44 47z" fill="currentColor"/>'};
 const symHTML=x=>{if(!x||x.img||x.kind==='ipa'||!ICON[x.id])return '';let h='';try{h=ICON[x.id](x)}catch(e){}return h?'<svg class="pn-sym" data-sym="'+x.id+'" viewBox="0 0 52 52" aria-hidden="true">'+h+'</svg>':''};
-const clockHM=()=>{const m=/(\d{1,2}):(\d{2})/.exec(clockNow()||'');if(m)return[+m[1]%24,+m[2]];const d=new Date();return[d.getHours(),d.getMinutes()]};
+const clockHM=()=>{const d=new Date();return[d.getHours(),d.getMinutes()]};
 const setHands=svg=>{const [h,m]=clockHM(),a=svg.querySelector('.h-h'),b=svg.querySelector('.h-m');if(a)a.setAttribute('transform','rotate('+((h%12)*30+m*.5)+' 26 26)');if(b)b.setAttribute('transform','rotate('+(m*6)+' 26 26)')};
 const C={
- sr:()=>{if(!avail('sr'))return null;const id=camId(),img=camImg(),place=tx('sr-place');if(!place||!(id||img))return null;
-   return{id:'sr',k:es()?'Cámara web':'Webcam',v:place,s:tx('sr-spot'),img:id?'https://i.ytimg.com/vi/'+id+'/hqdefault_live.jpg':img,live:'tag'}},
+ sr:()=>{if(!avail('sr'))return null;const id=camId(),img=camImg(),place=tx('sr-place');if(!place)return null;
+   return{id:'sr',k:es()?'Cámara en directo':'Live webcam',v:place,s:tx('sr-spot'),img:id?'https://i.ytimg.com/vi/'+id+'/hqdefault_live.jpg':img}},
  iss:()=>{if(!avail('iss'))return null;const v=tx('iss-over')||tx('iss-reg');return v?{id:'iss',k:es()?'Estación espacial':'Space station',v,s:es()?'Pasando por encima ahora':'Passing overhead now'}:null},
  eq:()=>{if(!avail('eq'))return null;const v=tx('eq-big');return v?{id:'eq',k:es()?'Terremotos':'Earthquakes',v,s:''}:null},
  rd:()=>{if(!avail('rd'))return null;const w=document.getElementById('rd'),v=(w&&w.dataset.where)||tx('rd-country'),s=tx('rd-station');return v&&v!=='—'?{id:'rd',k:es()?'Radio en algún lugar':'Radio somewhere',v,s}:null},
  sm:()=>{if(!avail('sm'))return null;const v=tx('sm-place');return v?{id:'sm',k:es()?'Noticias locales':'Local news',v,s:first('sm','.sm-title'),img:imgOf('#sm-img')}:null},
  wx:()=>{const v=first('wx','.wx-value'),k=first('wx','.wx-label');return avail('wx')&&v&&k?{id:'wx',k:(es()?'Extremos del mundo · ':'World extremes · ')+k,v,s:first('wx','.wx-place')}:null},
  sw:()=>{const w=avail('sw')&&longestWait();if(!w)return null;const to=/^to\s/i.test(w.to)?w.to:(es()?'Hacia ':'To ')+w.to;return{id:'sw',kind:'sw',k:es()?'La espera más larga en Nueva York':'Longest wait in New York City',v:w.n+' min',s:w.st?w.st+(w.to?' · '+to:''):to,r:w.r}},
- cell:()=>{if(!avail('cell'))return null;const v=calName()||'';return v?{id:'cell',k:es()?'Calendario del día':'Calendar of the day',v,s:calDate()||localDate()}:null},
- clockcell:()=>{if(!avail('clockcell'))return null;const n=clockName(),v=clockNow()||localTime();return{id:'clockcell',k:n?n+(es()?' · reloj del día':' · clock of the day'):(es()?'Reloj del día':'Clock of the day'),v,s:calDate()||localDate(),live:'time'}},
+ cell:()=>{if(!avail('cell'))return null;const n=calName(),d=calDate();return n&&d?{id:'cell',k:es()?'Hoy en el calendario · '+n:'Today on the '+n+' calendar',v:d,s:es()?'Un calendario distinto cada día':'A different calendar every day'}:null},
+ clockcell:()=>{const id=clockId();return avail('clockcell')&&id?{id:'clockcell',k:es()?'El reloj de hoy':"Today's clock",v:CLOCKS[id][es()?1:0],s:es()?'Otra manera de decir la hora':'Another way to tell the time'}:null},
  an:()=>{const v=tx('an-n');return avail('an')&&v?{id:'an',kind:'an',k:es()?'Animal nuevo':'Newest animal',v,s:tx('an-k'),img:imgOf('#an-img')}:null},
  ipa:()=>{const v=tx('ipa-sym');return avail('ipa')&&v?{id:'ipa',kind:'ipa',k:es()?'Sonido del día':'Sound of the day',v,s:tx('ipa-name')}:null},
  fs:()=>{const v=tx('fs-t');return avail('fs')&&v?{id:'fs',kind:'fs',k:es()?'Última primera escucha':'Latest first spin',v,s:tx('fs-a'),img:imgOf('#fs-cover img')}:null},
  wk:()=>{const v=tx('wk-n');return avail('wk')&&v&&v!=='—'?{id:'wk',kind:'hu',k:es()?'Ediciones en Wikipedia, desde siempre':'Wikipedia edits, ever',v,s:es()?'en todos los idiomas, contando en directo':'in every language, counting live',live:'wk'}:null},
- emp:()=>{const v=tx('emp-km');return avail('emp')&&v&&v!=='—'?{id:'emp',kind:'hu',k:es()?'Luz del sol en el Imperio Británico':'Sunlight on the British Empire',v,s:es()?'con sol ahora mismo, y el contador desde el último ocaso':'in sunlight right now, plus the count since its last sunset',live:'emp'}:null},
+ emp:()=>{const v=tx('emp-km');return avail('emp')&&v&&v!=='—'?{id:'emp',kind:'hu',k:es()?'Luz del sol en el Imperio Británico':'Sunlight on the British Empire',v,s:es()?'con sol ahora mismo':'in sunlight right now',live:'emp'}:null},
  wv:()=>{if(!avail('wv'))return null;const v=first('wv','.wv-when').replace(/\u00a0/g,'').trim(),c=first('wv','.wv-c'),ty=first('wv','.wv-type');return v&&c?{id:'wv',k:es()?'El mundo vota · próxima elección':'The World Votes · next election',v,s:c+(ty?' · '+ty:'')}:null},
- hu:()=>{const v=tx('hu-now');return avail('hu')&&v?{id:'hu',kind:'hu',k:es()?'Humanos vivos ahora':'Humans alive right now',v,s:tx('hu-ever')?tx('hu-ever')+(es()?' han nacido en total':' ever born'):'',live:'hu'}:null}};
-/* the tiles' candidates: the page's own widgets (yt has no tile), in page order; a widget on two pages is only featured once per day */
-const cand=Object.fromEntries(CATS.map(c=>[c.k,c.ids.filter(i=>C[i])]));
-function feature(c,used){const ci=CATS.indexOf(c),ids=cand[c.k],n=ids.length;
- for(let j=0;j<n;j++){const id=ids[(dayNo+ci+j)%n];if(used.has(id))continue;let x=null;try{x=C[id]()}catch(e){}if(x){used.add(id);return x}}
- return{id:'',k:'',v:es()?'Toca para explorar':'Tap to explore',s:''}}
+ hu:()=>{const v=tx('hu-now');return avail('hu')&&v?{id:'hu',kind:'hu',k:es()?'Humanos vivos ahora':'Humans alive right now',v,s:tx('hu-ever')?tx('hu-ever')+(es()?' han nacido en total':' ever born'):'',live:'hu'}:null},
+ yt:()=>avail('yt')?{id:'yt',k:'¡Que viva YouTube!',v:ytN?(es()?ytN+' vídeos del viejo internet':ytN+' old internet videos'):(es()?'Vídeos del viejo internet':'Old internet videos'),s:es()?'Uno distinto en cada visita':'A different one every visit'}:null};
+/* Where? and How much? open on the webcam and the population. When? and What? open on a different preview each day. */
+const PREV={where:['sr','iss','sm','eq','rd'],when:['wv','cell','sw','clockcell'],what:['an','fs','ipa','yt'],much:['hu','emp','wk','wx']};
+const startAt=c=>(dayNo+CATS.indexOf(c))%(c.k==='when'?3:c.k==='what'?PREV[c.k].length:1);
+const lead=c=>PREV[c.k][startAt(c)];
+const previews=c=>{const l=PREV[c.k],n=l.length,start=startAt(c),out=[];
+ for(let j=0;j<n;j++){const id=l[(start+j)%n];let x=null;try{x=C[id]()}catch(e){}if(x)out.push(x)}return out};
 
-/* ---------- styles ---------- */
-const css=document.createElement('style');
-css.textContent=`
-html.mob{--paper:#f6f2e7;--rule:rgba(23,23,23,.11)}
-html.mob .home{display:flex;flex-direction:column;padding:0 14px calc(36px + env(safe-area-inset-bottom))}
-html.mob #mn{order:1}html.mob .pair{order:2}html.mob .home>.qt{order:3}
-#mn{display:block;margin:10px 0 0}
-#mn button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-#mn .pn{position:relative;display:block;width:100%;min-height:124px;margin:0 0 14px;padding:0;border:0;border-radius:24px;overflow:hidden;text-align:left;cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.2,1),filter .2s}
-#mn .pn:active{transform:scale(.975);filter:brightness(.96)}
-#mn .pn-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#mn .pn.has-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,12,10,.5) 0%,rgba(6,12,10,.04) 40%,rgba(6,12,10,.82) 100%)}
-#mn .pn-in{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:space-between;gap:10px;box-sizing:border-box;min-height:124px;padding:14px 18px 14px}
-#mn .pn-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-#mn .pn-q{font:600 20px/1 var(--text);letter-spacing:-.01em}
-#mn .pn-tag{font:700 10.5px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;opacity:.9}
-#mn .pn-tag i{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#ff5a4d;vertical-align:1px;animation:mn-pulse 1.8s ease-in-out infinite}
-#mn .pn-k{display:block;margin-bottom:5px;font:700 10px/1.2 var(--ui);letter-spacing:.15em;text-transform:uppercase;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#mn .pn-v{display:block;font:400 21px/1.18 var(--text);letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#mn .pn-s{display:block;margin-top:3px;font:400 12.5px/1.35 var(--ui);opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#mn .pn-s:empty{display:none}
-#mn .pn.has-img .pn-q,#mn .pn.has-img .pn-body{text-shadow:0 1px 10px rgba(0,0,0,.45)}
-#mn .pn[data-kind=an] .pn-v{font-style:italic}
-#mn .pn[data-kind=hu] .pn-v{font-size:28px;font-weight:300}
-#mn .pn[data-kind=ipa] .pn-v{position:absolute;right:20px;bottom:12px;max-width:40%;font-size:58px;line-height:1;overflow:visible;text-overflow:clip}
-#mn .pn[data-kind=ipa] .pn-body{padding-right:90px}
-#mn .pn-where{color:#fff;background:#1d3540}
-#mn .pn[data-kind=sw]{background:#1b1c1e;color:#f2f2ef;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;box-shadow:inset 0 0 0 1px #2c2d30}
-#mn .pn[data-kind=sw] .pn-k,#mn .pn[data-kind=sw] .pn-v,#mn .pn[data-kind=sw] .pn-s,#mn .pn[data-kind=sw] .pn-q{font-family:inherit}
-#mn .pn[data-kind=sw] .pn-q{font-weight:700;letter-spacing:.03em;text-transform:uppercase;font-size:17px}
-#mn .pn[data-kind=sw] .pn-v{font-size:34px;font-weight:700;line-height:1;letter-spacing:-.01em;margin-top:2px}
-#mn .pn[data-kind=sw] .pn-s{margin-top:7px;color:#b9b9b4;opacity:1}
-#mn .pn[data-kind=sw] .pn-body{padding-right:72px}
-#mn .pn-sym{position:absolute;right:18px;bottom:16px;width:52px;height:52px;z-index:1}
-#mn .pn-where .pn-sym{color:#cfe6ee}#mn .pn-when .pn-sym{color:#171717}#mn .pn-what .pn-sym{color:#d5e5a8}#mn .pn-much .pn-sym{color:#efc29b}
-#mn .pn[data-sym] .pn-body{padding-right:72px}
-#mn .pn-bul{position:absolute;right:18px;bottom:16px;width:52px;height:52px;z-index:1}
-#mn .pn[data-kind=sw] .pn-bul text{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
-#mn .pn-when{background:#fffdf8;color:#171717;box-shadow:inset 0 0 0 1px var(--rule)}
-#mn .pn-when .pn-q{color:#b8452c}
-#mn .pn-what{background:#26331f;color:#eef2e1}
-#mn .pn-what .pn-q{color:#d5e5a8}
-#mn .pn-much{background:#2d1f18;color:#f8ece0}
-#mn .pn-much .pn-q{color:#efc29b}
-#mn .pn-where .pn-q{color:#fff}
-.mn-ex{position:fixed;z-index:60;overflow:hidden;pointer-events:none;will-change:top,left,width,height}
-.mn-ex img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.mn-ex i{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,12,10,.5) 0%,rgba(6,12,10,.04) 40%,rgba(6,12,10,.82) 100%)}
-.mn-ex b{position:absolute;left:18px;top:14px;font:600 20px/1 var(--text);letter-spacing:-.01em}
-#mn .mn-back{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:0 0 0 -4px;padding:0 12px 0 4px;border:0;background:none;color:var(--muted);font:700 15px/1 var(--ui);cursor:pointer}
-#mn .mn-back span{font:400 26px/1 var(--ui);margin-top:-3px}
-#mn .mn-back:active{opacity:.55}
-#mn .mn-hd{margin:0 0 16px}
-#mn .mn-k{display:block;font:700 11px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase}
-#mn .mn-h{margin:8px 0 6px;font:600 30px/1.05 var(--text);letter-spacing:-.015em}
-#mn .mn-sub{margin:0;font:400 14px/1.4 var(--ui);color:var(--muted)}
-html.mob .pair{margin:2px 0 0;width:100%;max-width:none}
-html.mob[data-mv=home] .pair{margin:6px 0 0}
-html.mob .pair>.m-on{margin:0 auto;max-width:520px}
-html.mob[data-mv=home] .pair{display:contents!important}
-html.mob[data-mv=home] .pair>.m-on{width:100%;box-sizing:border-box;order:2}
-html.mob[data-mv=home] .pair>.m-on.m-hr{order:0;margin:10px auto 0}
-#mn-hrl{display:none;order:0;margin:14px 2px 0;font:700 10.5px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-html.mob[data-mv=home] #mn-hrl.on{display:block}
-html.mob[data-mv=list] .pair{display:flex!important;flex-direction:column;gap:14px;margin:0}
-html.mob[data-mv=list] .pair>.m-on{width:100%;max-width:none;margin:0}
-html.mob .qt{margin:26px 0 0;padding:18px 0 0;border-top:1px solid var(--rule)}
-html.mob .qt #qtext{font-size:17px;line-height:1.45}
-html.mob .top{padding:14px 14px 0}
-html.mob .xp,html.mob .xp-top,html.mob .xp-next{display:none!important}
-@keyframes mn-pulse{50%{opacity:.35}}
-@media(prefers-reduced-motion:reduce){#mn .pn{transition:none}#mn .pn-tag i{animation:none}}
-`;
-document.head.appendChild(css);
-const nav=document.createElement('div');nav.id='mn';home.insertBefore(nav,pair);
-const hrl=document.createElement('p');hrl.id='mn-hrl';home.insertBefore(hrl,pair);
-/* one widget picked at random each hour sits above the four questions. The pick is fixed by the clock hour (same for every visit within it), never repeats last hour's, and skips widgets already featured in a tile. */
-const POOL=['sr','iss','eq','sm','rd','wx','sw','cell','clockcell','an','ipa','fs','yt','hu','wk','emp','wv'];
-const hourNo=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*-6e4)/36e5);
-const hourOrder=h=>perm(h*7919+101,POOL.length).map(i=>POOL[i]);
-function hourPick(){const h=hourNo(),prev=hourOrder(h-1)[0],tiles=new Set(feats().map(f=>f.x.id));
- const has=id=>{if(!avail(id))return false;if(!C[id])return true;try{return !!C[id]()}catch(e){return false}};
- const ok=hourOrder(h).filter(id=>!tiles.has(id)&&has(id));
- return ok.find(id=>id!==prev)||ok[0]||''}
-let curHr='';
-function applyHourly(){const id=hourPick();
- pair.querySelectorAll('.m-hr').forEach(e=>{e.classList.remove('m-on','m-hr');e.style.order=''});
- curHr=id;if(id&&$(id)){$(id).classList.add('m-on','m-hr')}
- hrl.classList.toggle('on',!!(id&&$(id)));hrl.textContent=es()?'Selección de la hora':'Pick of the hour'}
+const nav=$('mn'),bar=$('mn-bar'),ph=$('mn-ph'),dotsEl=$('mn-dots'),wr=$('wr');
+if(wr)home.appendChild(wr);   /* the writing card sits under the categories */
+const calm=()=>reduce.matches?'auto':'smooth';
+
+/* ---------- Pick of the hour: a row you swipe. The browser does the scrolling; nothing here listens to touches. ---------- */
+const H=window.mpgHome;
+let hrIds=[],hrAt=0,hrShown=[],hrHour=-1,hrKeep='';
+const hrWait=Date.now();
+const gap=14;
+function hrList(){const h=H.hourNo();if(h===hrHour&&hrIds.length)return;hrHour=h;hrIds=H.order(h);hrAt=0}
+const usable=id=>{const e=$(id);return !!e&&!e.dataset.gone&&!e.hidden};
+function hrSync(){
+ if(root.dataset.mv!=='home')return;
+ hrList();
+ const first=hrIds.find(id=>{const e=$(id);return e&&!e.dataset.gone});
+ /* give the chosen widget up to five seconds to load before moving on, so the front card does not change under the visitor */
+ if(!hrShown.length&&first&&!usable(first)&&Date.now()-hrWait<5000)return;
+ const kept=hrShown.filter(usable),ids=kept.concat(hrIds.filter(id=>usable(id)&&!kept.includes(id))).slice(0,6);
+ if(ids.join()===hrShown.join())return;
+ const cur=hrShown[hrAt]||hrKeep;
+ hrShown=ids;
+ pair.querySelectorAll('.m-on').forEach(e=>{e.classList.remove('m-on','m-far');e.style.order=''});
+ ids.forEach((id,i)=>{const e=$(id);e.classList.add('m-on');e.style.order=i;ro.observe(e)});
+ hrAt=Math.max(0,ids.indexOf(cur));
+ pair.hidden=false;ph.hidden=!!ids.length;bar.classList.toggle('on',ids.length>1);
+ dotsEl.innerHTML=ids.map((id,i)=>'<button type="button" data-hr="'+i+'" aria-label="'+esc(title(id))+'"></button>').join('');
+ pair.scrollLeft=hrAt*(pair.clientWidth+gap);
+ hrMark();
+}
+function hrMark(){
+ hrShown.forEach((id,i)=>{const e=$(id);e.classList.toggle('m-far',Math.abs(i-hrAt)>1);e.inert=i!==hrAt});
+ [...dotsEl.children].forEach((d,i)=>d.setAttribute('aria-current',i===hrAt?'true':'false'));
+ hrFit();
+}
+/* the row is as tall as the card in front, so short cards leave no hole and tall ones are not cut off */
+function hrFit(){if(root.dataset.mv!=='home')return;const e=$(hrShown[hrAt]);if(!e)return;const h=e.offsetHeight+8;if(h>8&&pair.style.height!==h+'px')pair.style.height=h+'px'}
+const ro=new ResizeObserver(e=>{if(e.some(x=>x.target.id===hrShown[hrAt]))hrFit()});
+let hrT=0;
+pair.addEventListener('scroll',()=>{if(root.dataset.mv!=='home')return;clearTimeout(hrT);
+ const i=Math.max(0,Math.min(hrShown.length-1,Math.round(pair.scrollLeft/(pair.clientWidth+gap))));
+ [...dotsEl.children].forEach((d,n)=>d.setAttribute('aria-current',n===i?'true':'false'));
+ hrShown.forEach((id,n)=>{if(Math.abs(n-i)<=1)$(id).classList.remove('m-far')});
+ hrT=setTimeout(()=>{hrAt=i;hrMark()},140)},{passive:true});
+bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=hrShown.length;if(!n)return;
+ const i=b.dataset.hr!=null?+b.dataset.hr:(hrAt+(+b.dataset.step)+n)%n;
+ $(hrShown[i]).classList.remove('m-far');pair.scrollTo({left:i*(pair.clientWidth+gap),behavior:calm()})});
+function hrOff(){hrKeep=hrShown[hrAt]||hrKeep;pair.querySelectorAll('.m-on').forEach(e=>{e.classList.remove('m-on','m-far');e.style.order='';e.inert=false});pair.style.height='';pair.scrollLeft=0;hrShown=[];bar.classList.remove('on');ph.hidden=true}
+
+/* ---------- the four category cards ---------- */
+const at={},swiped={};  /* which preview each card is showing, and whether the visitor chose it */
+const born=Date.now();
+const sigOf=x=>x.id+'~'+(x.img?1:0)+'~'+(x.r||'');
+function slideHTML(c,x){
+ return '<button type="button" class="pn-sl'+(x.img?' has-img':'')+'" data-go="'+c.k+'/'+x.id+'" data-id="'+x.id+'"'+(x.kind?' data-kind="'+x.kind+'"':'')+(x.r||symHTML(x)?' data-sym="1"':'')+'>'
+  +(x.img?'<img class="pn-img" alt="" decoding="async" loading="lazy" referrerpolicy="no-referrer" src="'+esc(x.img)+'">':'')
+  +(x.r?bulHTML(x.r):symHTML(x))+'<span class="pn-body"><span class="pn-k">'+esc(x.k)+'</span><span class="pn-v">'+esc(x.v)+'</span><span class="pn-s">'+esc(x.s)+'</span></span></button>';
+}
+const cardOf=k=>nav.querySelector('.pn[data-cat="'+k+'"]');
+function tone(card){const t=card.querySelector('.pn-track'),i=Math.max(0,Math.round(t.scrollLeft/(t.clientWidth||1))),sl=t.children[i];
+ [...card.querySelector('.pn-dots').children].forEach((d,n)=>d.classList.toggle('on',n===i));
+ card.dataset.tone=sl&&sl.classList.contains('has-img')?'img':sl&&sl.dataset.kind==='sw'?'sw':'';
+ if(sl)at[card.dataset.cat]=sl.dataset.id}
+function fill(c){
+ const card=cardOf(c.k),track=card.querySelector('.pn-track'),list=previews(c);
+ const q=card.querySelector('.pn-q');if(q.textContent!==L(c))q.textContent=L(c);
+ if(!list.length)return;
+ if(!card.dataset.sig&&list[0].id!==lead(c)&&Date.now()-born<3500)return;
+ if(card.dataset.sig&&swiped[c.k]){const old=[...track.children].map(x=>x.dataset.id),pos=x=>{const i=old.indexOf(x.id);return i<0?99:i};list.sort((a,b)=>pos(a)-pos(b))}
+ const sig=list.map(sigOf).join('|');
+ if(card.dataset.sig===sig){
+  list.forEach((x,i)=>{const sl=track.children[i],set=(sel,v)=>{const e=sl.querySelector(sel);if(e&&e.textContent!==v)e.textContent=v};
+   set('.pn-k',x.k);set('.pn-v',x.v);set('.pn-s',x.s);
+   const im=sl.querySelector('.pn-img');if(im&&im.getAttribute('src')!==x.img)im.setAttribute('src',x.img)});
+  return}
+ /* never rebuild a row while a finger is on the screen */
+ if(card.dataset.sig&&Date.now()-lastTouch<1500)return;
+ card.dataset.sig=sig;
+ track.innerHTML=list.map(x=>slideHTML(c,x)).join('');
+ track.querySelectorAll('.pn-img').forEach(im=>im.addEventListener('error',()=>{im.parentElement.classList.remove('has-img');im.remove();tone(card)},{once:true}));
+ card.querySelector('.pn-dots').innerHTML=list.length>1?list.map(()=>'<i></i>').join(''):'';
+ const keep=swiped[c.k]?list.findIndex(x=>x.id===at[c.k]):0;
+ track.scrollLeft=keep>0?keep*track.clientWidth:0;
+ const sy=track.querySelector('.pn-sym[data-sym=clockcell]');if(sy)setHands(sy);
+ tone(card);
+}
+const fillAll=()=>{if(root.dataset.mv==='home')CATS.forEach(fill)};
+nav.querySelectorAll('.pn').forEach(card=>{let t=0;card.querySelector('.pn-track').addEventListener('touchstart',()=>{swiped[card.dataset.cat]=1},{passive:true});card.querySelector('.pn-track').addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>tone(card),80)},{passive:true})});
 
 /* ---------- routing ---------- */
 const depth=v=>v==='home'?0:1;
@@ -196,63 +195,31 @@ const keyOf=st=>st.v+'|'+(st.c?st.c.k:'');
 let lastView='',lastData='',lastSt=null,pushed=0,busy=false,again=false;
 const scrolls={};
 let lastTouch=0;for(const ev of ['touchstart','touchmove','touchend','scroll','wheel'])addEventListener(ev,()=>{lastTouch=Date.now()},{passive:true,capture:true});
-/* when only the numbers or words on the home tiles changed, edit them where they stand; rebuilding the list under a moving finger made iPhone Safari drop the scroll and jump. A rebuild that really is needed waits until the finger has been off the screen for a moment. */
-function patchHome(){
- const fs=feats(),sig=f=>f.c.k+'~'+f.x.id+'~'+(f.x.img?1:0)+'~'+(f.x.r||'')+'~'+(f.x.kind||'')+'~'+(f.x.live==='tag'?1:0)+'~'+(symHTML(f.x)?1:0);
- const tiles=[...nav.querySelectorAll('.pn')];
- if(tiles.length!==fs.length||fs.some((f,i)=>tiles[i].getAttribute('data-go')!==f.c.k||tiles[i].dataset.sig!==sig(f)))return false;
- fs.forEach((f,i)=>{const t=tiles[i],set=(sel,v)=>{const e=t.querySelector(sel);if(e&&e.textContent!==v)e.textContent=v};
-  set('.pn-k',f.x.k);if(!f.x.live)set('.pn-v',f.x.v);set('.pn-s',f.x.s);
-  const im=t.querySelector('.pn-img');if(im&&f.x.img&&im.getAttribute('src')!==f.x.img)im.setAttribute('src',f.x.img);
-  const sy=t.querySelector('.pn-sym');if(sy&&f.x.id!=='clockcell'){const n=document.createElement('div');n.innerHTML=symHTML(f.x);const ne=n.firstChild;if(ne&&ne.innerHTML!==sy.innerHTML)sy.innerHTML=ne.innerHTML}});
- return true}
-
-/* ---------- building the views ---------- */
-function tileHTML(c,x){
- const live=x.live?' data-live="'+x.live+'"':'';
- return '<button type="button" data-sig="'+esc(c.k+'~'+x.id+'~'+(x.img?1:0)+'~'+(x.r||'')+'~'+(x.kind||'')+'~'+(x.live==='tag'?1:0)+'~'+(symHTML(x)?1:0))+'" class="pn pn-'+c.k+(x.img?' has-img':'')+'" data-go="'+c.k+'"'+(x.kind?' data-kind="'+x.kind+'"':'')+(!x.r&&symHTML(x)?' data-sym="1"':'')+'>'
-  +(x.img?'<img class="pn-img" alt="" referrerpolicy="no-referrer" src="'+esc(x.img)+'">':'')
-  +'<span class="pn-in"><span class="pn-top"><span class="pn-q">'+esc(L(c))+'</span>'+(x.live==='tag'?'<span class="pn-tag"><i></i>'+(es()?'En vivo':'Live')+'</span>':'')+'</span>'
-  +(x.r?bulHTML(x.r):symHTML(x))+'<span class="pn-body"><span class="pn-k">'+esc(x.k)+'</span><span class="pn-v"'+live+'>'+esc(x.v)+'</span><span class="pn-s">'+esc(x.s)+'</span></span></span></button>';
-}
-const feats=()=>{const used=new Set();return order.map(i=>({c:CATS[i],x:feature(CATS[i],used)}))};
-function homeHTML(){return feats().map(f=>tileHTML(f.c,f.x)).join('')}
+const list=$('mn-list');
 function listHTML(st){
  return '<button type="button" class="mn-back" data-go=""><span aria-hidden="true">‹</span>'+(es()?'Inicio':'Home')+'</button>'
   +'<div class="mn-hd"><span class="mn-k" style="color:'+st.c.acc+'">'+(es()?'Explorar':'Explore')+'</span><h2 class="mn-h">'+esc(L(st.c))+'</h2><p class="mn-sub">'+esc(st.c.sub[es()?1:0])+'</p></div>';
 }
 function paint(st){
- root.dataset.mv=st.v;
- pair.querySelectorAll('.m-on').forEach(e=>{e.classList.remove('m-on','m-hr');e.style.order=''});hrl.classList.remove('on');curHr='';
- nav.innerHTML=st.v==='home'?homeHTML():listHTML(st);
- {const ck=nav.querySelector('.pn-sym[data-sym=clockcell]');if(ck)setHands(ck)}
- if(st.v==='list')st.c.ids.filter(avail).forEach((id,i)=>{const e=$(id);e.style.order=i;e.classList.add('m-on')});
- if(st.v==='home'&&avail('wr'))$('wr').classList.add('m-on');
- if(st.v==='home')applyHourly();
+ hrOff();root.dataset.mv=st.v;
+ if(st.v==='list'){list.innerHTML=listHTML(st);st.c.ids.filter(avail).forEach((id,i)=>{const e=$(id);e.style.order=i;e.classList.add('m-on')});pair.hidden=false}
+ else{list.innerHTML='';pair.hidden=true;ph.hidden=false;fillAll();hrSync()}
 }
+$('mn-hrl').textContent=es()?'Selección de la hora':'Pick of the hour';
 
-/* ---------- live bits that update without rebuilding ---------- */
-setInterval(()=>{
- const ck=nav.querySelector('.pn-sym[data-sym=clockcell]');if(ck)setHands(ck);
- const t=nav.querySelector('[data-live=time]');if(t){const v=clockNow()||localTime();if(t.textContent!==v)t.textContent=v}
- const n=nav.querySelector('[data-live=hu]');if(n){const v=tx('hu-now');if(v&&n.textContent!==v)n.textContent=v}
- const w=nav.querySelector('[data-live=wk]');if(w){const v=tx('wk-n');if(v&&w.textContent!==v)w.textContent=v}
- const m=nav.querySelector('[data-live=emp]');if(m){const v=tx('emp-km');if(v&&v!=='—'&&m.textContent!==v)m.textContent=v}
-},1000);
-
-/* ---------- opening and closing, the way iOS does it: the tile grows into the page and shrinks back into its place ---------- */
+/* ---------- opening and closing, the way iOS does it: the card grows into the page and shrinks back into its place ---------- */
 const EASE='cubic-bezier(.32,.72,0,1)';
-function overlay(tile){
- const o=document.createElement('div');o.className='mn-ex';o.style.background=getComputedStyle(tile).backgroundColor;
- const im=tile.querySelector('.pn-img');if(im&&tile.classList.contains('has-img')){o.appendChild(im.cloneNode());o.appendChild(document.createElement('i'))}
- const q=tile.querySelector('.pn-q'),b=document.createElement('b');b.textContent=q?q.textContent:'';b.style.color=q?getComputedStyle(q).color:'#fff';o.appendChild(b);
+function overlay(card){
+ const o=document.createElement('div');o.className='mn-ex';o.style.background=getComputedStyle(card).backgroundColor;
+ const id=at[card.dataset.cat],im=card.querySelector('[data-id="'+id+'"] .pn-img');if(im){o.appendChild(im.cloneNode());o.appendChild(document.createElement('i'))}
+ const q=card.querySelector('.pn-q'),b=document.createElement('b');b.textContent=q.textContent;b.style.color=getComputedStyle(q).color;o.appendChild(b);
  document.body.appendChild(o);return o;
 }
 const boxOf=r=>({top:r.top+'px',left:r.left+'px',width:r.width+'px',height:r.height+'px',borderRadius:'24px'});
 const FULL={top:'0px',left:'0px',width:'100vw',height:'100dvh',borderRadius:'0px'};
 const run=(o,from,to,ms)=>o.animate([from,to],{duration:ms,easing:EASE,fill:'forwards'}).finished.catch(()=>{});
-async function openTile(tile,apply){
- busy=true;const r=tile.getBoundingClientRect(),o=overlay(tile);Object.assign(o.style,boxOf(r));
+async function openTile(card,apply){
+ busy=true;const r=card.getBoundingClientRect(),o=overlay(card);Object.assign(o.style,boxOf(r));
  await run(o,boxOf(r),FULL,460);
  apply();
  await o.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-out',fill:'forwards'}).finished.catch(()=>{});
@@ -260,23 +227,21 @@ async function openTile(tile,apply){
 }
 async function closeTile(k,apply){
  busy=true;apply();
- const tile=nav.querySelector('[data-go="'+k+'"]');
- if(!tile){done();return}
- const r=tile.getBoundingClientRect(),o=overlay(tile);tile.style.visibility='hidden';Object.assign(o.style,FULL);
+ const card=cardOf(k);
+ if(!card){done();return}
+ const r=card.getBoundingClientRect(),o=overlay(card);card.style.visibility='hidden';Object.assign(o.style,FULL);
  await run(o,FULL,boxOf(r),420);
- tile.style.visibility='';o.remove();done();
+ card.style.visibility='';o.remove();done();
 }
 function done(){busy=false;if(again){again=false;render()}}
 
 /* ---------- moving between views ---------- */
 function render(force){
  if(busy){again=true;return}
- const st=parse(),view=keyOf(st);
- const data=st.v==='list'?[es(),st.c.ids.filter(avail).join()].join('|'):[feats().map(f=>f.c.k+'~'+f.x.id+'~'+(f.x.live?'':f.x.v)+'~'+f.x.s+'~'+f.x.img).join('^'),es(),avail('wr'),hourPick()].join('|');
- const changed=view!==lastView;
+ const st=parse(),view=keyOf(st),changed=view!==lastView;
+ const data=st.v==='list'?[es(),st.c.ids.filter(avail).join()].join('|'):'';
+ if(st.v==='home'&&!changed&&!force){fillAll();hrSync();return}
  if(!force&&!changed&&data===lastData)return;
- if(!force&&!changed&&st.v==='home'&&!busy){const same=patchHome();if(same&&hourPick()===curHr){lastData=data;return}
-  if(Date.now()-lastTouch<1500)return;if(same){applyHourly();lastData=data;dispatchEvent(new Event('mpg:layout'));return}}
  const prev=lastSt;lastView=view;lastData=data;lastSt=st;
  if(changed&&prev)scrolls[keyOf(prev)]=scrollY;
  const back=!!prev&&depth(st.v)<depth(prev.v);
@@ -285,18 +250,21 @@ function render(force){
    if(st.v==='list'){setTimeout(()=>{dispatchEvent(new Event('resize'));dispatchEvent(new Event('mpg:layout'));if(st.id&&$(st.id))$(st.id).scrollIntoView({block:'start'})},60)}
    if(!(st.v==='list'&&st.id))scrollTo(0,back?(scrolls[view]||0):0)}};
  if(changed&&prev&&!reduce.matches){
-  if(!back&&st.v==='list'){const tile=nav.querySelector('[data-go="'+st.c.k+'"]');if(tile){openTile(tile,apply);return}}
+  if(!back&&st.v==='list'){openTile(cardOf(st.c.k),apply);return}
   if(back&&prev.v==='list'){closeTile(prev.c.k,apply);return}
  }
  apply();
 }
 function forward(g){pushed++;location.hash=g;render(true)}
-nav.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b||busy)return;const g=b.getAttribute('data-go');
+home.addEventListener('click',e=>{const b=e.target.closest('#mn [data-go],#mn-list [data-go]');if(!b||busy)return;const g=b.getAttribute('data-go');
  if(b.classList.contains('mn-back')){
   if(pushed>0){pushed--;history.back()}else{history.replaceState(null,'',g?'#'+g:location.pathname+location.search);render(true)}
   return}
  forward(g)});
 const onNav=()=>{const was=lastSt?depth(lastSt.v):0,now=depth(parse().v);if(now<was&&pushed>0)pushed=Math.max(0,pushed-(was-now));render()};
 addEventListener('hashchange',onNav);addEventListener('popstate',onNav);
-render(true);setInterval(()=>render(),4000);
+addEventListener('mpg:layout',()=>hrFit());
+render(true);
+/* fill the cards as their information arrives: quickly while the page loads, then every few seconds */
+let n=0;(function again_(){setTimeout(()=>{if(!document.hidden)render();again_()},++n<16?400:4000)})();
 })();
