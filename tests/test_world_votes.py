@@ -339,13 +339,19 @@ class Infobox(unittest.TestCase):
         self.assertEqual([(x["name"]["en"], x["party"]["name"]["en"], x["image"]) for x in p["items"]],
                          [("Bogoljub Karić", "Strength of Serbia Movement", "Bogoljub Karić (2017).jpg"),
                           ("Ivica Dačić", "Socialist Party of Serbia", "Ivica Dačić (2023).jpg"),
-                          ("Radomir Saičić", "Independent, Students Are Winning Again", "Radomir Saičić (2026-11).png")])
+                          ("Radomir Saičić", "Students Are Winning Again", "Radomir Saičić (2026-11).png")])
 
     def test_parties_only_and_nothing(self):
         p = W.infobox_participants("{{Infobox legislative election|leader1=[[A B]]|party1=[[Blue Party (Fiji)|Blue Party]]|party2=TBD}}")
         self.assertEqual((p["kind"], [x["name"]["en"] for x in p["items"]]), ("parties", ["Blue Party"]))
         self.assertIsNone(W.infobox_participants("No infobox here."))
         self.assertIsNone(W.infobox_participants("{{Infobox election|candidate1=TBD}}"))
+
+    def test_country_tags_are_dropped_but_real_names_kept(self):
+        for raw, clean in [("People's Alliance (Fiji)", "People's Alliance"), ("Democratic Party (US)", "Democratic Party"),
+                           ("[[John Smith (politician)]]", "John Smith"), ("[[Communist Party of India (Marxist)]]", "Communist Party of India (Marxist)"),
+                           ("Coalition", "")]:
+            self.assertEqual(W.plain_name(raw), clean, raw)
 
     def test_used_when_wikidata_names_nobody(self):
         b = Build()

@@ -755,6 +755,14 @@ def infobox_fields(wikitext):
     return out
 
 
+def untag(name):
+    """Drop Wikipedia's "which one" tag, "(Fiji)" or "(politician)", but not part of a name such as "(Marxist)"."""
+    m = re.search(r"\s*\(([^()]*)\)$", name)
+    if m and (m.group(1) in ("US", "UK") or re.search(r"\b(politician|party|born)\b", m.group(1)) or Zones().iso_by_name(m.group(1))):
+        return name[:m.start()]
+    return name
+
+
 def plain_name(v, full=False):
     """The readable name in an infobox value. full: spell out a linked abbreviation."""
     v = v or ""
@@ -766,11 +774,11 @@ def plain_name(v, full=False):
         target, shown = m.group(1), m.group(2) or m.group(1)
         if full and len(shown) <= 7 and shown.isupper():
             shown = target
-        return re.sub(r"\s*\([^()]*\)$", "", shown.split("#")[0])
+        return shown.split("#")[0]
 
     v = re.sub(r"\[\[([^\]|]*)(?:\|([^\]]*))?\]\]", link, v)
     v = re.sub(r"\s+", " ", v).strip(" ,;")
-    return "" if v.lower() in ("", "tbd", "tba", "to be determined", "vacant", "none", "tbc") else v
+    return "" if v.lower() in ("", "tbd", "tba", "to be determined", "vacant", "none", "tbc", "coalition") else untag(v)
 
 
 def infobox_participants(wikitext):
@@ -785,8 +793,8 @@ def infobox_participants(wikitext):
             row = {"name": {"en": name, "es": None}, "kind": "person",
                    "image": img if re.search(r"\.(?:jpe?g|png|webp|svg|gif|tiff?)$", img, re.I) else None}
             alliance = plain_name(f.get("alliance%d" % n))
-            if alliance and party in ("", "Independent"):   # an independent backed by a list: name the list too
-                party = "%s, %s" % (party, alliance) if party else alliance
+            if alliance and party in ("", "Independent"):   # an independent backed by a list: the list says more
+                party = alliance
             if party:
                 row["party"] = {"name": {"en": party, "es": None}, "logo": None}
             people.append(row)
