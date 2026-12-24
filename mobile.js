@@ -42,6 +42,7 @@ const read=e=>{if(!e)return[];const out=[],w=document.createTreeWalker(e,NodeFil
 const tx=id=>read($(id)).join(' ');
 const frameDoc=id=>{const f=$(id)&&$(id).querySelector('iframe');try{return f&&f.contentDocument&&f.contentDocument.body?f.contentDocument:null}catch(e){return null}};
 const fq=(id,sels)=>{const d=frameDoc(id);if(!d)return '';for(const s of sels.split('|')){const e=d.querySelector(s);const t=e&&clean(e.textContent);if(t)return t}return ''};
+const frameSrc=id=>{const f=$(id)&&$(id).querySelector('iframe');return f&&f.getAttribute('src')||''};
 const calName=()=>fq('cell','.sf-name|h1|h2')||'';
 const calDate=()=>fq('cell','.primary')||'';
 const CLOCKS={classic:['A classic dial','Esfera clásica'],'24-hour':['A 24-hour dial','Esfera de 24 horas'],french:['French Revolutionary time','Hora revolucionaria francesa'],beat:['Internet beats','Tiempo Internet'],catalan:['Catalan quarter-hours','Cuartos a la catalana'],'binary-columns':['Time in binary','La hora en binario'],'binary-watch':['A binary watch','Reloj binario'],'binary-shapes':['Binary in shapes','Binario en formas'],bell:['Time told by bells','La hora a campanadas'],unix:['Seconds since 1970','Segundos desde 1970'],ethiopian:['Ethiopian time','Hora etíope'],swahili:['Swahili time','Hora suajili'],mars:['What time is it on Mars?','¿Qué hora es en Marte?'],thai:['The Thai six-hour clock','El reloj tailandés de seis horas'],hex:['Hexadecimal time','Hora hexadecimal'],sidereal:['Time by the stars','La hora según las estrellas'],molossia:['Molossia Standard Time','Hora oficial de Molossia']};
@@ -49,8 +50,8 @@ const clockId=()=>{const f=$('clockcell')&&$('clockcell').querySelector('iframe'
 const camId=()=>{const a=[...document.querySelectorAll('#sr a')].map(x=>x.href).join(' ');const m=a.match(/[?&]v=([\w-]{11})/)||a.match(/youtu\.be\/([\w-]{11})/);return m?m[1]:''};
 const camImg=()=>{const i=document.querySelector('#sr img');return i&&i.src&&/^https:/.test(i.src)?i.src:''};
 
-/* ---------- each day gets its own order and its own thumbnails (day turns over at 4am New York, same as the desktop) ---------- */
-const dayNo=(()=>{const p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>{p[x.type]=x.value});return Math.floor(Date.UTC(+p.year,+p.month-1,+p.day,+p.hour-4)/864e5)})();
+/* ---------- the tiles move on every hour, counted in universal time, so everyone sees the same widget at the same moment ---------- */
+const hourU=()=>Math.floor(Date.now()/36e5);
 
 let ytN=0;fetch('youtube-videos.json').then(r=>r.json()).then(l=>{ytN=l.length}).catch(()=>{});
 /* ---------- what each category card can preview. Time of day is never used: a phone already shows it. ---------- */
@@ -62,10 +63,7 @@ const bulHTML=r=>{r=SWCOL[r]?r:'S';const dk=/^[NQRW]$/.test(r);return '<svg clas
 /* ---------- a small symbol for tiles with no photo, bottom right, like the IPA letter and the subway bullet ---------- */
 const arc=(parts,rest,r=17,w=9)=>{const c=2*Math.PI*r;let o=0,h='<circle cx="26" cy="26" r="'+r+'" fill="none" stroke="'+rest+'" stroke-width="'+w+'"/>';
  for(const [f,col] of parts){const l=Math.max(0,Math.min(1,f))*c;if(l>0.4){h+='<circle cx="26" cy="26" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" stroke-dasharray="'+l.toFixed(2)+' '+(c-l).toFixed(2)+'" stroke-dashoffset="'+(-o).toFixed(2)+'" transform="rotate(-90 26 26)"/>'}o+=l}return h};
-const num=(str,d)=>{const m=/\b(\d{1,2})\b/.exec(str||'');return m?m[1]:String(d)};
 const ICON={
- cell:x=>'<rect x="4" y="7" width="44" height="42" rx="8" fill="#fff" stroke="#d9d3c4" stroke-width="1.5"/><path d="M4 15a8 8 0 0 1 8-8h28a8 8 0 0 1 8 8v7H4z" fill="#b8452c"/><rect x="14" y="2.5" width="4.5" height="9" rx="2.25" fill="#171717"/><rect x="33.5" y="2.5" width="4.5" height="9" rx="2.25" fill="#171717"/><text x="26" y="42" text-anchor="middle" font-size="21" font-weight="600" font-family="Georgia,serif" fill="#171717">'+num(x.s,new Date().getDate())+'</text>',
- clockcell:()=>'<circle cx="26" cy="26" r="23" fill="#fff" stroke="#171717" stroke-width="3"/><g stroke="#171717" stroke-width="2.4" stroke-linecap="round"><path d="M26 6v4M26 42v4M6 26h4M42 26h4"/></g><line class="h-h" x1="26" y1="26" x2="26" y2="14" stroke="#171717" stroke-width="3.4" stroke-linecap="round"/><line class="h-m" x1="26" y1="26" x2="26" y2="9" stroke="#b8452c" stroke-width="2.4" stroke-linecap="round"/><circle cx="26" cy="26" r="2.4" fill="#171717"/>',
  iss:()=>'<g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="26" cy="26" r="11"/><ellipse cx="26" cy="26" rx="23" ry="9" transform="rotate(-28 26 26)" opacity=".7"/></g><circle cx="43" cy="16.5" r="3.8" fill="#ffd166"/>',
  eq:()=>'<g fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="26" cy="26" r="11" opacity=".9"/><circle cx="26" cy="26" r="19" opacity=".55"/><circle cx="26" cy="26" r="25" opacity=".28"/></g><circle cx="26" cy="26" r="4.6" fill="#ff8a65"/>',
  wx:()=>'<rect x="20.5" y="4" width="11" height="31" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.4"/><line x1="26" y1="14" x2="26" y2="37" stroke="#ff8a65" stroke-width="4.4" stroke-linecap="round"/><circle cx="26" cy="39" r="9" fill="#ff8a65"/>',
@@ -75,8 +73,6 @@ const ICON={
  rd:()=>'<rect x="4" y="15" width="44" height="31" rx="7" fill="currentColor"/><path d="M33 15 44 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><rect x="26" y="21" width="17" height="8" rx="2" fill="#ffe0a0"/><g fill="#fffdf8" opacity=".85"><circle cx="12" cy="24" r="1.6"/><circle cx="18" cy="24" r="1.6"/><circle cx="12" cy="30" r="1.6"/><circle cx="18" cy="30" r="1.6"/><circle cx="12" cy="36" r="1.6"/><circle cx="18" cy="36" r="1.6"/></g><circle cx="38" cy="37" r="5" fill="#e7793c"/>',
  hu:()=>'<circle cx="26" cy="15" r="8.5" fill="currentColor"/><path d="M8 47c0-11 8-17.5 18-17.5S44 36 44 47z" fill="currentColor"/>'};
 const symHTML=x=>{if(!x||x.img||x.kind==='ipa'||!ICON[x.id])return '';let h='';try{h=ICON[x.id](x)}catch(e){}return h?'<svg class="pn-sym" data-sym="'+x.id+'" viewBox="0 0 52 52" aria-hidden="true">'+h+'</svg>':''};
-const clockHM=()=>{const d=new Date();return[d.getHours(),d.getMinutes()]};
-const setHands=svg=>{const [h,m]=clockHM(),a=svg.querySelector('.h-h'),b=svg.querySelector('.h-m');if(a)a.setAttribute('transform','rotate('+((h%12)*30+m*.5)+' 26 26)');if(b)b.setAttribute('transform','rotate('+(m*6)+' 26 26)')};
 const C={
  sr:()=>{if(!avail('sr'))return null;const id=camId(),img=camImg(),place=tx('sr-place');if(!place)return null;
    return{id:'sr',k:es()?'Cámara en directo':'Live webcam',v:place,s:tx('sr-spot'),img:id?'https://i.ytimg.com/vi/'+id+'/hqdefault_live.jpg':img}},
@@ -86,8 +82,8 @@ const C={
  sm:()=>{if(!avail('sm'))return null;const v=tx('sm-place');return v?{id:'sm',k:es()?'Noticias locales':'Local news',v,s:first('sm','.sm-title'),img:imgOf('#sm-img')}:null},
  wx:()=>{const v=first('wx','.wx-value'),k=first('wx','.wx-label');return avail('wx')&&v&&k?{id:'wx',k:(es()?'Extremos del mundo: ':'World extremes: ')+k,v,s:first('wx','.wx-place')}:null},
  sw:()=>{const w=avail('sw')&&longestWait();if(!w)return null;const to=/^to\s/i.test(w.to)?w.to:(es()?'Hacia ':'To ')+w.to;return{id:'sw',kind:'sw',k:es()?'La espera más larga en Nueva York':'Longest wait in New York City',v:w.n+' min',s:w.st?w.st+(w.to?', '+to:''):to,r:w.r}},
- cell:()=>{if(!avail('cell'))return null;const n=calName(),d=calDate();return n&&d?{id:'cell',k:es()?'Hoy en el calendario: '+n:'Today on the '+n+' calendar',v:d,s:es()?'Un calendario distinto cada día':'A different calendar every day'}:null},
- clockcell:()=>{const id=clockId();return avail('clockcell')&&id?{id:'clockcell',k:es()?'El reloj de hoy':"Today's clock",v:CLOCKS[id][es()?1:0],s:es()?'Otra manera de decir la hora':'Another way to tell the time'}:null},
+ cell:()=>{if(!avail('cell'))return null;const n=calName(),d=calDate();return n&&d?{id:'cell',k:es()?'Hoy en el calendario: '+n:'Today on the '+n+' calendar',v:d,s:es()?'Un calendario distinto cada día':'A different calendar every day',mini:frameSrc('cell')}:null},
+ clockcell:()=>{const id=clockId();return avail('clockcell')&&id?{id:'clockcell',k:es()?'El reloj de hoy':"Today's clock",v:CLOCKS[id][es()?1:0],s:es()?'Otra manera de decir la hora':'Another way to tell the time',mini:frameSrc('clockcell')}:null},
  an:()=>{const v=tx('an-n');return avail('an')&&v?{id:'an',kind:'an',k:es()?'Animal nuevo':'Newest animal',v,s:tx('an-k'),img:imgOf('#an-img')}:null},
  ipa:()=>{const v=tx('ipa-sym');return avail('ipa')&&v?{id:'ipa',kind:'ipa',k:es()?'Sonido del día':'Sound of the day',v,s:tx('ipa-name')}:null},
  fs:()=>{const v=tx('fs-t');return avail('fs')&&v?{id:'fs',kind:'fs',k:es()?'Última primera escucha':'Latest first spin',v,s:tx('fs-a'),img:imgOf('#fs-cover img')}:null},
@@ -96,12 +92,32 @@ const C={
  wv:()=>{if(!avail('wv'))return null;const v=first('wv','.wv-when').replace(/\u00a0/g,'').trim(),c=first('wv','.wv-c'),ty=first('wv','.wv-type');return v&&c?{id:'wv',k:es()?'El mundo vota: próxima elección':'The World Votes: next election',v,s:c+(ty?', '+ty:'')}:null},
  hu:()=>{const v=tx('hu-now');return avail('hu')&&v?{id:'hu',kind:'hu',k:es()?'Humanos vivos ahora':'Humans alive right now',v,s:tx('hu-ever')?tx('hu-ever')+(es()?' han nacido en total':' ever born'):'',live:'hu'}:null},
  yt:()=>avail('yt')?{id:'yt',k:'¡Que viva YouTube!',v:ytN?(es()?ytN+' vídeos del viejo internet':ytN+' old internet videos'):(es()?'Vídeos del viejo internet':'Old internet videos'),s:es()?'Uno distinto en cada visita':'A different one every visit'}:null};
-/* Where? and How much? open on the webcam and the population. When? and What? open on a different preview each day. */
+/* Each widget sits in one list only, so two tiles can never show the same one. Every hour each tile moves to the next in its list. */
 const PREV={where:['sr','iss','sm','eq','rd'],when:['wv','cell','sw','clockcell'],what:['an','fs','ipa','yt'],much:['hu','emp','wk','wx']};
-const startAt=c=>(dayNo+CATS.indexOf(c))%(c.k==='when'?3:c.k==='what'?PREV[c.k].length:1);
+const startAt=c=>(hourU()+CATS.indexOf(c))%PREV[c.k].length;
 const lead=c=>PREV[c.k][startAt(c)];
 const previews=c=>{const l=PREV[c.k],n=l.length,start=startAt(c),out=[];
  for(let j=0;j<n;j++){const id=l[(start+j)%n];let x=null;try{x=C[id]()}catch(e){}if(x)out.push(x)}return out};
+
+/* ---------- a live miniature of the real calendar or clock: the same page, shrunk, with only its face in the window ---------- */
+const MINI=100,MINIW=360;
+const miniHTML=x=>x.mini?'<span class="pn-mini" aria-hidden="true"><iframe tabindex="-1" scrolling="no" src="'+esc(x.mini)+'"></iframe></span>':'';
+function face(d){
+ const big=l=>l.map(e=>[e,e.getBoundingClientRect()]).filter(p=>p[1].width>40&&p[1].height>20).sort((a,b)=>b[1].width*b[1].height-a[1].width*a[1].height)[0];
+ return big([...d.querySelectorAll('svg,canvas')])||big([...d.querySelectorAll('.primary,.time,.readout,output,time')])||big([...d.querySelectorAll('article,main,body')]);
+}
+function frameMini(box){
+ const f=box.firstChild;let d=null;try{d=f.contentDocument}catch(e){}
+ if(!d||!d.body)return;
+ const hit=face(d);if(!hit)return;
+ [d.documentElement,d.body,...d.querySelectorAll('main,.card')].forEach(e=>e.style.setProperty('background','transparent','important'));
+ const r=hit[1],k=Math.min(MINI/r.width,MINI/r.height);
+ f.style.height=Math.max(MINIW,Math.ceil(r.bottom+20))+'px';
+ f.style.transform='translate('+((MINI-r.width*k)/2-r.left*k)+'px,'+((MINI-r.height*k)/2-r.top*k)+'px) scale('+k+')';
+ box.classList.add('ok');
+}
+/* the faces draw themselves a moment after loading, so look again a few times */
+function mountMini(box){const f=box.firstChild;f.addEventListener('load',()=>[60,500,1500,3500].forEach(t=>setTimeout(()=>frameMini(box),t)))}
 
 const nav=$('mn'),bar=$('mn-bar'),ph=$('mn-ph'),dotsEl=$('mn-dots'),wr=$('wr');
 if(wr)home.appendChild(wr);   /* the writing card sits under the categories */
@@ -124,7 +140,7 @@ function hrSync(){
  if(ids.join()===hrShown.join())return;
  const cur=hrShown[hrAt]||hrKeep;
  hrShown=ids;
- pair.querySelectorAll('.m-on').forEach(e=>{e.classList.remove('m-on','m-far');e.style.order=''});
+ pair.querySelectorAll('.m-on').forEach(e=>{e.classList.remove('m-on','m-far');e.style.order='';unfit(e)});
  ids.forEach((id,i)=>{const e=$(id);e.classList.add('m-on');e.style.order=i;ro.observe(e)});
  hrAt=Math.max(0,ids.indexOf(cur));
  pair.hidden=false;ph.hidden=!!ids.length;bar.classList.toggle('on',ids.length>1);
@@ -137,9 +153,13 @@ function hrMark(){
  [...dotsEl.children].forEach((d,i)=>d.setAttribute('aria-current',i===hrAt?'true':'false'));
  hrFit();
 }
-/* the row is as tall as the card in front, so short cards leave no hole and tall ones are not cut off */
-function hrFit(){if(root.dataset.mv!=='home')return;const e=$(hrShown[hrAt]);if(!e)return;const h=e.offsetHeight+8;if(h>8&&pair.style.height!==h+'px')pair.style.height=h+'px'}
-const ro=new ResizeObserver(e=>{if(e.some(x=>x.target.id===hrShown[hrAt]))hrFit()});
+/* The row is always the same height, so the question tiles never move. A taller card is scaled down to fit; a shorter one is centred. */
+const BOX=460;
+const unfit=e=>{e.style.transform=e.style.transformOrigin=e.style.marginTop=''};
+function fitCard(e){const h=e.offsetHeight;if(h<9)return;const k=Math.min(1,BOX/h);
+ e.style.transformOrigin='50% 0';e.style.transform=k<1?'scale('+k+')':'';e.style.marginTop=Math.max(0,Math.round((BOX-h*k)/2))+'px'}
+function hrFit(){if(root.dataset.mv==='home')hrShown.forEach(id=>{const e=$(id);if(e)fitCard(e)})}
+const ro=new ResizeObserver(l=>{if(root.dataset.mv==='home')l.forEach(x=>{if(hrShown.includes(x.target.id))fitCard(x.target)})});
 let hrT=0;
 pair.addEventListener('scroll',()=>{if(root.dataset.mv!=='home')return;clearTimeout(hrT);
  const i=Math.max(0,Math.min(hrShown.length-1,Math.round(pair.scrollLeft/(pair.clientWidth+gap))));
@@ -149,16 +169,16 @@ pair.addEventListener('scroll',()=>{if(root.dataset.mv!=='home')return;clearTime
 bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=hrShown.length;if(!n)return;
  const i=b.dataset.hr!=null?+b.dataset.hr:(hrAt+(+b.dataset.step)+n)%n;
  $(hrShown[i]).classList.remove('m-far');pair.scrollTo({left:i*(pair.clientWidth+gap),behavior:calm()})});
-function hrOff(){hrKeep=hrShown[hrAt]||hrKeep;pair.querySelectorAll('.m-on').forEach(e=>{e.classList.remove('m-on','m-far');e.style.order='';e.inert=false});pair.style.height='';pair.scrollLeft=0;hrShown=[];bar.classList.remove('on');ph.hidden=true}
+function hrOff(){hrKeep=hrShown[hrAt]||hrKeep;pair.querySelectorAll('.m-on').forEach(e=>{e.classList.remove('m-on','m-far');e.style.order='';e.inert=false;unfit(e)});pair.scrollLeft=0;hrShown=[];bar.classList.remove('on');ph.hidden=true}
 
 /* ---------- the four category cards ---------- */
 const at={},swiped={};  /* which preview each card is showing, and whether the visitor chose it */
 const born=Date.now();
-const sigOf=x=>x.id+'~'+(x.img?1:0)+'~'+(x.r||'');
+const sigOf=x=>x.id+'~'+(x.img?1:0)+'~'+(x.r||'')+'~'+(x.mini||'');
 function slideHTML(c,x){
- return '<button type="button" class="pn-sl'+(x.img?' has-img':'')+'" data-go="'+c.k+'/'+x.id+'" data-id="'+x.id+'"'+(x.kind?' data-kind="'+x.kind+'"':'')+(x.r||symHTML(x)?' data-sym="1"':'')+'>'
+ return '<button type="button" class="pn-sl'+(x.img?' has-img':'')+'" data-go="'+c.k+'/'+x.id+'" data-id="'+x.id+'"'+(x.kind?' data-kind="'+x.kind+'"':'')+(x.r||x.mini||symHTML(x)?' data-sym="1"':'')+(x.mini?' data-mini="1"':'')+'>'
   +(x.img?'<img class="pn-img" alt="" decoding="async" loading="lazy" referrerpolicy="no-referrer" src="'+esc(x.img)+'">':'')
-  +(x.r?bulHTML(x.r):symHTML(x))+'<span class="pn-body"><span class="pn-k">'+esc(x.k)+'</span><span class="pn-v">'+esc(x.v)+'</span><span class="pn-s">'+esc(x.s)+'</span></span></button>';
+  +(x.r?bulHTML(x.r):x.mini?miniHTML(x):symHTML(x))+'<span class="pn-body"><span class="pn-k">'+esc(x.k)+'</span><span class="pn-v">'+esc(x.v)+'</span><span class="pn-s">'+esc(x.s)+'</span></span></button>';
 }
 const cardOf=k=>nav.querySelector('.pn[data-cat="'+k+'"]');
 function tone(card){const t=card.querySelector('.pn-track'),i=Math.max(0,Math.round(t.scrollLeft/(t.clientWidth||1))),sl=t.children[i];
@@ -167,6 +187,8 @@ function tone(card){const t=card.querySelector('.pn-track'),i=Math.max(0,Math.ro
  if(sl)at[card.dataset.cat]=sl.dataset.id}
 function fill(c){
  const card=cardOf(c.k),track=card.querySelector('.pn-track'),list=previews(c);
+ /* a new hour starts every tile afresh, even one the visitor had swiped */
+ if(+card.dataset.hour!==hourU()){card.dataset.hour=hourU();swiped[c.k]=0;delete card.dataset.sig}
  const q=card.querySelector('.pn-q');if(q.textContent!==L(c))q.textContent=L(c);
  if(!list.length)return;
  if(!card.dataset.sig&&list[0].id!==lead(c)&&Date.now()-born<3500)return;
@@ -185,7 +207,7 @@ function fill(c){
  card.querySelector('.pn-dots').innerHTML=list.length>1?list.map(()=>'<i></i>').join(''):'';
  const keep=swiped[c.k]?list.findIndex(x=>x.id===at[c.k]):0;
  track.scrollLeft=keep>0?keep*track.clientWidth:0;
- const sy=track.querySelector('.pn-sym[data-sym=clockcell]');if(sy)setHands(sy);
+ track.querySelectorAll('.pn-mini').forEach(mountMini);
  tone(card);
 }
 const fillAll=()=>{if(root.dataset.mv==='home')CATS.forEach(fill)};

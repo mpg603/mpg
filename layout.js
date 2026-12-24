@@ -18,6 +18,8 @@ const base_=['cell','yt','fs','wx','hu','ipa','sm','an','iss','eq','sr','clockce
 const slot=period(),free=base_.slice(),all=[wr,sw,...free],GAP=18;
 /* the layout decided on the server for this period; asked for once, before the cards appear */
 let server=null,answered=false;
+/* cards moved to a shorter column once their real heights were known: card -> column */
+const moves=new Map();
 fetch('https://raw.githubusercontent.com/mpg603/mpg/layout-data/layout.json?v='+slot).then(r=>r.ok?r.json():null).then(d=>{
   if(!shown)server=d&&d.periods&&d.periods[slot]||null}).catch(()=>{}).then(()=>{answered=true});
 const css=document.createElement('style');
@@ -45,7 +47,7 @@ function shortest(list,base){
 const baseOf=m=>m===4?[tall(wr)+GAP,tall(sw)+GAP,0,0]:m===3?[tall(wr)+GAP,tall(sw)+GAP,0]:[tall(sw)+GAP,0];
 function layout(){
   const w=innerWidth,m=FOUR&&w>=1400?4:w>=1080?3:w>=760?2:1;pair.classList.toggle('four',m===4);const W=pair.clientWidth;
-  const changed=m!==mode||W!==width;mode=m;width=W;
+  const changed=m!==mode||W!==width;if(m!==mode)moves.clear();mode=m;width=W;
   const n=m,colW=(W-(n-1)*GAP)/n;
   const put=(e,x,y)=>{e.style.left=x+'px';e.style.top=y+'px'};
   all.forEach(e=>{e.style.width=(m===2&&e===wr?W:colW)+'px'});
@@ -61,8 +63,26 @@ function layout(){
   const y=new Array(n).fill(top);
   const drop=(e,k)=>{put(e,k*(colW+GAP),y[k]);if(sz(e))y[k]+=sz(e)+GAP};
   if(m>=3){put(wr,0,0);y[0]=sz(wr)+GAP;drop(sw,1)}else{put(wr,0,0);drop(sw,0)}
-  list.forEach((e,i)=>drop(e,cols[i]));
+  list.forEach((e,i)=>{if(!moves.has(e))drop(e,cols[i])});
+  moves.forEach((k,e)=>drop(e,k));
   pair.style.height=Math.max(...y)+'px';
+}
+/* The server picks columns from typical heights, so a column can end up much longer than the others. Once the real heights are
+   in, the bottom card of the longest column moves under the shortest one, but only while it is still off screen. */
+function rebalance(){
+  if(mode<2)return;
+  const step=(width-(mode-1)*GAP)/mode+GAP,origin=pair.getBoundingClientRect().top;
+  for(let n=0;n<4;n++){
+    const end=new Array(mode).fill(0),last=new Array(mode).fill(null);
+    for(const e of all){
+      const h=sz(e);if(!h)continue;
+      const k=Math.round((parseFloat(e.style.left)||0)/step),b=(parseFloat(e.style.top)||0)+h;
+      if(!(mode===2&&e===wr)&&b>end[k]){end[k]=b;last[k]=e}
+    }
+    const hi=end.indexOf(Math.max(...end)),lo=end.indexOf(Math.min(...end)),c=last[hi];
+    if(!c||c===wr||c===sw||moves.has(c)||origin+parseFloat(c.style.top)<innerHeight||end[lo]+GAP+sz(c)>end[hi]-40)return;
+    moves.set(c,lo);layout();
+  }
 }
 let queued=0,moved=Date.now();const later=()=>{moved=Date.now();if(!queued)queued=requestAnimationFrame(()=>{queued=0;layout()})};
 // Stay invisible until the cards have stopped resizing and their data and pictures are in (or 3.2s at most), then fade in. After that, columns are fixed and late changes glide.
@@ -96,7 +116,7 @@ reveal();
 layout();
 // After the cards have had their chance to load: close the gaps left by any that never came. Cards keep their columns.
 setTimeout(()=>{
-  reserve=false;locked=true;pair.classList.add('nogl');all.forEach(e=>{const h=e.offsetHeight;if(h>40&&h<MAXH&&!e.hidden){LK.set(e,h);e.style.minHeight=h+'px'}});layout();
+  reserve=false;locked=true;pair.classList.add('nogl');all.forEach(e=>{const h=e.offsetHeight;if(h>40&&h<MAXH&&!e.hidden){LK.set(e,h);e.style.minHeight=h+'px'}});layout();rebalance();
 },5500);
 /* Once the page has settled, a card never gets shorter during the visit, so nothing below it moves when its content changes. It can only grow, and only past its previous tallest. */
 let locked=false;const LK=new Map();const MAXH=2400;   /* no card is ever this tall; a height this large is a transient measurement, never kept */
