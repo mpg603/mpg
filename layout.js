@@ -68,10 +68,11 @@ function layout(){
   pair.style.height=Math.max(...y)+'px';
 }
 /* The server picks columns from typical heights, so a column can end up much longer than the others. Once the real heights are
-   in, the bottom card of the longest column moves under the shortest one, but only while it is still off screen. */
+   in, the bottom card of the longest column moves under the shortest one, fading across. It moves even if it is on screen: a
+   reload restores the scroll position, so the bottom cards are often in view. */
 function rebalance(){
   if(mode<2)return;
-  const step=(width-(mode-1)*GAP)/mode+GAP,origin=pair.getBoundingClientRect().top;
+  const step=(width-(mode-1)*GAP)/mode+GAP;
   for(let n=0;n<4;n++){
     const end=new Array(mode).fill(0),last=new Array(mode).fill(null);
     for(const e of all){
@@ -80,8 +81,9 @@ function rebalance(){
       if(!(mode===2&&e===wr)&&b>end[k]){end[k]=b;last[k]=e}
     }
     const hi=end.indexOf(Math.max(...end)),lo=end.indexOf(Math.min(...end)),c=last[hi];
-    if(!c||c===wr||c===sw||moves.has(c)||origin+parseFloat(c.style.top)<innerHeight||end[lo]+GAP+sz(c)>end[hi]-40)return;
-    moves.set(c,lo);layout();
+    if(!c||c===wr||c===sw||moves.has(c)||end[lo]+GAP+sz(c)>end[hi]-40)return;
+    moves.set(c,lo);
+    c.style.transition='none';c.classList.remove('in');layout();c.getBoundingClientRect();c.style.transition='';c.classList.add('in');
   }
 }
 let queued=0,moved=Date.now();const later=()=>{moved=Date.now();if(!queued)queued=requestAnimationFrame(()=>{queued=0;layout()})};
@@ -118,6 +120,7 @@ layout();
 setTimeout(()=>{
   reserve=false;locked=true;pair.classList.add('nogl');all.forEach(e=>{const h=e.offsetHeight;if(h>40&&h<MAXH&&!e.hidden){LK.set(e,h);e.style.minHeight=h+'px'}});layout();rebalance();
 },5500);
+setTimeout(rebalance,9000); /* again, for cards whose data was slow */
 /* Once the page has settled, a card never gets shorter during the visit, so nothing below it moves when its content changes. It can only grow, and only past its previous tallest. */
 let locked=false;const LK=new Map();const MAXH=2400;   /* no card is ever this tall; a height this large is a transient measurement, never kept */
 /* A change of width (window resize, zoom, rotating a phone) changes every card's natural height, so heights kept for the old width are dropped and taken again once it has settled. */
