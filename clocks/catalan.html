@@ -24,15 +24,16 @@ figure{width:min(90vw,300px)!important;margin:0 auto 14px!important}button#ring{
 <script>
 const HOURS=['una','dues','tres','quatre','cinc','sis','set','vuit','nou','deu','onze','dotze'];
 const MINS=['','un','dos','tres','quatre','cinc','sis','set','vuit','nou','deu','onze','dotze','tretze','catorze'];
+const MIN_EN=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen'];
 const EN=['one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
 // Traditional quarter system: after :00 you count quarters of the coming hour
 function tell(h24,m){
   const now=(h24+11)%12,next=h24%12,q=Math.floor(m/15),r=m%15;
   const of=/^(una|onze)$/.test(HOURS[next])?"d'"+HOURS[next]:'de '+HOURS[next];
   const art=i=>i===0?'És la ':'Són les ';
-  const min=n=>`${n} minute${n===1?'':'s'}`;
+  const min=n=>`${MIN_EN[n]} minute${n===1?'':'s'}`;
   if(q===0){
-    if(r===0)return [art(now)+HOURS[now]+' en punt',`${EN[now]} o'clock exactly`,next];
+    if(r===0)return [art(now)+HOURS[now]+' en punt',`${EN[now]} o’clock exactly`,next];
     if(r===7)return ['És mig quart '+of,`half a quarter of ${EN[next]}`,next];
     return [art(now)+HOURS[now]+' i '+MINS[r],`${EN[now]} and ${min(r)}`,next];
   }
@@ -40,7 +41,7 @@ function tell(h24,m){
   let en=['one quarter','two quarters','three quarters'][q-1];
   if(r===7){ca+=' i mig';en+=' and a half'}
   ca+=' '+of;en+=' of '+EN[next];
-  if(r&&r!==7){ca+=' i '+MINS[r];en+=' and '+min(r)}
+  if(r&&r!==7){ca+=' i '+MINS[r];en+=', and '+min(r)}
   return [ca,en,next];
 }
 const NS='http://www.w3.org/2000/svg',pic=document.getElementById('pic');
@@ -63,22 +64,16 @@ text(0,66,'12',19);
 });
 [30,60,120,150,210,240,300,330].forEach((deg,i)=>text(deg,70,i%2?'i10':'i5',10));
 const hh=add('line',{y1:0,y2:-36,style:'stroke:#da121a;stroke-width:8'}),mh=add('line',{y1:0,y2:-55,style:'stroke:#fcdd09;stroke-width:7'}),sh=add('line',{y1:12,y2:-58,style:'stroke:#0f47af;stroke-width:1.5'});
-function plain(h24,m){
-  const w=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
-  const num=n=>n<=20?w[n]:'twenty-'+w[n-20],H=h=>w[h%12||12];
-  if(m===0)return `It’s ${H(h24)} o’clock`;
-  if(m===15)return `It’s quarter past ${H(h24)}`;
-  if(m===30)return `It’s half past ${H(h24)}`;
-  if(m===45)return `It’s quarter to ${H(h24+1)}`;
-  return m<30?`It’s ${num(m)} past ${H(h24)}`:`It’s ${num(60-m)} to ${H(h24+1)}`;
-}
+// The clock always keeps Barcelona time, wherever the visitor is.
+const BCN=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'});
+function barcelona(d){const p={};BCN.formatToParts(d).forEach(x=>{p[x.type]=+x.value});return p}
 function tick(){
-  const d=new Date(),S=d.getSeconds(),M=d.getMinutes(),[ca,en]=tell(d.getHours(),M);
-  hh.setAttribute('transform',`rotate(${(d.getHours()%12+M/60)*30})`);
+  const d=new Date(),{hour:h,minute:M,second:S}=barcelona(d),[ca,en]=tell(h,M);
+  hh.setAttribute('transform',`rotate(${(h%12+M/60)*30})`);
   mh.setAttribute('transform',`rotate(${(M+S/60)*6})`);
   sh.setAttribute('transform',`rotate(${S*6})`);
   document.getElementById('say').textContent=ca;
-  document.getElementById('gloss').textContent=plain(d.getHours(),M);
+  document.getElementById('gloss').textContent=`“It’s ${en}” · ${h%12||12}:${String(M).padStart(2,'0')} ${h<12?'a.m.':'p.m.'} in Barcelona`;
   setTimeout(tick,1000-d.getMilliseconds());
 }
 tick();
