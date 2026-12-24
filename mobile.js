@@ -127,7 +127,18 @@ const calm=()=>reduce.matches?'auto':'smooth';
 const H=window.mpgHome;
 let hrIds=[],hrAt=0,hrShown=[],hrHour=-1,hrKeep='';
 const hrWait=Date.now();
-const gap=14;
+const gap=40;
+/* distance from one card to the next (offsetWidth ignores the tilt and the fit scaling) */
+const step=()=>{const e=hrShown.length&&$(hrShown[0]);return (e?e.offsetWidth:pair.clientWidth)+gap};
+function tiltCards(){if(root.dataset.mv!=='home')return;const w=step();
+ hrShown.forEach((id,i)=>{const e=$(id);if(!e)return;const d=reduce.matches?0:Math.max(-1.5,Math.min(1.5,i-pair.scrollLeft/w));
+  e.style.rotate=d?(d*6)+'deg':'';e.style.translate=d?'0 '+(Math.abs(d)*26)+'px':'';e.style.opacity=Math.abs(d)>.98?'0':''})}
+/* once per visit the front card leans aside to show the next one behind it: the only hint needed that this swipes */
+let nudged=false;
+function nudge(){if(nudged||reduce.matches||hrShown.length<2)return;nudged=true;
+ setTimeout(()=>{if(root.dataset.mv!=='home'||hrAt!==0||pair.scrollLeft>1)return;
+  hrShown.slice(0,2).forEach((id,i)=>{const y=i*26,a='0px '+y+'px',b='-72px '+y+'px',o=i?1:undefined;
+   $(id).animate([{translate:a,opacity:o},{translate:b,opacity:o,offset:.4},{translate:b,opacity:o,offset:.6},{translate:a,opacity:o}],{duration:1100,easing:'ease-in-out'})})},2200)}
 function hrList(){const h=H.hourNo();if(h===hrHour&&hrIds.length)return;hrHour=h;hrIds=H.order(h);hrAt=0}
 const usable=id=>{const e=$(id);return !!e&&!e.dataset.gone&&!e.hidden};
 function hrSync(){
@@ -145,30 +156,30 @@ function hrSync(){
  hrAt=Math.max(0,ids.indexOf(cur));
  pair.hidden=false;ph.hidden=!!ids.length;bar.classList.toggle('on',ids.length>1);
  dotsEl.innerHTML=ids.map((id,i)=>'<button type="button" data-hr="'+i+'" aria-label="'+esc(title(id))+'"></button>').join('');
- pair.scrollLeft=hrAt*(pair.clientWidth+gap);
+ pair.scrollLeft=hrAt*(step());
  hrMark();
 }
 function hrMark(){
  hrShown.forEach((id,i)=>{const e=$(id);e.classList.toggle('m-far',Math.abs(i-hrAt)>1);e.inert=i!==hrAt});
  [...dotsEl.children].forEach((d,i)=>d.setAttribute('aria-current',i===hrAt?'true':'false'));
- hrFit();
+ hrFit();tiltCards();nudge();
 }
 /* The row is always the same height, so the question tiles never move. A taller card is scaled down to fit; a shorter one is centred. */
 const BOX=460;
-const unfit=e=>{e.style.transform=e.style.transformOrigin=e.style.marginTop=''};
+const unfit=e=>{e.style.opacity='';e.style.rotate=e.style.translate=e.style.transform=e.style.transformOrigin=e.style.marginTop=''};
 function fitCard(e){const h=e.offsetHeight;if(h<9)return;const k=Math.min(1,BOX/h);
  e.style.transformOrigin='50% 0';e.style.transform=k<1?'scale('+k+')':'';e.style.marginTop=Math.max(0,Math.round((BOX-h*k)/2))+'px'}
 function hrFit(){if(root.dataset.mv==='home')hrShown.forEach(id=>{const e=$(id);if(e)fitCard(e)})}
 const ro=new ResizeObserver(l=>{if(root.dataset.mv==='home')l.forEach(x=>{if(hrShown.includes(x.target.id))fitCard(x.target)})});
 let hrT=0;
-pair.addEventListener('scroll',()=>{if(root.dataset.mv!=='home')return;clearTimeout(hrT);
- const i=Math.max(0,Math.min(hrShown.length-1,Math.round(pair.scrollLeft/(pair.clientWidth+gap))));
+pair.addEventListener('scroll',()=>{if(root.dataset.mv!=='home')return;clearTimeout(hrT);tiltCards();
+ const i=Math.max(0,Math.min(hrShown.length-1,Math.round(pair.scrollLeft/(step()))));
  [...dotsEl.children].forEach((d,n)=>d.setAttribute('aria-current',n===i?'true':'false'));
  hrShown.forEach((id,n)=>{if(Math.abs(n-i)<=1)$(id).classList.remove('m-far')});
  hrT=setTimeout(()=>{hrAt=i;hrMark()},140)},{passive:true});
 bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=hrShown.length;if(!n)return;
  const i=b.dataset.hr!=null?+b.dataset.hr:(hrAt+(+b.dataset.step)+n)%n;
- $(hrShown[i]).classList.remove('m-far');pair.scrollTo({left:i*(pair.clientWidth+gap),behavior:calm()})});
+ $(hrShown[i]).classList.remove('m-far');pair.scrollTo({left:i*(step()),behavior:calm()})});
 function hrOff(){hrKeep=hrShown[hrAt]||hrKeep;pair.querySelectorAll('.m-on').forEach(e=>{e.classList.remove('m-on','m-far');e.style.order='';e.inert=false;unfit(e)});pair.scrollLeft=0;hrShown=[];bar.classList.remove('on');ph.hidden=true}
 
 /* ---------- the four category cards ---------- */
@@ -231,7 +242,7 @@ function paint(st){
  if(st.v==='list'){list.innerHTML=listHTML(st);st.c.ids.filter(avail).forEach((id,i)=>{const e=$(id);e.style.order=i;e.classList.add('m-on')});pair.hidden=false}
  else{list.innerHTML='';pair.hidden=true;ph.hidden=false;fillAll();hrSync()}
 }
-$('mn-hrl').textContent=es()?'Selección de la hora':'Pick of the hour';
+$('mn-hrl').textContent=es()?'De esta hora · Desliza':'Pick of the hour · Swipe';
 
 /* ---------- opening and closing, the way iOS does it: the card grows into the page and shrinks back into its place ---------- */
 const EASE='cubic-bezier(.32,.72,0,1)';
