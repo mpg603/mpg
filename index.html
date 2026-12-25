@@ -2833,10 +2833,18 @@ function shake(m){
   if(reduce.matches)return 0;
   const el=sec;if(!el.offsetHeight)return 0;
   cancelAnimationFrame(shaking);el.style.transform='';
-  const me=el.getBoundingClientRect(),pr=el.parentElement.getBoundingClientRect();
-  const kids=[...el.parentElement.children].filter(e=>e!==el&&e.offsetHeight&&!e.hidden);
-  const walls=kids.map(e=>({el:e,r:e.getBoundingClientRect()}));
-  const lo=pr.left-14-me.left,hi=pr.right+14-me.right,up=pr.top-14-me.top;   /* the white quote bar above the cards is a wall too */
+  /* Where the card's home is, where the other cards are and where the edges are. Read again on every frame, because the page can
+     move cards while this one is shaking. offsetLeft/Top ignore the shake's own transform and the page's scrolling. */
+  const par=el.parentElement,box=e=>({left:e.offsetLeft,top:e.offsetTop,right:e.offsetLeft+e.offsetWidth,bottom:e.offsetTop+e.offsetHeight});
+  let me,walls,lo,hi,up;
+  function measure(){
+    me=box(el);
+    walls=[...par.children].filter(e=>e!==el&&e.offsetHeight&&!e.hidden&&getComputedStyle(e).position!=='fixed').map(e=>({el:e,r:box(e)}));
+    const x0=par===el.offsetParent?0:par.offsetLeft,y0=par===el.offsetParent?0:par.offsetTop;
+    lo=x0-14-me.left;hi=x0+par.offsetWidth+14-me.right;up=y0-14-me.top;   /* the white quote bar above the cards is a wall too */
+  }
+  const clear=(px,py)=>walls.every(({r})=>me.right+px<=r.left+.5||me.left+px>=r.right-.5||me.bottom+py<=r.top+.5||me.top+py>=r.bottom-.5);
+  measure();
   /* ---- the ground ---- */
   const D=9*Math.pow(1.7,m-2.5),             /* how far the ground moves, px */
         Td=Math.min(16,4*Math.pow(1.5,m-2.5)),            /* how long the strong shaking lasts, s */
@@ -2861,7 +2869,8 @@ function shake(m){
   const h=1/960,G=900,MUS=.3,MUK=.22,E=.5,DT=h;
   const accel=t=>{const a=ground(t-h),b=ground(t),c=ground(t+h);return[(a[0]-2*b[0]+c[0])/(h*h),(a[1]-2*b[1]+c[1])/(h*h)]};
   /* ---- the block, in the table's frame ---- */
-  let x=0,y=0,vx=0,vy=0,sx=0,sy=0,T=0,acc=0,last=performance.now(),stuck=true,still=0,back=0;
+  let x=0,y=0,ox=0,oy=0,vx=0,vy=0,sx=0,sy=0,T=0,acc=0,last=performance.now(),stuck=true,still=0,back=0;
+  const trail=[[0,0]];
   const end=ts+Td+.5;el.style.zIndex=30;
   const hit=(w,speed,ax)=>{
     el.dataset.hits=(+el.dataset.hits||0)+(speed>120?1:0);
@@ -2888,12 +2897,21 @@ function shake(m){
       stuck=false}
     if(x<lo){x=lo;if(vx<0){hit(0,-vx,'x');vx=-E*vx}}else if(x>hi){x=hi;if(vx>0){hit(0,vx,'x');vx=-E*vx}}
     if(y<up){y=up;if(vy<0){hit(0,-vy,'y');vy=-E*vy}}
+    /* never end a step on top of another card (pushing out of one can push into the next) */
+    if(clear(x,y)){ox=x;oy=y}else{if(!clear(ox,oy))ox=oy=0;x=ox;y=oy;vx=vy=0}
   }
   (function frame(now){
     acc+=Math.min(.05,(now-last)/1000);last=now;
-    while(acc>=DT){stepPhys();acc-=DT;T+=DT}
-    let X=x,Y=y;
-    if(T>=end){back=Math.min(1,back+.02);const k=1-sm(back);X=x*k;Y=y*k}   /* the table is cleared: slide the block home */
+    measure();
+    let X,Y;
+    if(T<end){
+      while(acc>=DT){stepPhys();acc-=DT;T+=DT}
+      X=x;Y=y;trail.push([x,y]);
+    }else{   /* the table is cleared: go home back along the way it came, which goes around the other cards */
+      back=Math.min(1,back+.02);
+      [X,Y]=trail[Math.round((trail.length-1)*(1-sm(back)))];
+      if(!clear(X,Y))X=Y=0;   /* a card has moved onto that path: go straight home */
+    }
     const rot=Math.max(-.8,Math.min(.8,vx*.0004));
     el.style.transform='translate('+X.toFixed(1)+'px,'+Y.toFixed(1)+'px) rotate('+rot.toFixed(2)+'deg) scale('+(1-sx).toFixed(3)+','+(1-sy).toFixed(3)+')';
     if(T<end||back<1)shaking=requestAnimationFrame(frame);
