@@ -36,7 +36,7 @@ h1{margin:0 0 18px;font:900 28px/1.1 var(--ui);letter-spacing:-.01em}
 .hit{position:absolute;inset:0;z-index:1}
 .sgs{margin:6px 16px 0;text-align:center;font:400 13px/1.3 var(--ui);color:var(--muted)}.sg{list-style:none;margin:0;padding:12px 16px 0}.sg li{padding:8px 0;border-top:1px solid var(--line)}.sg li:first-child{border-top:0}.sg b{display:block;font:700 15px/1.25 var(--ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sg span{display:block;font:400 13px/1.3 var(--ui);color:var(--muted)}
 .more{display:block;position:relative;z-index:2;text-align:center;padding:8px 0 16px;font:700 14px/1 var(--ui);text-decoration:none}
-</style><script src="es.js?v=6"></script></head><body>
+</style><script src="es.js?v=7"></script></head><body>
 <header class="top"><a class="mark" href="index.html">Miguel PG</a><nav aria-label="Main"><a href="index.html">Home</a><a href="funstuff.html" aria-current="page">Fun Stuff</a></nav></header>
 <main class="page"><h1>Fun Stuff</h1><div id="grid"></div></main>
 <script>
@@ -47,13 +47,13 @@ const id=PIN[ymd]||POOL[((day%POOL.length)+POOL.length)%POOL.length],c=document.
 c.innerHTML='<div class="chead">Calendars</div>';
 const f=document.createElement('iframe');f.setAttribute('aria-label','Calendars');f.src='widgets/'+id+'.html?embed=1';f.style.height=(H[id]||360)+'px';
 c.appendChild(f);addEventListener('message',e=>{if(e.source===f.contentWindow&&e.data&&e.data.type==='calendar:height')f.style.height=e.data.height+'px'});
-c.insertAdjacentHTML('beforeend','<a class="hit" href="calendars.html" aria-label="Calendars"></a><a class="more" href="calendars.html">All 37 calendars \u2192</a>');
+c.insertAdjacentHTML('beforeend','<a class="hit" href="calendars.html" aria-label="Calendars"></a><a class="more" href="calendars.html">All calendars \u2192</a>');
 document.getElementById('grid').appendChild(c);
 const CLOCKS=["classic", "24-hour", "french", "beat", "catalan", "binary-columns", "binary-watch", "binary-shapes", "bell", "unix", "ethiopian", "swahili", "mars", "thai", "hex"];
 const ck=document.createElement('section');ck.className='cell';ck.innerHTML='<div class="chead">Clocks</div>';
 const cf=ck.appendChild(document.createElement('iframe'));cf.setAttribute('aria-label','Clocks');cf.style.height='430px';cf.src='clocks/'+CLOCKS[(((day*7)%CLOCKS.length)+CLOCKS.length)%CLOCKS.length]+'.html';
 addEventListener('message',e=>{if(e.source===cf.contentWindow&&e.data&&e.data.type==='clock:height')cf.style.height=e.data.height+'px'});
-ck.insertAdjacentHTML('beforeend','<a class="hit" href="clocks.html" aria-label="Clocks"></a><a class="more" href="clocks.html">All 15 clocks \u2192</a>');
+ck.insertAdjacentHTML('beforeend','<a class="hit" href="clocks.html" aria-label="Clocks"></a><a class="more" href="clocks.html">All clocks \u2192</a>');
 document.getElementById('grid').appendChild(ck);
 const sc=document.createElement('section');sc.className='cell';
 sc.innerHTML='<div class="chead">First Spins</div><p class="sgs">The latest songs I listened to for the first time</p><ul class="sg"></ul><a class="hit" href="songs.html" aria-label="First Spins, songs"></a><a class="more" href="songs.html">All songs \u2192</a>';

@@ -56,20 +56,23 @@ const tag=()=>{
   if(r)document.querySelectorAll('svg.dial').forEach(s=>{const p=[...s.children].filter(x=>x.tagName==='path');if(p.length>=r[0]+7)r[1].forEach((x,i)=>set(p[r[0]+i],x))});
 };
 const st=document.createElement('style');
-st.textContent='[data-wd]{cursor:help;-webkit-tap-highlight-color:transparent}#wd-tip{width:max-content;max-width:min(260px,96vw);box-sizing:border-box;position:fixed;left:0;top:0;z-index:100;pointer-events:none;background:#171717;color:#fff;font:400 12px/1.45 Lato,system-ui,sans-serif;padding:7px 10px;border-radius:8px;text-align:center;white-space:pre-line;max-width:min(260px,calc(100vw - 8px));box-sizing:border-box;opacity:0;transition:opacity .12s;box-shadow:0 2px 8px rgba(0,0,0,.25)}#wd-tip::first-line{font-size:15px;font-weight:700}';
+st.textContent='[data-wd]{cursor:help;-webkit-tap-highlight-color:transparent}#wd-tip{width:max-content;position:fixed;left:0;top:0;z-index:100;pointer-events:none;background:#171717;color:#fff;font:400 12px/1.45 Lato,system-ui,sans-serif;padding:7px 10px;border-radius:8px;text-align:center;white-space:pre-line;max-width:min(260px,calc(100vw - 8px));box-sizing:border-box;opacity:0;transition:opacity .12s;box-shadow:0 2px 8px rgba(0,0,0,.25)}#wd-tip b{font-size:15px;font-weight:700}';
 document.head.appendChild(st);
 const tip=document.createElement('div');tip.id='wd-tip';tip.setAttribute('role','tooltip');document.body.appendChild(tip);
 let timer=0;
 const find=n=>n&&n.closest?n.closest('[data-wd]'):null;
 const hide=()=>{tip.style.opacity=0;clearTimeout(timer)};
-const show=(el,e)=>{tip.textContent=el.dataset.wd;tip.style.opacity=1;
-  const w=tip.offsetWidth,h=tip.offsetHeight,x=Math.max(4,Math.min(e.clientX-w/2,innerWidth-w-4));let y=e.clientY-h-14;if(y<4)y=e.clientY+18;
+/* The big first line is a real element: ::first-line is left out when the box measures its width. */
+const show=el=>{const[name,...rest]=el.dataset.wd.split('\n'),big=document.createElement('b');big.textContent=name;
+  tip.replaceChildren(big,rest.map(t=>'\n'+t).join(''));tip.style.opacity=1;
+  /* sits above the day itself, so it never covers it; below if there is no room */
+  const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,x=Math.max(4,Math.min(r.left+r.width/2-w/2,innerWidth-w-4));let y=r.top-h-6;if(y<4)y=r.bottom+6;
   tip.style.left=x+'px';tip.style.top=y+'px'};
-document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const el=find(e.target);el?show(el,e):hide()});
-document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const el=find(e.target);if(el){show(el,e);clearTimeout(timer);timer=setTimeout(hide,3500)}else hide()});
+document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const el=find(e.target);el?show(el):hide()});
+document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const el=find(e.target);if(el){show(el);clearTimeout(timer);timer=setTimeout(hide,3500)}else hide()});
 document.documentElement.addEventListener('mouseleave',hide);addEventListener('blur',hide);addEventListener('scroll',hide,true);
 /* the home page lays a link over the whole calendar, so it passes the pointer's position in here */
 window.wdAt=(x,y,touch)=>{const el=find(document.elementFromPoint(x,y));if(!el){hide();return false}
-  show(el,{clientX:x,clientY:y});if(touch){clearTimeout(timer);timer=setTimeout(hide,3500)}return true};
+  show(el);if(touch){clearTimeout(timer);timer=setTimeout(hide,3500)}return true};
 tag();new MutationObserver(tag).observe(document.body,{childList:true,subtree:true});
 })();

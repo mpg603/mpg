@@ -88,12 +88,26 @@ def fetch(url):
     raise last
 
 
+SUBSCRIBE_PITCH = r"ser suscriptor es|ser lector es informarte|hazte suscriptor|suscr[íi]bete (hoy|ahora|ya)\b|being a subscriber is|subscribe (now|today)\b|become a (subscriber|member) (today|now)"
+PUZZLE_SECTIONS = {"juegos", "crucigrama", "crucigramas", "crossword", "crosswords", "sudoku", "puzzles",
+                   "horoscopo", "horoscopos", "horoscope", "horoscopes"}
+
+
+def is_puzzle(title, link):
+    """True for a crossword, sudoku or horoscope page listed in a paper's feed as if it were a story."""
+    if PUZZLE_SECTIONS & set(urlparse(link or "").path.lower().split("/")):
+        return True
+    return bool(re.match(r"\s*(jugar|juega|play)\b.{0,20}\b(crucigrama|sudoku|crossword)", title or "", re.I))
+
+
 def junk_text(text):
     """True for an SEO keyword list or site blurb instead of a description of the story, such as
     'Find the latest news on Government Elections Policies Law Democracy ...'."""
     t = clean(text or "")
     if not t:
         return False
+    if re.search(SUBSCRIBE_PITCH, t, re.I):
+        return True
     if re.match(r"^(find|get|read|stay|catch up|check out|browse|follow)\b.{0,50}\b(latest|breaking|top|live)\b.{0,25}\b(news|updates|headlines)\b", t, re.I):
         return True
     words = re.findall(r"[^\W\d_][\w'’-]*", t)
@@ -357,7 +371,7 @@ def articles(source, raw, now):
             continue
         if re.search(r"sponsored|patrocinad|publirreportaje|advertorial|classifieds", " ".join(cats), re.I):
             continue
-        if is_opinion(title, link, cats) or is_blocked(title) or ROUTINE_NOTICE.search(title or ""):
+        if is_opinion(title, link, cats) or is_puzzle(title, link) or is_blocked(title) or ROUTINE_NOTICE.search(title or ""):
             continue
         out.append({"title": title, "url": link, "published": when})
     return sorted(out, key=lambda a: a["published"], reverse=True)
@@ -536,6 +550,7 @@ def run(cfg, sources, state, public, now, get=fetch, preview=lambda url: (None, 
     past = [t for t in slots if t <= now]
     wanted = past[-1:] + [t for t in slots if t > now]
     have = {a["slot_id"]: a for a in public.get("slots", []) if not is_opinion(a.get("original_headline"), a.get("article_url"))
+            and not is_puzzle(a.get("original_headline"), a.get("article_url"))
             and not is_blocked(a.get("original_headline"), a.get("english_headline"), a.get("excerpt"), a.get("english_excerpt"))}
     feeds = {}
     for t in wanted:

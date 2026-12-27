@@ -24,6 +24,24 @@ if(!chosen&&!auto)fetch('https://get.geojs.io/v1/ip/geo.json').then(r=>r.json())
   try{localStorage.setItem(AUTO,found);if(localStorage.getItem(KEY))return}catch(e){}
   if(found==='es'){lang='es';label();start()}
 }).catch(()=>{});
+// Country names at the end of "town, Country" labels: the data files give them in English.
+const CC={'Aland Islands':'AX','Bonaire, Saint Eustatius and Saba':'BQ','Cabo Verde':'CV','Cocos Islands':'CC','Curacao':'CW','Democratic Republic of the Congo':'CD','Falkland Islands':'FK','Heard Island and McDonald Islands':'HM','Ivory Coast':'CI','Myanmar':'MM','Netherlands Antilles':'CW','Palestinian Territory':'PS','Pitcairn':'PN','Republic of the Congo':'CG','Reunion':'RE','Saint Barthelemy':'BL','Saint Helena':'SH','Saint Kitts and Nevis':'KN','Saint Lucia':'LC','Saint Martin':'MF','Saint Pierre and Miquelon':'PM','Saint Vincent and the Grenadines':'VC','Sao Tome and Principe':'ST','Serbia and Montenegro':'RS','South Georgia and the South Sandwich Islands':'GS','The Netherlands':'NL','Timor Leste':'TL','Turkey':'TR','United States Minor Outlying Islands':'UM','Vatican':'VA'};
+let RN=null;
+window.mpgPlace=s=>{
+  try{
+    if(!RN){RN={};const en=new Intl.DisplayNames(['en'],{type:'region',fallback:'none'});
+      for(let i=65;i<91;i++)for(let j=65;j<91;j++){const c=String.fromCharCode(i,j),n=en.of(c);if(n)RN[n.replace(/&/g,'and')]=c}
+      Object.assign(RN,CC)}
+    const es=new Intl.DisplayNames(['es'],{type:'region'});
+    const P=s.split(', ');   // the whole label, then each shorter ending after a comma
+    for(let i=0;i<P.length;i++){
+      const tail=P.slice(i).join(', '),head=s.slice(0,s.length-tail.length);
+      if(tail==='Aotearoa New Zealand')return head+'Aotearoa Nueva Zelanda';
+      if(Object.hasOwn(RN,tail))return head+es.of(RN[tail]);
+    }
+  }catch(e){}
+  return s;
+};
 function start(){
 document.documentElement.lang='es';
 const D={
@@ -45,7 +63,7 @@ const D={
 'IPA Sound of the Day':'Sonido AFI del día','IPA Sound':'Sonido AFI','▶︎ Listen':'▶︎ Escuchar','Listen':'Escuchar','Random sound':'Sonido al azar','Audio: Commons':'Audio: Commons',
 'Local News, Somewhere':'Noticias locales, en algún lugar','A recent story from a local newspaper somewhere in the world, picked from a map grid that covers the whole planet. Switch between the original language and English.':'Una noticia reciente de un periódico local en algún lugar del mundo, elegida de una cuadrícula que cubre todo el planeta. Cambia entre el idioma original y el inglés.','Just published':'Recién publicado','Show English':'Ver en inglés','English translation unavailable':'Sin traducción',
 'Somewhere, Right Now':'En algún lugar, ahora mismo','A camera somewhere in the world. It changes every 15 minutes, or press Shuffle.':'Una cámara en algún lugar del mundo. Cambia cada 15 minutos, o pulsa Mezclar.','Newest Animals':'Últimos animales','The most recently described animal species that has a free photo on Wikipedia. It updates as new species are added. Tap the card to meet it.':'La especie animal descrita más recientemente que tiene una foto libre en Wikipedia. Se actualiza cuando se añaden especies nuevas. Toca la tarjeta para conocerla.','Newest species with a photo on Wikipedia':'La especie más reciente con foto en Wikipedia','Space Station':'Estación Espacial','Earthquakes':'Terremotos','Biggest':'El mayor','Latest':'Los últimos','Replay the shake':'Repetir el temblor','Live earthquakes of magnitude 2.5 and up from the USGS. When a new one is reported while this page is open, this card shakes. Bigger quake, bigger shake.':'Terremotos en vivo de magnitud 2,5 o más, del USGS. Cuando se registra uno nuevo con esta página abierta, esta tarjeta tiembla. Más grande el sismo, más fuerte el temblor.','Space Photo':'Foto del espacio','See it →':'Verla →','A new photo every hour, picked at random from NASA\'s image library and Wikimedia Commons\' best astronomy pictures. Everyone sees the same one.':'Una foto nueva cada hora, elegida al azar de la biblioteca de imágenes de la NASA y de las mejores fotos de astronomía de Wikimedia Commons. Todo el mundo ve la misma.','Altitude':'Altitud','Speed':'Velocidad','The International Space Station circles Earth about every 93 minutes. The bright dots on the map are where it is daytime. The dotted line is where it will pass next.':'La Estación Espacial Internacional da la vuelta a la Tierra cada 93 minutos. Los puntos brillantes del mapa son las zonas donde es de día. La línea de puntos es por donde pasará después.','Meet it →':'Conócelo →','Source:':'Fuente:','Wikipedia':'Wikipedia',
-'Calendar of the day':'Calendario del día','See all calendars →':'Ver todos los calendarios →','Clock of the day':'Reloj del día','See all clocks →':'Ver todos los relojes →',
+'Calendar of the day':'Calendario del día','See all calendars →':'Ver todos los calendarios →','Clock of the day':'Reloj del día','See all clocks →':'Ver todos los relojes →','All calendars →':'Todos los calendarios →','All clocks →':'Todos los relojes →',
 'Calendars':'Calendarios','/ Calendars':'/ Calendarios','Clocks':'Relojes','/ Clocks':'/ Relojes','Now':'Ahora','−1 day':'−1 día','+1 day':'+1 día','−1 hour':'−1 hora','+1 hour':'+1 hora',
 'Next ›':'Siguiente ›','Calendar of the moment':'Calendario del momento',
 'Ship\'s Bells':'Campanas de barco','Four bells, morning watch':'Cuatro campanadas, guardia de mañana','Ring':'Tocar','Binary':'Binario','24-Hour':'24 horas','12-Hour':'12 horas','Catalan':'Catalán','Ethiopian':'Etíope','French Republican':'Republicano francés','Hexadecimal':'Hexadecimal','Play a day':'Ver un día','Mars':'Marte','Molossian':'Molosiano','Sidereal':'Sidéreo','Swahili':'Suajili','Thai Six-Hour':'Tailandés de seis horas','Morning':'Mañana','Afternoon':'Tarde','Night':'Noche','Late night':'Madrugada','seconds since 1 January 1970':'segundos desde el 1 de enero de 1970',
@@ -108,7 +126,6 @@ const R=[
 [/^([\d,]+) km (north|south|east|west|northeast|northwest|southeast|southwest) of (.+)$/,(m,n,d,p)=>'a '+n.replace(/,/g,'.')+' km al '+DIR[d]+' de '+p],
 [/^Model estimate for (.*?) your time, from$/,(m,x)=>'Estimación del modelo para '+x.replace(new RegExp(mon),a=>M[a])+', tu hora, de'],
 [/^([\d.]+)% illuminated$/,'$1 % iluminada'],
-[/^All (\d+) calendars →$/,'Los $1 calendarios →'],[/^All (\d+) clocks →$/,'Los $1 relojes →'],
 [/^(\d+:\d+) in the morning$/,'$1 de la mañana'],[/^(\d+:\d+) in the day$/,'$1 del día'],[/^(\d+:\d+) in the (afternoon|evening)$/,'$1 de la tarde'],[/^(\d+:\d+) (in the|at) night$/,'$1 de la noche'],
 [new RegExp('^(.*, )?'+mon+' (\\d{1,2})$'),(m,p,a,d)=>(p||'')+d+' '+M[a]],
 [new RegExp('^(.*)· '+mon+' (\\d{1,2}), (\\d{1,2}:\\d\\d\\s?[AP]M)$'),(m,p,a,d,t)=>p+'· '+d+' '+M[a]+', '+t],
@@ -116,9 +133,87 @@ const R=[
 [new RegExp('^'+mon+' (\\d{1,2}), (\\d{1,2}:\\d\\d\\s?[AP]M)$'),(m,a,d,t)=>d+' '+M[a]+', '+t],
 [new RegExp('^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), '+mon+' (\\d{1,2}), (\\d{4}), (.*)$'),(m,w,a,d,y,t)=>W[w]+', '+d+' '+M[a]+' '+y+', '+t]
 ];
-const words=s=>s.replace(/\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b/g,x=>W[x]).replace(new RegExp('\\b'+mon+'\\b','g'),x=>M[x]);
+/* The date lines under the calendars and the Catalan clock's explanation: whole sentences the widgets build in English. */
+const WD='(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)';
+const DAYS={"Clay":"la arcilla","Slate":"la pizarra","Sandstone":"la arenisca","the Rabbit":"el conejo","Flint":"el sílex","Marl (a lime-rich clay)":"la marga","Limestone":"la caliza","Marble":"el mármol","the Winnowing Fan":"el aventador","Gypsum":"el yeso","Salt":"la sal","Iron":"el hierro","Copper":"el cobre","the Cat":"el gato","Tin":"el estaño","Lead":"el plomo","Zinc":"el zinc","Mercury":"el mercurio","the Sieve":"la criba","Spurge Laurel":"la laureola","Moss":"el musgo","Butcher’s Broom":"el rusco","the Snowdrop":"la campanilla de invierno","the Bull":"el toro","Laurustinus":"el durillo","the Tinder Fungus":"el hongo yesquero","Mezereon (a daphne shrub)":"el mezéreo","the Poplar":"el álamo","the Felling Axe":"el hacha de leñador","Hellebore":"el eléboro","Broccoli":"el brócoli","Bay Laurel":"el laurel","the Filbert Tree":"el avellano de Lambert","the Cow":"la vaca","Boxwood":"el boj","Lichen":"el liquen","the Yew":"el tejo","Lungwort":"la pulmonaria","the Pruning Knife":"la podadera","Pennycress":"el telaspio","Spurge Flax":"el torvisco","Couch Grass":"la grama","Knotgrass":"la centinodia","the Hare":"la liebre","Woad":"la hierba pastel","the Hazel":"el avellano","Cyclamen":"el ciclamen","Celandine":"la celidonia","the Sled":"el trineo","Coltsfoot":"el tusilago","the Dogwood":"el cornejo","the Wallflower":"el alhelí","Privet":"la alheña","the Billy Goat":"el macho cabrío","Asarabacca (Wild Ginger)":"el ásaro","Italian Buckthorn":"el aladierno","the Violet":"la violeta","the Goat Willow":"el sauce cabruno","the Spade":"la laya","the Narcissus":"el narciso","the Elm":"el olmo","Fumitory":"la fumaria","Hedge Mustard":"el jaramago","the Goat":"la cabra","Spinach":"la espinaca","Leopard’s Bane":"el dorónico","Pimpernel":"los murajes","Chervil":"el perifollo","the Garden Line":"el cordel de jardinero","the Mandrake":"la mandrágora","Parsley":"el perejil","Scurvy Grass":"la coclearia","the Daisy":"la margarita","the Tuna":"el atún","the Dandelion":"el diente de león","the Forest":"el bosque","Maidenhair Fern":"el culantrillo","the Ash Tree":"el fresno","the Dibber (a planting stick)":"el plantador","the Primrose":"la prímula","the Plane Tree":"el plátano de sombra","Asparagus":"el espárrago","the Tulip":"el tulipán","the Hen":"la gallina","Chard":"la acelga","the Birch":"el abedul","the Jonquil":"el junquillo","the Alder":"el aliso","the Incubator":"la incubadora","the Periwinkle":"la vincapervinca","the Hornbeam":"el carpe","the Morel":"la colmenilla","the Beech":"el haya","the Bee":"la abeja","Lettuce":"la lechuga","the Larch":"el alerce","Hemlock":"la cicuta","the Radish":"el rábano","the Beehive":"la colmena","the Judas Tree":"el árbol del amor","Romaine Lettuce":"la lechuga romana","the Horse Chestnut":"el castaño de Indias","Arugula":"la rúcula","the Pigeon":"la paloma","Lilac":"la lila","the Anemone":"la anémona","the Pansy":"el pensamiento","the Bilberry":"el arándano","the Grafting Knife":"la navaja de injertar","the Rose":"la rosa","the Oak":"el roble","the Fern":"el helecho","Hawthorn":"el espino albar","the Nightingale":"el ruiseñor","the Columbine":"la aguileña","Lily of the Valley":"el lirio de los valles","the Mushroom":"la seta","the Hyacinth":"el jacinto","the Rake":"el rastrillo","Rhubarb":"el ruibarbo","Sainfoin (a fodder legume)":"la esparceta","the Golden Wallflower":"el alhelí amarillo","the Dwarf Fan Palm":"el palmito","the Silkworm":"el gusano de seda","Comfrey":"la consuelda","Burnet":"la pimpinela","Basket of Gold (Alyssum)":"el alisón","Orache":"el armuelle","the Weeding Hoe":"el escardillo","Sea Lavender":"la estátice","the Fritillary":"la fritilaria","Borage":"la borraja","Valerian":"la valeriana","the Carp":"la carpa","the Spindle Tree":"el bonetero","Chives":"el cebollino","Bugloss":"la buglosa","Mustard":"la mostaza","the Shepherd’s Crook":"el cayado","Alfalfa":"la alfalfa","the Daylily":"el lirio de día","Clover":"el trébol","Angelica":"la angélica","the Duck":"el pato","Lemon Balm":"la melisa","Oat Grass":"la avena alta","the Martagon Lily":"el lirio martagón","Wild Thyme":"el serpol","the Scythe":"la guadaña","the Strawberry":"la fresa","Betony":"la betónica","the Pea":"el guisante","the Acacia":"la acacia","the Quail":"la codorniz","the Carnation":"el clavel","the Elder":"el saúco","the Poppy":"la amapola","the Linden":"el tilo","the Pitchfork":"la horca","the Cornflower":"el aciano","Chamomile":"la manzanilla","Honeysuckle":"la madreselva","Lady’s Bedstraw":"el cuajaleche","the Tench":"la tenca","Jasmine":"el jazmín","Vervain":"la verbena","Thyme":"el tomillo","the Peony":"la peonía","the Cart":"el carro","Rye":"el centeno","Oats":"la avena","the Onion":"la cebolla","Speedwell":"la verónica","the Mule":"la mula","Rosemary":"el romero","the Cucumber":"el pepino","the Shallot":"la chalota","Wormwood":"el ajenjo","the Sickle":"la hoz","Coriander":"el cilantro","the Artichoke":"la alcachofa","the Clove":"el clavo de olor","Lavender":"la lavanda","the Chamois":"el rebeco","Tobacco":"el tabaco","the Currant":"la grosella","the Vetchling":"la almorta","the Cherry":"la cereza","the Sheepfold":"el redil","Mint":"la menta","Cumin":"el comino","the Bean":"la judía","Alkanet":"la orcaneta","the Guinea Fowl":"la pintada","Sage":"la salvia","Garlic":"el ajo","Vetch":"la veza","Wheat":"el trigo","the Shawm (a reed pipe)":"la chirimía","Spelt":"la espelta","Mullein":"el gordolobo","the Melon":"el melón","Darnel":"la cizaña","the Ram":"el carnero","Horsetail":"la cola de caballo","Mugwort":"la artemisa","Safflower":"el cártamo","the Mulberry":"la mora","the Watering Can":"la regadera","Foxtail Millet":"el panizo","Glasswort":"la salicornia","the Apricot":"el albaricoque","Basil":"la albahaca","the Ewe":"la oveja","Marshmallow Plant":"el malvavisco","Flax":"el lino","the Almond":"la almendra","Gentian":"la genciana","the Sluice Gate":"la compuerta","Carline Thistle":"la carlina","the Caper Bush":"la alcaparra","the Lentil":"la lenteja","Elecampane":"el helenio","the Otter":"la nutria","Myrtle":"el mirto","Rapeseed":"la colza","Lupin":"el altramuz","Cotton":"el algodón","the Mill":"el molino","the Plum":"la ciruela","Millet":"el mijo","the Puffball":"el cuesco de lobo","Winter Barley":"la cebada de invierno","the Salmon":"el salmón","the Tuberose":"el nardo","Spring Barley":"la cebada de primavera","Dogbane":"el apocino","Licorice":"el regaliz","the Ladder":"la escalera","the Watermelon":"la sandía","Fennel":"el hinojo","Barberry":"el agracejo","the Walnut":"la nuez","the Trout":"la trucha","the Lemon":"el limón","Teasel":"la cardencha","Buckthorn":"el espino cerval","the Marigold":"el clavelón","the Harvest Basket":"el cuévano","the Wild Rose":"el escaramujo","the Hazelnut":"la avellana","Hops":"el lúpulo","Sorghum":"el sorgo","the Crayfish":"el cangrejo de río","the Bitter Orange":"la naranja amarga","Goldenrod":"la vara de oro","Corn":"el maíz","the Chestnut":"la castaña","the Basket":"la cesta","the Grape":"la uva","Saffron":"el azafrán","the Autumn Crocus":"el cólquico","the Horse":"el caballo","the Balsam (Touch-me-not)":"la balsamina","the Carrot":"la zanahoria","Amaranth":"el amaranto","the Parsnip":"la chirivía","the Fermenting Vat":"la cuba de fermentación","the Potato":"la patata","the Everlasting Flower":"la siempreviva","the Pumpkin":"la calabaza","Mignonette":"la reseda","the Donkey":"el burro","the Four O’Clock Flower":"el dondiego de noche","the Squash":"la calabaza gigante","Buckwheat":"el alforfón","the Sunflower":"el girasol","the Wine Press":"el lagar","Hemp":"el cáñamo","the Peach":"el melocotón","the Turnip":"el nabo","the Amaryllis":"la amarilis","the Ox":"el buey","the Eggplant":"la berenjena","the Chili Pepper":"la guindilla","the Tomato":"el tomate","Barley":"la cebada","the Barrel":"el tonel","the Apple":"la manzana","Celery":"el apio","the Pear":"la pera","the Beet":"la remolacha","the Goose":"la oca","the Heliotrope":"el heliotropo","the Fig":"el higo","Black Salsify (Scorzonera)":"la escorzonera","the Whitebeam Tree":"el mostajo","the Plow":"el arado","Salsify (Oyster Plant)":"el salsifí","Water Chestnut":"la castaña de agua","Jerusalem Artichoke":"la aguaturma","Endive":"la escarola","the Turkey":"el pavo","Skirret (a sweet root vegetable)":"la escaravia","Watercress":"el berro","Leadwort":"la belesa","the Pomegranate":"la granada","the Harrow":"la grada","the Groundsel Bush":"la bácaris","the Azarole (a Mediterranean hawthorn)":"la acerola","Madder (the red-dye plant)":"la rubia","the Orange":"la naranja","the Pheasant":"el faisán","the Pistachio":"el pistacho","the Earthnut Pea":"la arveja tuberosa","the Quince":"el membrillo","the Service Tree":"el serbal","the Field Roller":"el rodillo","Rampion (a bellflower grown for its root)":"el rapónchigo","Chicory":"la achicoria","the Medlar":"el níspero","the Pig":"el cerdo","Lamb’s Lettuce":"los canónigos","the Cauliflower":"la coliflor","Honey":"la miel","Juniper":"el enebro","the Pickaxe":"el pico","Wax":"la cera","Horseradish":"el rábano picante","the Cedar":"el cedro","the Fir":"el abeto","the Roe Deer":"el corzo","Gorse":"la aulaga","the Cypress":"el ciprés","Ivy":"la hiedra","Savin Juniper":"la sabina","the Mattock (a heavy hoe)":"el azadón","the Sugar Maple":"el arce azucarero","Heather":"el brezo","the Reed":"el carrizo","Sorrel":"la acedera","the Cricket":"el grillo","the Pine Nut":"el piñón","the Truffle":"la trufa","the Olive":"la aceituna","the Shovel":"la pala","Peat":"la turba","Coal":"el carbón","Bitumen (natural tar)":"el betún","Sulfur":"el azufre","the Dog":"el perro","Lava":"la lava","Topsoil":"el mantillo","Manure":"el estiércol","Saltpeter":"el salitre","the Flail":"el mayal","Granite":"el granito"};
+const del=x=>x.startsWith('el ')?'del '+x.slice(3):'de '+x;
+const ORD='Second Third Fourth Fifth Sixth Seventh Eighth Ninth Tenth Eleventh Twelfth Thirteenth Fourteenth Fifteenth Sixteenth Seventeenth Eighteenth Nineteenth'.split(' ');
+const ORDES='segundo tercer cuarto quinto sexto séptimo octavo noveno décimo undécimo duodécimo decimotercer decimocuarto decimoquinto decimosexto decimoséptimo decimoctavo decimonoveno'.split(' ');
+const LUNAR=['primer','segundo','tercer','cuarto','quinto','sexto','séptimo','octavo','noveno','décimo','undécimo','duodécimo'];
+const LUNEN='First Second Third Fourth Fifth Sixth Seventh Eighth Ninth Tenth Eleventh Twelfth'.split(' ');
+const BEAST={Rat:'Rata',Ox:'Buey',Tiger:'Tigre',Rabbit:'Conejo',Hare:'Liebre',Dragon:'Dragón',Snake:'Serpiente',Horse:'Caballo',Sheep:'Oveja',Goat:'Cabra',Monkey:'Mono',Rooster:'Gallo',Bird:'Pájaro',Dog:'Perro',Pig:'Cerdo'};
+const ELEM={Wood:'Madera',Fire:'Fuego',Earth:'Tierra',Metal:'Metal',Iron:'Hierro',Water:'Agua'};
+const BEASTRE='('+Object.keys(ELEM).join('|')+') ('+Object.keys(BEAST).join('|')+')';
+const beast=(e,a)=>BEAST[a]+' de '+ELEM[e];
+const SIGN={Crocodile:'Cocodrilo',Wind:'Viento',House:'Casa',Lizard:'Lagarto',Serpent:'Serpiente',Death:'Muerte',Deer:'Venado',Rabbit:'Conejo',Water:'Agua',Dog:'Perro',Monkey:'Mono',Grass:'Hierba',Reed:'Caña',Jaguar:'Jaguar',Eagle:'Águila',Vulture:'Buitre',Movement:'Movimiento',Flint:'Pedernal',Rain:'Lluvia',Flower:'Flor',Night:'Noche',Maize:'Maíz',Venus:'Venus',Earth:'Tierra',Storm:'Tormenta',Lord:'Señor'};
+const SIGNRE='('+Object.keys(SIGN).join('|')+')';
+const BAHAI={Splendour:'Esplendor',Glory:'Gloria',Beauty:'Belleza',Grandeur:'Grandeza',Light:'Luz',Mercy:'Misericordia',Words:'Palabras',Perfection:'Perfección',Names:'Nombres',Might:'Fuerza',Will:'Voluntad',Knowledge:'Conocimiento',Power:'Poder',Speech:'Discurso',Questions:'Preguntas',Honour:'Honor',Sovereignty:'Soberanía',Dominion:'Dominio',Loftiness:'Sublimidad','Intercalary Days':'Días intercalares'};
+const FRM={Wheezy:'Vendimiario',Sneezy:'Brumario',Freezy:'Frimario',Slippy:'Nivoso',Drippy:'Pluvioso',Nippy:'Ventoso',Showery:'Germinal',Flowery:'Floreal',Bowery:'Pradial',Hoppy:'Mesidor',Croppy:'Termidor',Poppy:'Fructidor'};
+const FEST={Virtue:'de la Virtud',Genius:'del Genio',Labor:'del Trabajo',Labour:'del Trabajo',Opinion:'de la Opinión',Rewards:'de las Recompensas',Revolution:'de la Revolución'};
+const ZOR={'religious obedience and prayer':'obediencia religiosa y oración',justice:'justicia','guardian spiritual beings':'espíritus guardianes',victory:'victoria','joy and peace':'alegría y paz',wind:'viento','creator associated with religion':'creador asociado con la religión','religion and spiritual insight':'religión y visión espiritual','blessings and reward':'bendiciones y recompensa',rectitude:'rectitud',sky:'cielo',earth:'tierra','sacred utterances':'palabras sagradas','eternal light':'luz eterna','Ahura Mazda, wisdom and creation':'Ahura Mazda, sabiduría y creación','benevolent thought':'pensamiento benévolo','cosmic truth and order':'verdad y orden cósmicos','righteous dominion':'dominio justo','devotion; associated with earth':'devoción; asociada con la tierra','completeness and well-being':'plenitud y bienestar','immortality; associated with plants':'inmortalidad; asociada con las plantas','creator associated with fire':'creador asociado con el fuego',fire:'fuego',waters:'aguas','the Sun':'el Sol','the Moon':'la Luna','Sirius and rain':'Sirio y la lluvia','animal creation':'creación animal','creator associated with Mithra':'creador asociado con Mitra','covenant, friendship and light':'alianza, amistad y luz'};
+const SEASON={winter:'invierno',spring:'primavera',summer:'verano',monsoon:'monzón',autumn:'otoño','late autumn':'final del otoño','dry season':'estación seca'};
+const DISC={Chaos:'Caos',Discord:'Discordia',Confusion:'Confusión',Bureaucracy:'Burocracia','The Aftermath':'Las Secuelas'};
+const SOL={'the Sun':'del Sol','the Moon':'de la Luna',Mars:'de Marte',Mercury:'de Mercurio',Jupiter:'de Júpiter',Venus:'de Venus',Saturn:'de Saturno'};
+const COLOUR={yellow:'amarillo',pink:'rosa',red:'rojo',purple:'morado',green:'verde'};
+const NTH={First:'Primer',Second:'Segundo',Third:'Tercer',Fourth:'Cuarto',Fifth:'Quinto',Sixth:'Sexto'};
+const CAT=['one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen'];
+const CATES=['una','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce'];
+const catNum=x=>CATES[CAT.indexOf(x)];
+const catMin=(n,u)=>n==='one'?'un minuto':catNum(n)+' minutos';
+function catalan(s){
+  const h=x=>x==='one'?'la una':'las '+catNum(x),es=x=>x==='one'?'Es ':'Son ';let m;
+  if(m=s.match(/^(\w+) o’clock exactly$/))return es(m[1])+h(m[1])+' en punto';
+  if(m=s.match(/^half a quarter of (\w+)$/))return 'Es medio cuarto de '+catNum(m[1]);
+  if(m=s.match(/^(\w+) and (\w+) minutes?$/))return es(m[1])+h(m[1])+' y '+catMin(m[2]);
+  if(m=s.match(/^(one quarter|two quarters|three quarters)( and a half)? of (\w+)(?:, and (\w+) minutes?)?$/))
+    return {'one quarter':'Es un cuarto','two quarters':'Son dos cuartos','three quarters':'Son tres cuartos'}[m[1]]+(m[2]?' y medio':'')+' de '+catNum(m[3])+(m[4]?' y '+catMin(m[4]):'');
+  return null;
+}
+const re=x=>new RegExp('^'+x+'$');
+const CAL=[
+[re('“It’s (.+)”\\s+(\\d{1,2}:\\d\\d [ap]\\.m\\.) in Barcelona'),m=>{const c=catalan(m[1]);return c&&'“'+c+'”\n'+m[2]+' en Barcelona'}],
+[re('Day of (.+)'),m=>m[1] in DAYS?'Día '+del(DAYS[m[1]]):null],
+[re('([^,]+), (\\d+) ('+Object.keys(FRM).join('|')+'), Year (\\d+)'),m=>m[1]+', '+m[2]+' de '+FRM[m[3]]+', año '+m[4]],
+[re('Festival of (\\w+), Year (\\d+)'),m=>m[1] in FEST?'Fiesta '+FEST[m[1]]+', año '+m[2]:null],
+[re('(?:(\\w+) day|(Day)) before the (Kalends|Nones|Ides) of (\\w+), year (\\d+) from the founding of the City'),m=>{
+  const of={Kalends:'de las calendas',Nones:'de las nonas',Ides:'de los idus'}[m[3]],i=ORD.indexOf(m[1]),n=m[2]?'Víspera':i<0?null:cap(ORDES[i])+' día antes';
+  return n&&n+' '+of+' de '+month(m[4])+', año '+m[5]+' desde la fundación de la Ciudad'}],
+[re('(Kalends|Nones|Ides) of (\\w+), year (\\d+) from the founding of the City'),m=>({Kalends:'Calendas',Nones:'Nonas',Ides:'Idus'}[m[1]])+' de '+month(m[2])+', año '+m[3]+' desde la fundación de la Ciudad'],
+[re(WD+', day (\\d+) of (Leap )?(\\w+) Month'),m=>{const i=LUNEN.indexOf(m[4]);return i<0?null:W[m[1]]+', día '+m[2]+' del '+LUNAR[i]+' mes'+(m[3]?' intercalar':'')}],
+[re(BEASTRE+', year (\\d+) of 60'),m=>beast(m[1],m[2])+', año '+m[3]+' de 60'],
+[re('(\\d{4}), '+BEASTRE),m=>m[1]+', '+beast(m[2],m[3])],
+[re(WD+', (\\d+)\\w\\w lunar day \\(tshes\\)( \\((first|second) of a repeated day\\))?( \\(day (\\d+) omitted\\))? of the (leap )?(\\d+)\\w\\w month( \\([^)]*\\))?, (\\d+) — (Male|Female) '+BEASTRE),m=>
+  W[m[1]]+', '+m[2]+'.º día lunar (tshes)'+(m[3]?' ('+(m[4]==='first'?'primero':'segundo')+' de un día repetido)':'')+(m[5]?' (se omite el día '+m[6]+')':'')+' del mes '+m[8]+(m[7]?' intercalar':'')+(m[9]||'')+', '+m[10]+' — '+beast(m[12],m[13])+(m[11]==='Male'?' macho':' hembra')],
+[re('(Male|Female) '+BEASTRE+', (\\d+), Rabjung (\\d+), year (\\d+)'),m=>beast(m[2],m[3])+(m[1]==='Male'?' macho':' hembra')+', '+m[4]+', Rabjung '+m[5]+', año '+m[6]],
+[re(WD+', (waxing|waning) day (\\d+) of (.+), (\\d+) ME'),m=>W[m[1]]+', día '+m[3]+' de luna '+(m[2]==='waxing'?'creciente':'menguante')+' de '+waso(m[4])+', '+m[5]+' ME'],
+[re(WD+', (Full|New) Moon of (.+), (\\d+) ME'),m=>W[m[1]]+', '+(m[2]==='Full'?'luna llena':'luna nueva')+' de '+waso(m[3])+', '+m[4]+' ME'],
+[re('Day of (the Sun|the Moon|Mars|Mercury|Jupiter|Venus|Saturn), (.+), Martian year (\\d+)'),m=>'Día '+SOL[m[1]]+', '+m[2]+', año marciano '+m[3]],
+[re('(.+) '+WD+', Day (\\d+) of 42'),m=>m[1]+' '+W[m[2]]+', día '+m[3]+' de 42'],
+[re('Day (\\d+) of (.+), year (\\d+) of the Seleucid Era \\(SE\\)'),m=>'Día '+m[1]+' de '+m[2]+', año '+m[3]+' de la era seléucida (SE)'],
+[re(WD+', (\\d+) ('+Object.keys(BAHAI).join('|')+') (\\d+)'),m=>W[m[1]]+', '+m[2]+' '+BAHAI[m[3]]+' '+m[4]],
+[re(WD+'(, \\d+ \\S+ \\d+, \\S+) \\((winter|spring|summer|monsoon|autumn|late autumn|dry season)\\)'),m=>W[m[1]]+m[2]+' ('+SEASON[m[3]]+')'],
+[re('([^,]+), (Chaos|Discord|Confusion|Bureaucracy|The Aftermath) (\\d+), (\\d+) YOLD'),m=>m[1]+', '+DISC[m[2]]+' '+m[3]+', '+m[4]+' YOLD'],
+[re('St\\. Tib[’\']s Day, (\\d+) YOLD'),m=>'Día de San Tib, '+m[1]+' YOLD'],
+[re('(.+) \\(([^()]+)\\), day (\\d+) of (.+)'),m=>m[2] in ZOR?m[1]+' ('+ZOR[m[2]]+'), día '+m[3]+' de '+m[4]:null],
+[re('Gatha day (\\d+) (\\d+)'),m=>'Día gatha '+m[1]+' '+m[2]],
+[re('(\\d+ [^,]+), Year (?:of )?(\\d+) '+SIGNRE),m=>m[1]+', año '+m[2]+' '+SIGN[m[3]]],
+[re('(\\d{1,2}) '+SIGNRE),m=>m[1]+' '+SIGN[m[2]]],
+[re(WD+', week (\\d+) of (winter|summer)'),m=>W[m[1]]+', semana '+m[2]+' del '+SEASON[m[3]]],
+[re(WD+', the two winter nights \\(veturnætur\\) closing summer'),m=>W[m[1]]+', las dos noches de invierno (veturnætur) que cierran el verano'],
+[re('(\\d+)h (\\d\\d)m of daylight'),m=>m[1]+' h '+m[2]+' min de luz'],
+[re('Sunrise (\\S+), Sunset (\\S+)'),m=>'Amanece: '+m[1]+', anochece: '+m[2]],
+[re('(Year|Leap) Day, (\\d+)'),m=>(m[1]==='Year'?'Día del Año':'Día Bisiesto')+', '+m[2]],
+[re('(First|Second|Third|Fourth|Fifth|Sixth) day of the (five|six)-day week(?:, (\\w+))?'),m=>NTH[m[1]]+' día de la semana de '+(m[2]==='five'?'cinco':'seis')+' días'+(m[3]?', '+COLOUR[m[3]]:'')],
+[re(WD+', (\\w+) \\(5-day\\), (\\w+) \\(6-day\\), (\\w+) \\(3-day\\), week (\\d+) of the 30-week wuku cycle'),m=>W[m[1]]+', '+m[2]+' (5 días), '+m[3]+' (6 días), '+m[4]+' (3 días), semana '+m[5]+' del ciclo wuku de 30 semanas']
+];
+const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
+const month=x=>x==='May'?'mayo':M[x]||x;
+const waso=x=>x.replace(/^First (\S+)/,'Primer $1').replace(/^Second (\S+)/,'Segundo $1').replace(/^Late (\S+)/,'$1 tardío');
+function cal(s){for(const [r,f] of CAL){const m=s.match(r);if(m){const t=f(m);if(t!=null)return t}}return null}
+const words=s=>s.replace(/\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b/g,x=>W[x]).replace(new RegExp('\\b'+mon+'\\b','g'),x=>month(x));
 function tr(s){
   if(s in D)return D[s];
+  const c=cal(s);if(c!=null)return c;
   for(const [re,to] of R)if(re.test(s))return s.replace(re,to);
   return null;
 }
@@ -134,6 +229,7 @@ function text(n,frame){
   }
   let t=tr(s);
   if(t==null&&frame){const w=words(s);if(w!==s)t=w}
+  if(p.classList.contains('wx-place'))t=window.mpgPlace(t==null?s:t);
   if(t!=null&&t!==s)n.data=raw.match(/^\s*/)[0]+t+raw.match(/\s*$/)[0];
 }
 function walk(root,frame){
