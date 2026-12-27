@@ -1,5 +1,5 @@
 // The earthquake card: tap it and it shakes, then stays wherever it ended up. Tap again and it wanders further.
-// Hold it for a second and it glides back home. Position is remembered on this device. Desktop only.
+// Hold it for a second, or press "Put back", and it glides back home. Position is remembered on this device. Desktop only.
 (()=>{
 if(matchMedia('(max-width:759px)').matches)return;
 const el=document.getElementById('eq');if(!el)return;
@@ -7,10 +7,17 @@ const KEY='mpg-quake',reduce=matchMedia('(prefers-reduced-motion: reduce)').matc
 let s={x:0,y:0,r:0};
 try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&isFinite(v.x)&&isFinite(v.y)&&isFinite(v.r))s=v}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
-const apply=()=>{el.style.translate=s.x+'px '+s.y+'px';el.style.rotate=s.r+'deg';el.style.zIndex=(s.x||s.y)?'6':''};
+/* a way home you can see; it only shows while the card is out of place */
+const back=document.createElement('button');back.type='button';back.textContent=/^es/.test(document.documentElement.lang)?'↩ Devolver':'↩ Put back';
+back.style.cssText='position:absolute;left:12px;top:11px;z-index:3;padding:5px 10px;border-radius:999px;border:1px solid currentColor;background:none;color:#f6eee2;font:700 11.5px/1 var(--ui);cursor:pointer';
+el.appendChild(back);back.addEventListener('click',e=>{e.stopPropagation();home()});
+const shown=()=>{back.hidden=!(s.x||s.y||s.r)};
+const apply=()=>{shown();el.style.translate=s.x+'px '+s.y+'px';el.style.rotate=s.r+'deg';el.style.zIndex=(s.x||s.y)?'6':''};
 /* The white quote bar above the cards is a wall: the card bumps against it and never slides over it. */
 const ceiling=()=>{const p=el.parentElement.getBoundingClientRect();return p.top+scrollY-14};
-const keepBelowBar=()=>{const r=el.getBoundingClientRect(),over=ceiling()-(r.top+scrollY);if(over>0&&(s.x||s.y)){s={x:s.x,y:Math.round(s.y+over),r:s.r};save();apply()}};
+/* also never off the side of the window: a spot saved on a wide screen must still be reachable on a narrow one */
+const keepBelowBar=()=>{if(!(s.x||s.y))return;const r=el.getBoundingClientRect(),over=Math.max(0,ceiling()-(r.top+scrollY)),side=r.left<8?8-r.left:Math.min(0,document.documentElement.clientWidth-8-r.right);
+ if(over||side){s={x:Math.round(s.x+side),y:Math.round(s.y+over),r:s.r};save();apply()}};
 apply();
 addEventListener('load',()=>setTimeout(keepBelowBar,3500));
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -31,7 +38,7 @@ function shake(){
  const top=ceiling()-by,ny=clamp(s.y+Math.sin(a)*m,top,document.documentElement.scrollHeight-h*.4-by);
  const nr=clamp(s.r+(Math.random()*8-4),-7,7);
  const from={x:s.x,y:s.y,r:s.r};
- s={x:Math.round(nx),y:Math.round(ny),r:Math.round(nr*10)/10};save();el.style.zIndex='6';
+ s={x:Math.round(nx),y:Math.round(ny),r:Math.round(nr*10)/10};save();shown();el.style.zIndex='6';
  if(reduce||!el.animate){apply();return}
  const j=()=>(Math.random()*2-1);
  const kf=[];for(let i=0;i<7;i++){const k=i/7*(1-i/9);kf.push({translate:(from.x+j()*(9-i))+'px '+Math.max(top,from.y+j()*(9-i))+'px',rotate:(from.r+j()*(3-i*.3))+'deg'})}
@@ -40,7 +47,7 @@ function shake(){
  el.animate(kf,{duration:650,easing:'cubic-bezier(.2,.8,.2,1)'});
 }
 function home(){
- s={x:0,y:0,r:0};save();
+ s={x:0,y:0,r:0};save();shown();
  if(reduce||!el.animate){apply();return}
  const f={translate:el.style.translate||'0px 0px',rotate:el.style.rotate||'0deg'};
  el.style.translate='0px 0px';el.style.rotate='0deg';

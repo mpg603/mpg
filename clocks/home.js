@@ -10,7 +10,9 @@ card.innerHTML='<div class="chead">Clock of the day</div><div class="ckbox"></di
 let f=card.querySelector('.ckbox').appendChild(document.createElement('iframe'));f.style.height=BOX+'px';
 const box=card.querySelector('.ckbox');
 // The card is as tall as the clock needs (a tall clock is scaled down to fit), so a small clock does not float in empty space.
-const fit=h=>{const k=Math.min(1,(BOX-12)/h);f.style.height=h+'px';f.style.top='6px';f.style.transform='scale('+k+')';box.style.height=Math.round(Math.max(150,h*k+12))+'px'};
+let last=0;const fit=h=>{const max=document.documentElement.dataset.mv==='home'?330:BOX;const k=Math.min(1,(max-12)/h);last=h;f.style.height=h+'px';f.style.top='6px';f.style.transform='scale('+k+')';box.style.height=Math.round(Math.max(150,h*k+12))+'px'};
+// on a phone the featured row uses a shorter clock, the clock's own page the full one
+addEventListener('mpg:view',()=>{if(last)fit(last)});
 // one clock per local day, going through a fixed shuffled order
 const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5),n=POOL.length;
 let cur=POOL[((day*7)%n+n)%n];

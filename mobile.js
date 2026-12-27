@@ -59,38 +59,64 @@ const first=(id,sel)=>{const e=$(id)&&$(id).querySelector(sel);return e?clean(e.
 const longestWait=()=>{const l=$('sw-list');if(!l||l.hidden||!l.lastElementChild)return null;const li=l.lastElementChild,g=c=>{const e=li.querySelector(c);return e?clean(e.textContent):''},n=g('.sw-n'),svg=li.querySelector('.sw-bul'),r=svg?(svg.getAttribute('aria-label')||'').replace(/\s*train$/i,''):'';return /^\d+$/.test(n)?{n,st:g('.sw-st'),to:g('.sw-de'),r}:null};
 const SWCOL={1:'#EE352E',2:'#EE352E',3:'#EE352E',4:'#00933C',5:'#00933C',6:'#00933C',7:'#B933AD',A:'#0039A6',C:'#0039A6',E:'#0039A6',B:'#FF6319',D:'#FF6319',F:'#FF6319',M:'#FF6319',G:'#6CBE45',J:'#996633',Z:'#996633',L:'#A7A9AC',N:'#FCCC0A',Q:'#FCCC0A',R:'#FCCC0A',W:'#FCCC0A',S:'#808183'};
 const bulHTML=r=>{r=SWCOL[r]?r:'S';const dk=/^[NQRW]$/.test(r);return '<svg class="pn-bul" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 1a14 14 0 1 0 0 28 14 14 0 0 0 0-28Z" fill="'+SWCOL[r]+'"/><text x="15" y="15" dy=".35em" text-anchor="middle" font-size="19" font-weight="700" fill="'+(dk?'#111':'#fff')+'">'+r+'</text></svg>'};
-/* ---------- a small symbol for tiles with no photo, bottom right, like the IPA letter and the subway bullet ---------- */
+/* ---------- previews. Every one has the same three lines on the left and one small picture on the right. ---------- */
+const svg=(body,vb)=>'<svg viewBox="'+(vb||'0 0 52 52')+'" aria-hidden="true">'+body+'</svg>';
 const arc=(parts,rest,r=17,w=9)=>{const c=2*Math.PI*r;let o=0,h='<circle cx="26" cy="26" r="'+r+'" fill="none" stroke="'+rest+'" stroke-width="'+w+'"/>';
  for(const [f,col] of parts){const l=Math.max(0,Math.min(1,f))*c;if(l>0.4){h+='<circle cx="26" cy="26" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" stroke-dasharray="'+l.toFixed(2)+' '+(c-l).toFixed(2)+'" stroke-dashoffset="'+(-o).toFixed(2)+'" transform="rotate(-90 26 26)"/>'}o+=l}return h};
 const ICON={
- iss:()=>'<g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="26" cy="26" r="11"/><ellipse cx="26" cy="26" rx="23" ry="9" transform="rotate(-28 26 26)" opacity=".7"/></g><circle cx="43" cy="16.5" r="3.8" fill="#ffd166"/>',
- eq:()=>'<g fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="26" cy="26" r="11" opacity=".9"/><circle cx="26" cy="26" r="19" opacity=".55"/><circle cx="26" cy="26" r="25" opacity=".28"/></g><circle cx="26" cy="26" r="4.6" fill="#ff8a65"/>',
- wx:()=>'<rect x="20.5" y="4" width="11" height="31" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.4"/><line x1="26" y1="14" x2="26" y2="37" stroke="#ff8a65" stroke-width="4.4" stroke-linecap="round"/><circle cx="26" cy="39" r="9" fill="#ff8a65"/>',
- wk:()=>arc([[.44,'#4b3fa8'],[.13,'#1f7c8c'],[.1,'#c4472a'],[.08,'#d4a82a']],'#b9b6c9'),
- emp:()=>{const f=parseFloat((tx('emp-lp')||'').replace(',','.'))/100||0;return arc([[f,'#E9D7A2']],'#020E30')+'<circle cx="26" cy="26" r="21.8" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/><circle cx="26" cy="26" r="12.2" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/>'},
- wv:()=>'<rect x="6" y="26" width="40" height="22" rx="4" fill="currentColor"/><rect x="17" y="31" width="18" height="3.6" rx="1.8" fill="#fffdf8"/><path d="M15 22 18.5 5h15L37 22z" fill="#fffdf8" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="m21.5 13 3.2 3.2 6-6.7" fill="none" stroke="#b8452c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
- rd:()=>'<rect x="4" y="15" width="44" height="31" rx="7" fill="currentColor"/><path d="M33 15 44 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><rect x="26" y="21" width="17" height="8" rx="2" fill="#ffe0a0"/><g fill="#fffdf8" opacity=".85"><circle cx="12" cy="24" r="1.6"/><circle cx="18" cy="24" r="1.6"/><circle cx="12" cy="30" r="1.6"/><circle cx="18" cy="30" r="1.6"/><circle cx="12" cy="36" r="1.6"/><circle cx="18" cy="36" r="1.6"/></g><circle cx="38" cy="37" r="5" fill="#e7793c"/>',
- hu:()=>'<circle cx="26" cy="15" r="8.5" fill="currentColor"/><path d="M8 47c0-11 8-17.5 18-17.5S44 36 44 47z" fill="currentColor"/>'};
-const symHTML=x=>{if(!x||x.img||x.kind==='ipa'||!ICON[x.id])return '';let h='';try{h=ICON[x.id](x)}catch(e){}return h?'<svg class="pn-sym" data-sym="'+x.id+'" viewBox="0 0 52 52" aria-hidden="true">'+h+'</svg>':''};
+ sr:()=>svg('<rect x="5" y="15" width="42" height="28" rx="6" fill="currentColor"/><path d="M17 15l4-6h10l4 6z" fill="currentColor"/><circle cx="26" cy="29" r="8.5" fill="none" stroke="#1d3540" stroke-width="3.5"/>'),
+ sm:()=>svg('<rect x="7" y="9" width="38" height="34" rx="4" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M13 17h26M13 25h11M13 31h11M13 37h11" stroke="currentColor" stroke-width="2.6" fill="none"/><rect x="28" y="24" width="11" height="14" fill="currentColor"/>'),
+ an:()=>svg('<g fill="currentColor"><ellipse cx="26" cy="35" rx="12" ry="10"/><circle cx="11" cy="23" r="5"/><circle cx="20" cy="14" r="5"/><circle cx="32" cy="14" r="5"/><circle cx="41" cy="23" r="5"/></g>'),
+ fs:()=>svg('<path d="M20 38V11l22-5v26" fill="none" stroke="currentColor" stroke-width="3"/><g fill="currentColor"><ellipse cx="14" cy="39" rx="7" ry="5.5"/><ellipse cx="36" cy="33" rx="7" ry="5.5"/></g>'),
+ yt:()=>svg('<rect x="4" y="12" width="44" height="30" rx="9" fill="#E8291F"/><path d="M21 19v16l14-8z" fill="#fff"/>'),
+ iss:()=>svg('<g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="26" cy="26" r="11"/><ellipse cx="26" cy="26" rx="23" ry="9" transform="rotate(-28 26 26)" opacity=".7"/></g><circle cx="43" cy="16.5" r="3.8" fill="#ffd166"/>'),
+ eq:()=>svg('<g fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="26" cy="26" r="11" opacity=".9"/><circle cx="26" cy="26" r="19" opacity=".55"/><circle cx="26" cy="26" r="25" opacity=".28"/></g><circle cx="26" cy="26" r="4.6" fill="#ff8a65"/>'),
+ wx:()=>svg('<rect x="20.5" y="4" width="11" height="31" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.4"/><line x1="26" y1="14" x2="26" y2="37" stroke="#ff8a65" stroke-width="4.4" stroke-linecap="round"/><circle cx="26" cy="39" r="9" fill="#ff8a65"/>'),
+ wk:()=>svg(arc([[.44,'#7d6fe0'],[.13,'#2fa3b5'],[.1,'#e0674a'],[.08,'#e8bd3a']],'#b9b6c9')),
+ emp:()=>svg('<circle cx="26" cy="26" r="11" fill="#E9D7A2"/><path d="M26 4v7M26 41v7M4 26h7M41 26h7M10.500 10.500l5 5M36.500 36.500l5 5M10.500 41.500l5-5M36.500 15.500l5-5" stroke="#E9D7A2" stroke-width="3" stroke-linecap="round"/>'),
+ wv:()=>svg('<rect x="6" y="26" width="40" height="22" rx="4" fill="currentColor"/><path d="M15 22 18.5 5h15L37 22z" fill="#fffdf8" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="m21.5 13 3.2 3.2 6-6.7" fill="none" stroke="#b8452c" stroke-width="2.6"/>'),
+ rd:()=>svg('<rect x="4" y="15" width="44" height="31" rx="7" fill="currentColor"/><path d="M33 15 44 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><rect x="26" y="21" width="17" height="8" rx="2" fill="#ffe0a0"/><circle cx="14" cy="30" r="7" fill="#1d3540"/><circle cx="35" cy="37" r="5" fill="#e7793c"/>'),
+ hu:()=>svg('<circle cx="26" cy="15" r="8.5" fill="currentColor"/><path d="M8 47c0-11 8-17.5 18-17.5S44 36 44 47z" fill="currentColor"/>')};
+/* a small drawing for today's clock. It shows what kind of clock it is, never the time: a phone already shows that. */
+const FACE={mars:['#a8492b','#4d2116','#fbe9d8'],hex:['#23c900','#731585','#731585'],sidereal:['#0a0d22','#222','#fff'],molossia:['#fff','#0a72c2','#1bab3c'],catalan:['#fff','#f4d500','#d5121e'],thai:['#fff','#d8b04c','#111']};
+const clockIcon=id=>{
+ if(/^binary/.test(id))return svg('<rect x="2" y="8" width="48" height="36" rx="6" fill="#151a22"/>'+[0,1,2,3,4,5].map(i=>[0,1].map(j=>'<circle cx="'+(10+i*6.4)+'" cy="'+(20+j*12)+'" r="2.6" fill="'+([0,3,4,7,9].includes(i*2+j)?'#37a7ff':'#313b4d')+'"/>').join('')).join(''));
+ if(id==='beat'||id==='unix')return svg('<rect x="2" y="12" width="48" height="28" rx="5" fill="#10150f"/><text x="26" y="32" text-anchor="middle" font-family="monospace" font-weight="700" font-size="'+(id==='beat'?19:13)+'" fill="#7ee08a">'+(id==='beat'?'@000':'1970')+'</text>');
+ if(id==='bell')return svg('<path d="M26 7c-9 0-12 8-12 17 0 8-3 11-6 13h36c-3-2-6-5-6-13 0-9-3-17-12-17z" fill="#8a6a2f"/><circle cx="26" cy="43" r="4" fill="#8a6a2f"/>');
+ const [bg,rim,ink]=FACE[id]||['#fff','#171717','#171717'];
+ return svg('<circle cx="26" cy="26" r="23" fill="'+bg+'" stroke="'+rim+'" stroke-width="4"/>'+[0,1,2,3].map(i=>'<path d="M26 7v4" stroke="'+ink+'" stroke-width="2" transform="rotate('+i*90+' 26 26)"/>').join('')+'<path d="M26 26 16.500 19M26 26 38 17" stroke="'+ink+'" stroke-width="3.2" stroke-linecap="round"/><circle cx="26" cy="26" r="2.4" fill="'+ink+'"/>')};
+/* today's calendar, drawn small: the same disc as its full dial, with whatever it writes in the middle */
+const calIcon=()=>{const d=frameDoc('cell'),els=d?[...d.querySelectorAll('svg.dial text[x="100"]')]:[];
+ const big=els.map(e=>[e,+e.getAttribute('font-size')||0]).sort((a,b)=>b[1]-a[1])[0],t=big?clean(big[0].textContent):'';
+ return svg('<circle cx="26" cy="26" r="23" fill="#f5cb42" stroke="#1b568c" stroke-width="5"/>'+(t&&t.length<9
+  ?'<text x="26" y="26" dy=".36em" text-anchor="middle" font-family="serif" font-weight="700" font-size="15" fill="#1b568c"'+(t.length>3?' textLength="34" lengthAdjust="spacingAndGlyphs"':'')+'>'+esc(t)+'</text>'
+  :'<rect x="16" y="18" width="20" height="18" rx="3" fill="#1b568c"/><path d="M16 23h20" stroke="#f5cb42" stroke-width="2"/>'))};
+/* "Town, Region, Country": the country goes first on the second line, so it is never the part that gets cut off */
+const place=p=>{const i=p.lastIndexOf(', ');return i<0?[p,'']:[p.slice(0,i),p.slice(i+2)]};
+const dot=(...a)=>a.filter(Boolean).join(' · ');
+const ytId=()=>{const a=$('yt-go'),m=a&&/[?&]v=([\w-]{11})/.exec(a.href);return m?m[1]:''};
+let ytTitles={};fetch('youtube-videos.json').then(r=>r.ok?r.json():[]).then(l=>{(Array.isArray(l)?l:[]).forEach(v=>{ytTitles[v.id]=v.title})}).catch(()=>{});
 const C={
- sr:()=>{if(!avail('sr'))return null;const id=camId(),img=camImg(),place=tx('sr-place');if(!place)return null;
-   return{id:'sr',k:es()?'Cámara en directo':'Live webcam',v:place,s:tx('sr-spot'),img:id?'https://i.ytimg.com/vi/'+id+'/hqdefault_live.jpg':img}},
+ sr:()=>{if(!avail('sr'))return null;const id=camId(),img=camImg(),p=tx('sr-place');if(!p)return null;const [v,c]=place(p);
+   return{id:'sr',k:es()?'Cámara en directo':'Live webcam',v,s:dot(c,tx('sr-spot')),img:id?'https://i.ytimg.com/vi/'+id+'/hqdefault_live.jpg':img}},
  iss:()=>{if(!avail('iss'))return null;const v=tx('iss-over')||tx('iss-reg');return v?{id:'iss',k:es()?'Estación espacial':'Space station',v,s:es()?'Pasando por encima ahora':'Passing overhead now'}:null},
- eq:()=>{if(!avail('eq'))return null;const v=tx('eq-big');return v?{id:'eq',k:es()?'Terremotos':'Earthquakes',v,s:''}:null},
- rd:()=>{if(!avail('rd'))return null;const w=document.getElementById('rd'),v=(w&&w.dataset.where)||tx('rd-country'),s=tx('rd-station');return v&&v!=='—'?{id:'rd',k:es()?'Radio en algún lugar':'Radio somewhere',v,s}:null},
- sm:()=>{if(!avail('sm'))return null;const v=tx('sm-place');return v?{id:'sm',k:es()?'Noticias locales':'Local news',v,s:first('sm','.sm-title'),img:imgOf('#sm-img')}:null},
- wx:()=>{const v=first('wx','.wx-value'),k=first('wx','.wx-label');return avail('wx')&&v&&k?{id:'wx',k:(es()?'Extremos del mundo: ':'World extremes: ')+k,v,s:first('wx','.wx-place')}:null},
- sw:()=>{const w=avail('sw')&&longestWait();if(!w)return null;const to=/^to\s/i.test(w.to)?w.to:(es()?'Hacia ':'To ')+w.to;return{id:'sw',kind:'sw',k:es()?'La espera más larga en Nueva York':'Longest wait in New York City',v:w.n+' min',s:w.st?w.st+(w.to?', '+to:''):to,r:w.r}},
- cell:()=>{if(!avail('cell'))return null;const n=calName(),d=calDate();return n&&d?{id:'cell',k:es()?'Hoy en el calendario: '+n:'Today on the '+n+' calendar',v:d,s:es()?'Un calendario distinto cada día':'A different calendar every day',mini:frameSrc('cell')}:null},
- clockcell:()=>{const id=clockId();return avail('clockcell')&&id?{id:'clockcell',k:es()?'El reloj de hoy':"Today's clock",v:CLOCKS[id][es()?1:0],s:es()?'Otra manera de decir la hora':'Another way to tell the time',mini:frameSrc('clockcell')}:null},
+ eq:()=>{if(!avail('eq'))return null;const b=$('eq-big'),m=b&&b.querySelector('.eq-m'),p=b&&b.querySelector('.eq-pl');if(!m||!p)return null;const [v,c]=place(clean(p.textContent));
+   return{id:'eq',k:es()?'Terremoto más fuerte':'Biggest quake',v:clean(m.textContent)+' '+(c||v),s:c?v:''}},
+ rd:()=>{if(!avail('rd'))return null;const w=$('rd'),all=(w&&w.dataset.where)||tx('rd-country'),st=tx('rd-station');if(!all||all==='—')return null;const [v,c]=place(all);
+   return{id:'rd',k:es()?'Radio en algún lugar':'Radio somewhere',v,s:dot(c,st)}},
+ sm:()=>{if(!avail('sm'))return null;const p=tx('sm-place');if(!p)return null;const [v,c]=place(p);return{id:'sm',k:es()?'Noticias locales':'Local news',v,s:dot(c,first('sm','.sm-title')),img:imgOf('#sm-img')}},
+ wx:()=>{const v=first('wx','.wx-value'),k=first('wx','.wx-label');return avail('wx')&&v&&k?{id:'wx',k:(es()?'Extremo: ':'Extreme: ')+k,v,s:first('wx','.wx-place')}:null},
+ sw:()=>{const w=avail('sw')&&longestWait();if(!w)return null;const to=/^to\s/i.test(w.to)?w.to:(es()?'Hacia ':'To ')+w.to;return{id:'sw',kind:'sw',k:es()?'La espera más larga':'Longest NYC wait',v:w.n+' min',s:dot(w.st,w.to&&to),r:w.r}},
+ cell:()=>{if(!avail('cell'))return null;const n=calName(),d=calDate();return n&&d?{id:'cell',k:es()?'Calendario: '+n:n+' calendar',v:d,s:fq('cell','.translation')||(es()?'Uno distinto cada día':'A different one every day'),icon:calIcon()}:null},
+ clockcell:()=>{const id=clockId();return avail('clockcell')&&id?{id:'clockcell',k:es()?'El reloj de hoy':"Today's clock",v:CLOCKS[id][es()?1:0],s:es()?'Otra manera de decir la hora':'Another way to tell the time',icon:clockIcon(id)}:null},
  an:()=>{const v=tx('an-n');return avail('an')&&v?{id:'an',kind:'an',k:es()?'Animal nuevo':'Newest animal',v,s:tx('an-k'),img:imgOf('#an-img')}:null},
- ipa:()=>{const v=tx('ipa-sym');return avail('ipa')&&v?{id:'ipa',kind:'ipa',k:es()?'Sonido del día':'Sound of the day',v,s:tx('ipa-name')}:null},
+ ipa:()=>{const sym=tx('ipa-sym'),v=tx('ipa-name');return avail('ipa')&&sym&&v?{id:'ipa',kind:'ipa',k:es()?'Sonido del día':'Sound of the day',v,s:es()?'Toca para escucharlo':'Tap to hear it',icon:'<b>'+esc(sym)+'</b>'}:null},
  fs:()=>{const v=tx('fs-t');return avail('fs')&&v?{id:'fs',kind:'fs',k:es()?'Última primera escucha':'Latest first spin',v,s:tx('fs-a'),img:imgOf('#fs-cover img')}:null},
- wk:()=>{const v=tx('wk-n');return avail('wk')&&v&&v!=='—'?{id:'wk',kind:'hu',k:es()?'Ediciones en Wikipedia, desde siempre':'Wikipedia edits, ever',v,s:es()?'en todos los idiomas, contando en directo':'in every language, counting live',live:'wk'}:null},
- emp:()=>{const v=tx('emp-km');return avail('emp')&&v&&v!=='—'?{id:'emp',kind:'hu',k:es()?'Luz del sol en el Imperio Británico':'Sunlight on the British Empire',v,s:es()?'con sol ahora mismo':'in sunlight right now',live:'emp'}:null},
- wv:()=>{if(!avail('wv'))return null;const v=first('wv','.wv-when').replace(/\u00a0/g,'').trim(),c=first('wv','.wv-c'),ty=first('wv','.wv-type');return v&&c?{id:'wv',k:es()?'El mundo vota: próxima elección':'The World Votes: next election',v,s:c+(ty?', '+ty:'')}:null},
- hu:()=>{const v=tx('hu-now');return avail('hu')&&v?{id:'hu',kind:'hu',k:es()?'Humanos vivos ahora':'Humans alive right now',v,s:tx('hu-ever')?tx('hu-ever')+(es()?' han nacido en total':' ever born'):'',live:'hu'}:null},
- yt:()=>avail('yt')?{id:'yt',k:'¡Que viva YouTube!',v:'',s:'',img:imgOf('.yt-play img')}:null};
+ wk:()=>{const v=tx('wk-n');return avail('wk')&&v&&v!=='—'?{id:'wk',kind:'hu',k:es()?'Ediciones en Wikipedia':'Wikipedia edits',v,s:es()?'En todos los idiomas':'In every language, ever'}:null},
+ emp:()=>{const v=tx('emp-km');return avail('emp')&&v&&v!=='—'?{id:'emp',kind:'hu',k:es()?'El Imperio al sol':'Empire in sunlight',v,s:es()?'Con sol ahora mismo':'Sunlit right now'}:null},
+ wv:()=>{if(!avail('wv'))return null;const v=first('wv','.wv-when').replace(/\u00a0/g,'').trim(),c=first('wv','.wv-c'),ty=first('wv','.wv-type');return v&&c?{id:'wv',k:es()?'Próxima elección':'Next election',v,s:c+(ty?', '+ty:'')}:null},
+ hu:()=>{const v=tx('hu-now');return avail('hu')&&v?{id:'hu',kind:'hu',k:es()?'Humanos vivos':'Humans alive',v,s:tx('hu-ever')?tx('hu-ever')+(es()?' nacidos en total':' ever born'):''}:null},
+ yt:()=>{if(!avail('yt'))return null;const id=ytId();return id?{id:'yt',k:'¡Que viva YouTube!',v:ytTitles[id]||(es()?'Un video favorito':'A favorite video'),s:es()?'Toca para verlo':'Tap to watch',img:'https://i.ytimg.com/vi/'+id+'/mqdefault.jpg'}:null}};
 /* Each widget sits in one list only, so two tiles can never show the same one. Every hour each tile moves to the next in its list. */
 const PREV={where:['sr','iss','sm','eq','rd'],when:['wv','cell','sw','clockcell'],what:['an','fs','ipa','yt'],much:['hu','emp','wk','wx']};
 /* Where? always opens on the webcam and its picture; the other tiles take turns by the hour */
@@ -98,26 +124,6 @@ const startAt=c=>c.k==='where'?0:(hourU()+CATS.indexOf(c))%PREV[c.k].length;
 const lead=c=>PREV[c.k][startAt(c)];
 const previews=c=>{const l=PREV[c.k],n=l.length,start=startAt(c),out=[];
  for(let j=0;j<n;j++){const id=l[(start+j)%n];let x=null;try{x=C[id]()}catch(e){}if(x)out.push(x)}return out};
-
-/* ---------- a live miniature of the real calendar or clock: the same page, shrunk, with only its face in the window ---------- */
-const MINI=100,MINIW=360;
-const miniHTML=x=>x.mini?'<span class="pn-mini" aria-hidden="true"><iframe tabindex="-1" scrolling="no" src="'+esc(x.mini)+'"></iframe></span>':'';
-function face(d){
- const big=l=>l.map(e=>[e,e.getBoundingClientRect()]).filter(p=>p[1].width>40&&p[1].height>20).sort((a,b)=>b[1].width*b[1].height-a[1].width*a[1].height)[0];
- return big([...d.querySelectorAll('svg,canvas')])||big([...d.querySelectorAll('.primary,.time,.readout,output,time')])||big([...d.querySelectorAll('article,main,body')]);
-}
-function frameMini(box){
- const f=box.firstChild;let d=null;try{d=f.contentDocument}catch(e){}
- if(!d||!d.body)return;
- const hit=face(d);if(!hit)return;
- [d.documentElement,d.body,...d.querySelectorAll('main,.card')].forEach(e=>e.style.setProperty('background','transparent','important'));
- const r=hit[1],k=Math.min(MINI/r.width,MINI/r.height);
- f.style.height=Math.max(MINIW,Math.ceil(r.bottom+20))+'px';
- f.style.transform='translate('+((MINI-r.width*k)/2-r.left*k)+'px,'+((MINI-r.height*k)/2-r.top*k)+'px) scale('+k+')';
- box.classList.add('ok');
-}
-/* the faces draw themselves a moment after loading, so look again a few times */
-function mountMini(box){const f=box.firstChild;f.addEventListener('load',()=>[60,500,1500,3500].forEach(t=>setTimeout(()=>frameMini(box),t)))}
 
 const nav=$('mn'),bar=$('mn-bar'),ph=$('mn-ph'),dotsEl=$('mn-dots'),wr=$('wr');
 if(wr)home.appendChild(wr);   /* the writing card sits under the categories */
@@ -129,7 +135,7 @@ let hrIds=[],hrAt=0,hrShown=[],hrHour=-1,hrKeep='';
 const hrWait=Date.now();
 const gap=28;
 /* card width plus gap, and each card's height: measured when they change, never during a swipe */
-let stepW=0;const tall=new Map(),PAD=36; /* room under the cards for the drop of the arc */
+let stepW=0;const tall=new Map(),PAD=14; /* room under the cards for the drop of the arc */
 const step=()=>stepW||pair.clientWidth;
 /* the row is as tall as the card in front; CSS eases the change */
 function setH(i){const h=tall.get(hrShown[i]);if(h>9&&pair.style.height!==h+PAD+'px')pair.style.height=h+PAD+'px'}
@@ -139,7 +145,7 @@ let marks=[];
 function setMarks(){marks.forEach(m=>m.remove());marks=hrShown.map((id,i)=>{const m=document.createElement('i');m.className='hr-snap';m.setAttribute('aria-hidden','true');m.style.left=i*step()+'px';pair.appendChild(m);return m})}
 /* the cards ride an arc: each one tilts and drops as it leaves, in step with the finger */
 function tilt(){const w=step();hrShown.forEach((id,i)=>{const e=$(id);if(!e)return;const d=reduce.matches?0:Math.max(-1,Math.min(1,i-pair.scrollLeft/w));
- e.style.rotate=d?(d*7).toFixed(2)+'deg':'';e.style.translate=d?'0 '+(d*d*36).toFixed(1)+'px':'';e.style.opacity=Math.abs(d)>.98?'0':''})}
+ e.style.rotate=d?(d*3).toFixed(2)+'deg':'';e.style.translate=d?'0 '+(d*d*12).toFixed(1)+'px':'';e.style.opacity=Math.abs(d)>.98?'0':''})}
 const untilt=e=>{e.style.rotate=e.style.translate=e.style.opacity=''};
 /* once per visit the front card leans aside to show there is another beside it */
 let nudged=false;
@@ -163,10 +169,23 @@ function hrSync(){
  hrAt=Math.max(0,ids.indexOf(cur));hrSeen=hrAt;
  pair.hidden=false;ph.hidden=!!ids.length;bar.classList.toggle('on',ids.length>1);
  dotsEl.innerHTML=ids.map((id,i)=>'<button type="button" data-hr="'+i+'" aria-label="'+esc(title(id))+'"></button>').join('');
+ ids.forEach(moreLink);
  measure();setMarks();
  pair.scrollLeft=hrAt*step();
  hrMark();
 }
+/* the calendar is its own page inside the card, so its disc is made smaller from here while it is featured */
+function sizeCal(){const d=frameDoc('cell');if(!d||!d.head)return;let st=d.getElementById('m-small');
+ if(!st){st=d.createElement('style');st.id='m-small';d.head.appendChild(st)}
+ const css=root.dataset.mv==='home'?'html body svg.dial,html body .card>.dial{width:176px!important;max-width:176px!important}':'';if(st.textContent!==css)st.textContent=css}
+addEventListener('mpg:view',sizeCal);
+document.addEventListener('load',e=>{if(e.target.tagName==='IFRAME'&&e.target.closest('#cell'))setTimeout(sizeCal,50)},true);
+/* these are shortened in the featured row; the link opens the whole thing */
+const SHORT=['eq','wk','emp','cell','sm'];
+function moreLink(id){const e=$(id);if(!e||!SHORT.includes(id))return;let b=e.querySelector(':scope>.m-full');
+ if(!b){b=document.createElement('button');b.type='button';b.className='m-full';e.appendChild(b)}
+ const c=CATS.find(c=>c.ids.includes(id));if(!c)return;b.dataset.go=c.k+'/'+id;b.textContent=es()?'Abrir completo ›':'Open the full widget ›'}
+pair.addEventListener('click',e=>{const b=e.target.closest('.m-full');if(!b)return;e.preventDefault();e.stopPropagation();forward(b.dataset.go)},true);
 function hrMark(){
  hrShown.forEach((id,i)=>{const e=$(id);e.classList.toggle('m-far',Math.abs(i-hrAt)>1);e.inert=i!==hrAt});
  [...dotsEl.children].forEach((d,i)=>d.setAttribute('aria-current',i===hrAt?'true':'false'));
@@ -193,16 +212,16 @@ function hrOff(){hrKeep=hrShown[hrAt]||hrKeep;pair.querySelectorAll('.m-on').for
 /* ---------- the four category cards ---------- */
 const at={},swiped={};  /* which preview each card is showing, and whether the visitor chose it */
 const born=Date.now();
-const sigOf=x=>x.id+'~'+(x.img?1:0)+'~'+(x.r||'')+'~'+(x.mini||'');
+const picOf=x=>x.r?bulHTML(x.r):x.icon||(ICON[x.id]?ICON[x.id]():'');
+const sigOf=x=>x.id+'~'+(x.img?1:0)+'~'+(x.r||'')+'~'+(x.icon||'');
 function slideHTML(c,x){
- return '<button type="button" class="pn-sl'+(x.img?' has-img':'')+'" data-go="'+c.k+'/'+x.id+'" data-id="'+x.id+'"'+(x.kind?' data-kind="'+x.kind+'"':'')+(x.r||x.mini||symHTML(x)?' data-sym="1"':'')+(x.mini?' data-mini="1"':'')+'>'
-  +(x.img?'<img class="pn-img" alt="" decoding="async" loading="lazy" referrerpolicy="no-referrer" src="'+esc(x.img)+'">':'')
-  +(x.r?bulHTML(x.r):x.mini?miniHTML(x):symHTML(x))+'<span class="pn-body"><span class="pn-k">'+esc(x.k)+'</span><span class="pn-v">'+esc(x.v)+'</span><span class="pn-s">'+esc(x.s)+'</span></span></button>';
+ return '<button type="button" class="pn-sl" data-go="'+c.k+'/'+x.id+'" data-id="'+x.id+'"'+(x.kind?' data-kind="'+x.kind+'"':'')+'>'
+  +'<span class="pn-body"><span class="pn-k">'+esc(x.k)+'</span><span class="pn-v">'+esc(x.v)+'</span><span class="pn-s">'+esc(x.s)+'</span></span>'
+  +'<span class="pn-th" aria-hidden="true">'+picOf(x)+(x.img?'<img class="pn-img" alt="" decoding="async" loading="lazy" referrerpolicy="no-referrer" src="'+esc(x.img)+'">':'')+'</span></button>';
 }
 const cardOf=k=>nav.querySelector('.pn[data-cat="'+k+'"]');
-function tone(card){const t=card.querySelector('.pn-track'),i=Math.max(0,Math.round(t.scrollLeft/(t.clientWidth||1))),sl=t.children[i];
+function mark(card){const t=card.querySelector('.pn-track'),i=Math.max(0,Math.round(t.scrollLeft/(t.clientWidth||1))),sl=t.children[i];
  [...card.querySelector('.pn-dots').children].forEach((d,n)=>d.classList.toggle('on',n===i));
- card.dataset.tone=sl&&sl.classList.contains('has-img')?'img':sl&&sl.dataset.kind==='sw'?'sw':'';
  if(sl)at[card.dataset.cat]=sl.dataset.id}
 function fill(c){
  const card=cardOf(c.k),track=card.querySelector('.pn-track'),list=previews(c);
@@ -222,22 +241,21 @@ function fill(c){
  if(card.dataset.sig&&Date.now()-lastTouch<1500)return;
  card.dataset.sig=sig;
  track.innerHTML=list.map(x=>slideHTML(c,x)).join('');
- track.querySelectorAll('.pn-img').forEach(im=>im.addEventListener('error',()=>{im.parentElement.classList.remove('has-img');im.remove();tone(card)},{once:true}));
+ track.querySelectorAll('.pn-img').forEach(im=>im.addEventListener('error',()=>im.remove(),{once:true}));
  card.querySelector('.pn-dots').innerHTML=list.length>1?list.map(()=>'<i></i>').join(''):'';
  const keep=swiped[c.k]?list.findIndex(x=>x.id===at[c.k]):0;
  track.scrollLeft=keep>0?keep*track.clientWidth:0;
- track.querySelectorAll('.pn-mini').forEach(mountMini);
- tone(card);
+ mark(card);
 }
 const fillAll=()=>{if(root.dataset.mv==='home')CATS.forEach(fill)};
-nav.querySelectorAll('.pn').forEach(card=>{let t=0;card.querySelector('.pn-track').addEventListener('touchstart',()=>{swiped[card.dataset.cat]=1},{passive:true});card.querySelector('.pn-track').addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>tone(card),80)},{passive:true})});
+nav.querySelectorAll('.pn').forEach(card=>{let t=0;card.querySelector('.pn-track').addEventListener('touchstart',()=>{swiped[card.dataset.cat]=1},{passive:true});card.querySelector('.pn-track').addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>mark(card),60)},{passive:true})});
 
 /* ---------- routing ---------- */
 const depth=v=>v==='home'?0:1;
 function parse(){let h=decodeURIComponent(location.hash.replace(/^#/,''));if(/^many(\/|$)/.test(h))h='much'+h.slice(4);const [k,id]=h.split('/'),c=CATS.find(x=>x.k===k);
  if(!c)return{v:'home'};return{v:'list',c,id:id&&c.ids.includes(id)?id:''}}
 const keyOf=st=>st.v+'|'+(st.c?st.c.k:'');
-let lastView='',lastData='',lastSt=null,pushed=0,busy=false,again=false;
+let lastView='',lastData='',lastSt=null,pushed=0;
 const scrolls={};
 let lastTouch=0;for(const ev of ['touchstart','touchmove','touchend','scroll','wheel'])addEventListener(ev,()=>{lastTouch=Date.now()},{passive:true,capture:true});
 const list=$('mn-list');
@@ -249,43 +267,15 @@ function paint(st){
  hrOff();root.dataset.mv=st.v;
  if(st.v==='list'){list.innerHTML=listHTML(st);st.c.ids.filter(avail).forEach((id,i)=>{const e=$(id);e.style.order=i;e.classList.add('m-on')});pair.hidden=false}
  else{list.innerHTML='';pair.hidden=true;ph.hidden=false;fillAll();hrSync()}
+ dispatchEvent(new Event('mpg:view'));
 }
 $('mn-hrl').innerHTML=(es()?'Selección de la hora':'Pick of the hour')+'<span style="display:inline-block;margin-left:1em;opacity:.7">'+(es()?'Desliza':'Swipe')+'</span>';
 
-/* ---------- opening and closing, the way iOS does it: the card grows into the page and shrinks back into its place ---------- */
-const EASE='cubic-bezier(.32,.72,0,1)';
-function overlay(card){
- const o=document.createElement('div');o.className='mn-ex';o.style.background=getComputedStyle(card).backgroundColor;
- const id=at[card.dataset.cat],im=card.querySelector('[data-id="'+id+'"] .pn-img');if(im){o.appendChild(im.cloneNode());o.appendChild(document.createElement('i'))}
- const q=card.querySelector('.pn-q'),b=document.createElement('b');b.textContent=q.textContent;b.style.color=getComputedStyle(q).color;o.appendChild(b);
- document.body.appendChild(o);return o;
-}
-const boxOf=r=>({top:r.top+'px',left:r.left+'px',width:r.width+'px',height:r.height+'px',borderRadius:'24px'});
-const FULL={top:'0px',left:'0px',width:'100vw',height:'100dvh',borderRadius:'0px'};
-const run=(o,from,to,ms)=>o.animate([from,to],{duration:ms,easing:EASE,fill:'forwards'}).finished.catch(()=>{});
-async function openTile(card,apply){
- busy=true;const r=card.getBoundingClientRect(),o=overlay(card);Object.assign(o.style,boxOf(r));
- await run(o,boxOf(r),FULL,460);
- apply();
- await o.animate([{opacity:1},{opacity:0}],{duration:260,easing:'ease-out',fill:'forwards'}).finished.catch(()=>{});
- o.remove();done();
-}
-async function closeTile(k,apply){
- busy=true;apply();
- const card=cardOf(k);
- if(!card){done();return}
- const r=card.getBoundingClientRect(),o=overlay(card);card.style.visibility='hidden';Object.assign(o.style,FULL);
- await run(o,FULL,boxOf(r),420);
- card.style.visibility='';o.remove();done();
-}
-function done(){busy=false;if(again){again=false;render()}}
-
 /* ---------- moving between views ---------- */
 function render(force){
- if(busy){again=true;return}
  const st=parse(),view=keyOf(st),changed=view!==lastView;
  const data=st.v==='list'?[es(),st.c.ids.filter(avail).join()].join('|'):'';
- if(st.v==='home'&&!changed&&!force){fillAll();hrSync();return}
+ if(st.v==='home'&&!changed&&!force){fillAll();hrSync();sizeCal();return}
  if(!force&&!changed&&data===lastData)return;
  const prev=lastSt;lastView=view;lastData=data;lastSt=st;
  if(changed&&prev)scrolls[keyOf(prev)]=scrollY;
@@ -294,14 +284,11 @@ function render(force){
   if(changed||force){
    if(st.v==='list'){setTimeout(()=>{dispatchEvent(new Event('resize'));dispatchEvent(new Event('mpg:layout'));if(st.id&&$(st.id))$(st.id).scrollIntoView({block:'start'})},60)}
    if(!(st.v==='list'&&st.id))scrollTo(0,back?(scrolls[view]||0):0)}};
- if(changed&&prev&&!reduce.matches){
-  if(!back&&st.v==='list'){openTile(cardOf(st.c.k),apply);return}
-  if(back&&prev.v==='list'){closeTile(prev.c.k,apply);return}
- }
  apply();
+ if(changed&&prev&&!reduce.matches&&home.animate)home.animate([{opacity:0},{opacity:1}],{duration:180,easing:'ease-out'});
 }
 function forward(g){pushed++;location.hash=g;render(true)}
-home.addEventListener('click',e=>{const b=e.target.closest('#mn [data-go],#mn-list [data-go]');if(!b||busy)return;const g=b.getAttribute('data-go');
+home.addEventListener('click',e=>{const b=e.target.closest('#mn [data-go],#mn-list [data-go]');if(!b)return;const g=b.getAttribute('data-go');
  if(b.classList.contains('mn-back')){
   if(pushed>0){pushed--;history.back()}else{history.replaceState(null,'',g?'#'+g:location.pathname+location.search);render(true)}
   return}
