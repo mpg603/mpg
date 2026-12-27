@@ -16,6 +16,9 @@ function period(){
 }
 const base_=['cell','yt','fs','wx','hu','ipa','sm','an','iss','eq','sr','clockcell','wk','emp','wv','rd'].map($).filter(Boolean);
 const slot=period(),free=base_.slice(),all=[wr,sw,...free],GAP=18;
+/* First Spins is small enough to fill a hole: it goes to the bottom of whichever column really is shortest. It stays unseen
+   until the other cards have their heights, then keeps that column. */
+const filler=$('fs');let settled=false,pick=null;
 /* the layout decided on the server for this period; asked for once, before the cards appear */
 let server=null,answered=false;
 fetch('https://raw.githubusercontent.com/mpg603/mpg/layout-data/layout.json?v='+slot+'-'+Math.floor(Date.now()/3e5)).then(r=>r.ok?r.json():null).then(d=>{
@@ -61,7 +64,8 @@ function layout(){
   const y=new Array(n).fill(top);
   const drop=(e,k)=>{put(e,k*(colW+GAP),y[k]);if(sz(e))y[k]+=sz(e)+GAP};
   if(m>=3){put(wr,0,0);y[0]=sz(wr)+GAP;drop(sw,1)}else{put(wr,0,0);drop(sw,0)}
-  list.forEach((e,i)=>drop(e,cols[i]));
+  list.forEach((e,i)=>{if(e!==filler)drop(e,cols[i])});
+  if(filler){let k=y.indexOf(Math.min(...y));if(settled){if(!pick||pick[0]!==m)pick=[m,k];k=pick[1]}drop(filler,k)}
   pair.style.height=Math.max(...y)+'px';
 }
 let queued=0,moved=Date.now();const later=()=>{moved=Date.now();if(!queued)queued=requestAnimationFrame(()=>{queued=0;layout()})};
@@ -89,14 +93,15 @@ function reveal(){
     if(t<=3200&&!all.filter(e=>top+(parseFloat(e.style.top)||0)<innerHeight).every(e=>e.dataset.gone||ready(e)))return setTimeout(reveal,80);
     together=true;
   }
-  for(const e of all)if(!e.classList.contains('in')&&e.offsetHeight&&(t>3200||ready(e)))e.classList.add('in');
+  for(const e of all)if((e!==filler||settled)&&!e.classList.contains('in')&&e.offsetHeight&&(t>3200||ready(e)))e.classList.add('in');
   if(t<6000)setTimeout(reveal,150);else looping=false;
 }
 reveal();
 layout();
 // After the cards have had their chance to load: close the gaps left by any that never came. Cards keep their columns.
 setTimeout(()=>{
-  reserve=false;locked=true;pair.classList.add('nogl');all.forEach(e=>{const h=e.offsetHeight;if(h>40&&h<MAXH&&!e.hidden){LK.set(e,h);e.style.minHeight=h+'px'}});layout();
+  reserve=false;locked=true;pair.classList.add('nogl');all.forEach(e=>{const h=e.offsetHeight;if(h>40&&h<MAXH&&!e.hidden){LK.set(e,h);e.style.minHeight=h+'px'}});settled=true;layout();
+  if(filler&&filler.offsetHeight)filler.classList.add('in');
 },5500);
 /* Once the page has settled, a card never gets shorter during the visit, so nothing below it moves when its content changes. It can only grow, and only past its previous tallest. */
 let locked=false;const LK=new Map();const MAXH=2400;   /* no card is ever this tall; a height this large is a transient measurement, never kept */
@@ -113,7 +118,7 @@ function settle(e){e.style.height='';e.style.overflow='';e._busy=false;const h=e
 const watch=new ResizeObserver(list=>{
   for(const en of list){
     const e=en.target;if(locked&&!e.hidden&&Date.now()>=(window.__hintUntil||0)){const n=e.offsetHeight;if(n>(LK.get(e)||0)+1&&n<MAXH){LK.set(e,n);e.style.minHeight=n+'px'}}
-    if(!looping&&together&&!e.classList.contains('in')&&e.offsetHeight)e.classList.add('in');
+    if(!looping&&together&&(e!==filler||settled)&&!e.classList.contains('in')&&e.offsetHeight)e.classList.add('in');
     if(e._busy)continue;
     const now=e.offsetHeight,was=H.get(e);
     if(Date.now()<(window.__hintUntil||0)){H.set(e,now);continue}

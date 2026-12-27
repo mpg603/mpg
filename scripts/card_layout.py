@@ -73,8 +73,9 @@ def stack(order, heights, n):
 def plan(slot, measured):
     rng, best = random.Random(slot), None
     for _ in range(TRIES):
-        order = CARDS[:]
+        order = [c for c in CARDS if c != "fs"]
         rng.shuffle(order)
+        order.append("fs")    # the page puts First Spins last, in the shortest column
         result = {n: stack(order, measured.get(n, {}), n) for n in WIDTHS}
         unevenness = sum(max(b) - min(b) for _, b in result.values())
         if best is None or unevenness < best[0]:

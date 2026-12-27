@@ -93,20 +93,20 @@ const calIcon=()=>{const d=frameDoc('cell'),els=d?[...d.querySelectorAll('svg.di
   :'<rect x="16" y="18" width="20" height="18" rx="3" fill="#1b568c"/><path d="M16 23h20" stroke="#f5cb42" stroke-width="2"/>'))};
 /* "Town, Region, Country": the country goes first on the second line, so it is never the part that gets cut off */
 const place=p=>{const i=p.lastIndexOf(', ');return i<0?[p,'']:[p.slice(0,i),p.slice(i+2)]};
-const dot=(...a)=>a.filter(Boolean).join(' · ');
+const both=(...a)=>a.filter(Boolean).join(', ');
 const ytId=()=>{const a=$('yt-go'),m=a&&/[?&]v=([\w-]{11})/.exec(a.href);return m?m[1]:''};
 let ytTitles={};fetch('youtube-videos.json').then(r=>r.ok?r.json():[]).then(l=>{(Array.isArray(l)?l:[]).forEach(v=>{ytTitles[v.id]=v.title})}).catch(()=>{});
 const C={
  sr:()=>{if(!avail('sr'))return null;const id=camId(),img=camImg(),p=tx('sr-place');if(!p)return null;const [v,c]=place(p);
-   return{id:'sr',k:es()?'Cámara en directo':'Live webcam',v,s:dot(c,tx('sr-spot')),img:id?'https://i.ytimg.com/vi/'+id+'/hqdefault_live.jpg':img}},
+   return{id:'sr',k:es()?'Cámara en directo':'Live webcam',v,s:both(c,tx('sr-spot')),img:id?'https://i.ytimg.com/vi/'+id+'/hqdefault_live.jpg':img}},
  iss:()=>{if(!avail('iss'))return null;const v=tx('iss-over')||tx('iss-reg');return v?{id:'iss',k:es()?'Estación espacial':'Space station',v,s:es()?'Pasando por encima ahora':'Passing overhead now'}:null},
  eq:()=>{if(!avail('eq'))return null;const b=$('eq-big'),m=b&&b.querySelector('.eq-m'),p=b&&b.querySelector('.eq-pl');if(!m||!p)return null;const [v,c]=place(clean(p.textContent));
    return{id:'eq',k:es()?'Terremoto más fuerte':'Biggest quake',v:clean(m.textContent)+' '+(c||v),s:c?v:''}},
  rd:()=>{if(!avail('rd'))return null;const w=$('rd'),all=(w&&w.dataset.where)||tx('rd-country'),st=tx('rd-station');if(!all||all==='—')return null;const [v,c]=place(all);
-   return{id:'rd',k:es()?'Radio en algún lugar':'Radio somewhere',v,s:dot(c,st)}},
- sm:()=>{if(!avail('sm'))return null;const p=tx('sm-place');if(!p)return null;const [v,c]=place(p);return{id:'sm',k:es()?'Noticias locales':'Local news',v,s:dot(c,first('sm','.sm-title')),img:imgOf('#sm-img')}},
+   return{id:'rd',k:es()?'Radio en algún lugar':'Radio somewhere',v,s:both(c,st)}},
+ sm:()=>{if(!avail('sm'))return null;const p=tx('sm-place');if(!p)return null;const [v,c]=place(p);return{id:'sm',k:es()?'Noticias locales':'Local news',v,s:c||first('sm','.sm-title'),img:imgOf('#sm-img')}},
  wx:()=>{const v=first('wx','.wx-value'),k=first('wx','.wx-label');return avail('wx')&&v&&k?{id:'wx',k:(es()?'Extremo: ':'Extreme: ')+k,v,s:first('wx','.wx-place')}:null},
- sw:()=>{const w=avail('sw')&&longestWait();if(!w)return null;const to=/^to\s/i.test(w.to)?w.to:(es()?'Hacia ':'To ')+w.to;return{id:'sw',kind:'sw',k:es()?'La espera más larga':'Longest NYC wait',v:w.n+' min',s:dot(w.st,w.to&&to),r:w.r}},
+ sw:()=>{const w=avail('sw')&&longestWait();if(!w)return null;const to=/^to\s/i.test(w.to)?w.to:(es()?'Hacia ':'To ')+w.to;return{id:'sw',kind:'sw',k:es()?'La espera más larga':'Longest NYC wait',v:w.n+' min',s:both(w.st,w.to&&to),r:w.r}},
  cell:()=>{if(!avail('cell'))return null;const n=calName(),d=calDate();return n&&d?{id:'cell',k:es()?'Calendario: '+n:n+' calendar',v:d,s:fq('cell','.translation')||(es()?'Uno distinto cada día':'A different one every day'),icon:calIcon()}:null},
  clockcell:()=>{const id=clockId();return avail('clockcell')&&id?{id:'clockcell',k:es()?'El reloj de hoy':"Today's clock",v:CLOCKS[id][es()?1:0],s:es()?'Otra manera de decir la hora':'Another way to tell the time',icon:clockIcon(id)}:null},
  an:()=>{const v=tx('an-n');return avail('an')&&v?{id:'an',kind:'an',k:es()?'Animal nuevo':'Newest animal',v,s:tx('an-k'),img:imgOf('#an-img')}:null},

@@ -663,8 +663,8 @@ a.wx-cell:hover,a.wx-cell:focus-visible{background:#ffffff3d}
     const hhmm = new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
     const old = Date.now() - at > 2 * 3600e3 ? new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' ' : '';
     foot.innerHTML = 'Model estimate for ' + old + hhmm +
-      ' your time · <a href="https://registry.opendata.aws/noaa-gfs-bdp-pds/" target="_blank" rel="noopener">NOAA GFS</a>' +
-      ' · place names <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>';
+      ' your time, from <a href="https://registry.opendata.aws/noaa-gfs-bdp-pds/" target="_blank" rel="noopener">NOAA GFS</a>' +
+      '. Place names from <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>.';
   }).catch(() => { grid.textContent = 'World weather isn’t available yet.'; });
 })();
 </script>
@@ -3425,7 +3425,7 @@ cell.addEventListener('load',e=>{
 /* Looping decorations (bunting, live dots) rest while their card is off screen. */
 if('IntersectionObserver' in window)setTimeout(()=>{const io=new IntersectionObserver(l=>l.forEach(e=>e.target.classList.toggle('rest',!e.isIntersecting)));document.querySelectorAll('.pair>*').forEach(e=>io.observe(e))},0);
 </script>
-<script src="clocks/home.js?v=13"></script><script src="mobile.js?v=27"></script><script src="quake.js?v=3"></script><script>
+<script src="clocks/home.js?v=13"></script><script src="mobile.js?v=28"></script><script>
 /* Every "?" button sits the same distance (15px) from its card's top-right corner, whatever the heading looks like. */
 (()=>{
 let raf=0;
@@ -3457,4 +3457,4 @@ go();
  const go=()=>{clearTimeout(t);t=setTimeout(snug,60)};
  addEventListener('resize',go);addEventListener('load',go);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);snug();
 })();
-</script><script src="layout.js?v=39"></script></body></html>
+</script><script src="layout.js?v=40"></script></body></html>
