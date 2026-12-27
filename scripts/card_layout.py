@@ -8,13 +8,15 @@ The file covers 10 days ahead, so a late scheduled run changes nothing.
 
 Usage: python3 scripts/card_layout.py layout.json      (needs playwright; without it, typical heights are used)
 """
-import datetime, functools, http.server, json, os, random, sys, threading
+import datetime, json, os, random, sys
+from urllib.parse import unquote, urlsplit
 from zoneinfo import ZoneInfo
 
 CARDS = ["cell", "yt", "fs", "wx", "hu", "ipa", "sm", "an", "iss", "eq", "sr", "clockcell", "wk", "emp", "wv", "rd"]
 AHEAD = 30    # periods (10 days)
 TRIES = 400   # shuffles compared for each period
 GAP = 18
+SITE = "https://miguelpg.org"
 WIDTHS = {3: 1440, 2: 900}   # a screen width for each column count, to measure at
 # used only for a card that could not be measured
 TYPICAL = {"wv": 470, "rd": 405, "emp": 560, "wk": 780, "wr": 490, "sw": 390, "cell": 640, "yt": 430, "fs": 118, "wx": 395,
@@ -29,32 +31,39 @@ def period(now):
 
 
 def measure(root):
-    """{column count: {card: height}} from the real page, with whatever data it shows right now."""
+    """{column count: {card: height}} from the real page, with whatever data it shows right now.
+
+    The files come from this copy of the repo, but the browser is told they are at miguelpg.org. The services that fill
+    some cards only answer that address, and a card that fails to load measures far too short."""
     from playwright.sync_api import sync_playwright
 
-    class Quiet(http.server.SimpleHTTPRequestHandler):
-        def log_message(self, *a):
-            pass
+    def serve(route):
+        name = unquote(urlsplit(route.request.url).path).lstrip("/") or "index.html"
+        path = os.path.realpath(os.path.join(root, name))
+        if path.startswith(os.path.realpath(root) + os.sep) and os.path.isfile(path):
+            route.fulfill(path=path)
+        else:
+            route.fulfill(status=404, body="")
 
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=root))
-    threading.Thread(target=server.serve_forever, daemon=True).start()
     out = {}
-    try:
-        with sync_playwright() as p:
-            browser = p.chromium.launch()
-            for n, width in WIDTHS.items():
-                page = browser.new_page(viewport={"width": width, "height": 900})
-                page.goto("http://127.0.0.1:%d/" % server.server_address[1], wait_until="domcontentloaded")
-                for y in range(0, 6000, 600):      # cards further down load only when scrolled to
-                    page.evaluate("y => scrollTo(0, y)", y)
-                    page.wait_for_timeout(500)
-                page.wait_for_timeout(8000)
-                out[n] = page.evaluate("ids => Object.fromEntries(ids.map(i => [i, document.getElementById(i)?.offsetHeight || 0]))",
-                                       CARDS + ["wr", "sw"])
-                page.close()
-            browser.close()
-    finally:
-        server.shutdown()
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        for n, width in WIDTHS.items():
+            page = browser.new_page(viewport={"width": width, "height": 900})
+            page.route(SITE + "/**", serve)
+            page.goto(SITE + "/", wait_until="domcontentloaded")
+            for y in range(0, 6000, 600):      # cards further down load only when scrolled to
+                page.evaluate("y => scrollTo(0, y)", y)
+                page.wait_for_timeout(500)
+            page.wait_for_timeout(8000)
+            out[n] = page.evaluate("ids => Object.fromEntries(ids.map(i => [i, document.getElementById(i)?.offsetHeight || 0]))",
+                                   CARDS + ["wr", "sw"])
+            # the writing card without its article is less than half its real height: use the usual height instead
+            if not page.evaluate("() => { const i = document.getElementById('wr-img'); return !!i && !i.hidden }"):
+                print("::warning::the writing card did not load its article at width %d; using its usual height" % width)
+                out[n]["wr"] = 0
+            page.close()
+        browser.close()
     return out
 
 
@@ -73,9 +82,8 @@ def stack(order, heights, n):
 def plan(slot, measured):
     rng, best = random.Random(slot), None
     for _ in range(TRIES):
-        order = [c for c in CARDS if c != "fs"]
+        order = CARDS[:]
         rng.shuffle(order)
-        order.append("fs")    # the page puts First Spins last, in the shortest column
         result = {n: stack(order, measured.get(n, {}), n) for n in WIDTHS}
         unevenness = sum(max(b) - min(b) for _, b in result.values())
         if best is None or unevenness < best[0]:
@@ -87,7 +95,7 @@ def plan(slot, measured):
 if __name__ == "__main__":
     try:
         measured = measure(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-        print("measured:", measured)
+        print("::notice::measured heights: %s" % json.dumps(measured))
     except Exception as e:
         print("::warning::could not measure the page, using typical heights: %r" % e)
         measured = {}
