@@ -185,9 +185,10 @@ html.mob .pair>*:not(.m-on){position:absolute!important;left:-9999px;top:0;width
 html.mob .pair>.m-on{position:relative!important;visibility:visible;box-sizing:border-box;width:100%;max-width:none;margin:0}
 html.mob[data-mv=home] .pair{display:flex;align-items:flex-start;column-gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;transition:height .28s ease}
 html.mob[data-mv=home] .pair::-webkit-scrollbar{display:none}
-html.mob[data-mv=home] .pair>.m-on{flex:0 0 100%;min-width:0;scroll-snap-align:center;scroll-snap-stop:always}
+html.mob[data-mv=home] .pair>.m-on{flex:0 0 100%;min-width:0;}
+html.mob[data-mv=home] .home .pair>i.hr-snap{position:absolute!important;top:0;width:100%;height:1px;visibility:hidden;pointer-events:none;scroll-snap-align:start;scroll-snap-stop:always}
 /* one card at a time: full-bleed row, neighbours wait just off screen, height follows the card in front */
-html.mob[data-mv=home] .home .pair{width:auto;max-width:none;margin:0 -14px 16px;align-self:stretch;box-sizing:border-box;padding:0 14px;column-gap:28px}
+html.mob[data-mv=home] .home .pair{width:auto;max-width:none;position:relative;margin:0 -14px -20px;align-self:stretch;box-sizing:border-box;padding:0 14px 36px;column-gap:28px}
 html.mob .pair>.m-on.m-far{visibility:hidden}
 html.mob[data-mv=list] .pair{display:flex;flex-direction:column;align-items:center;gap:14px;order:4}
 html.mob #mn-list{order:3}
@@ -3390,7 +3391,7 @@ cell.addEventListener('load',e=>{
 /* Looping decorations (bunting, live dots) rest while their card is off screen. */
 if('IntersectionObserver' in window)setTimeout(()=>{const io=new IntersectionObserver(l=>l.forEach(e=>e.target.classList.toggle('rest',!e.isIntersecting)));document.querySelectorAll('.pair>*').forEach(e=>io.observe(e))},0);
 </script>
-<script src="clocks/home.js?v=12"></script><script src="mobile.js?v=25"></script><script src="quake.js?v=2"></script><script>
+<script src="clocks/home.js?v=12"></script><script src="mobile.js?v=26"></script><script src="quake.js?v=2"></script><script>
 /* Every "?" button sits the same distance (15px) from its card's top-right corner, whatever the heading looks like. */
 (()=>{
 let raf=0;

@@ -129,16 +129,23 @@ let hrIds=[],hrAt=0,hrShown=[],hrHour=-1,hrKeep='';
 const hrWait=Date.now();
 const gap=28;
 /* card width plus gap, and each card's height: measured when they change, never during a swipe */
-let stepW=0;const tall=new Map();
+let stepW=0;const tall=new Map(),PAD=36; /* room under the cards for the drop of the arc */
 const step=()=>stepW||pair.clientWidth;
 /* the row is as tall as the card in front; CSS eases the change */
-function setH(i){const h=tall.get(hrShown[i]);if(h>9&&pair.style.height!==h+'px')pair.style.height=h+'px'}
+function setH(i){const h=tall.get(hrShown[i]);if(h>9&&pair.style.height!==h+PAD+'px')pair.style.height=h+PAD+'px'}
 function measure(){const e=hrShown.length&&$(hrShown[0]);if(!e)return;stepW=e.offsetWidth+gap;hrShown.forEach(id=>tall.set(id,$(id).offsetHeight))}
+/* The browser snaps to these fixed invisible markers, never to the cards, so a card can tilt without moving the place it stops at */
+let marks=[];
+function setMarks(){marks.forEach(m=>m.remove());marks=hrShown.map((id,i)=>{const m=document.createElement('i');m.className='hr-snap';m.setAttribute('aria-hidden','true');m.style.left=i*step()+'px';pair.appendChild(m);return m})}
+/* the cards ride an arc: each one tilts and drops as it leaves, in step with the finger */
+function tilt(){const w=step();hrShown.forEach((id,i)=>{const e=$(id);if(!e)return;const d=reduce.matches?0:Math.max(-1,Math.min(1,i-pair.scrollLeft/w));
+ e.style.rotate=d?(d*7).toFixed(2)+'deg':'';e.style.translate=d?'0 '+(d*d*36).toFixed(1)+'px':'';e.style.opacity=Math.abs(d)>.98?'0':''})}
+const untilt=e=>{e.style.rotate=e.style.translate=e.style.opacity=''};
 /* once per visit the front card leans aside to show there is another beside it */
 let nudged=false;
 function nudge(){if(nudged||reduce.matches||hrShown.length<2)return;nudged=true;
  setTimeout(()=>{if(root.dataset.mv!=='home'||hrAt!==0||pair.scrollLeft>1)return;
-  hrShown.slice(0,2).forEach(id=>$(id).animate([{translate:'0px'},{translate:'-56px',offset:.4},{translate:'-56px',offset:.6},{translate:'0px'}],{duration:1100,easing:'ease-in-out'}))},2200)}
+  hrShown.slice(0,2).forEach(id=>$(id).animate([{translate:'0px',rotate:'0deg'},{translate:'-56px',rotate:'-3deg',offset:.4},{translate:'-56px',rotate:'-3deg',offset:.6},{translate:'0px',rotate:'0deg'}],{duration:1100,easing:'ease-in-out'}))},2200)}
 function hrList(){const h=H.hourNo();if(h===hrHour&&hrIds.length)return;hrHour=h;hrIds=H.order(h);hrAt=0}
 const usable=id=>{const e=$(id);return !!e&&!e.dataset.gone&&!e.hidden};
 function hrSync(){
@@ -151,35 +158,37 @@ function hrSync(){
  if(ids.join()===hrShown.join())return;
  const cur=hrShown[hrAt]||hrKeep;
  hrShown=ids;
- pair.querySelectorAll('.m-on').forEach(e=>{e.classList.remove('m-on','m-far');e.style.order='';ro.unobserve(e)});
+ pair.querySelectorAll('.m-on').forEach(e=>{e.classList.remove('m-on','m-far');e.style.order='';untilt(e);ro.unobserve(e)});
  ids.forEach((id,i)=>{const e=$(id);e.classList.add('m-on');e.style.order=i;ro.observe(e)});
  hrAt=Math.max(0,ids.indexOf(cur));hrSeen=hrAt;
  pair.hidden=false;ph.hidden=!!ids.length;bar.classList.toggle('on',ids.length>1);
  dotsEl.innerHTML=ids.map((id,i)=>'<button type="button" data-hr="'+i+'" aria-label="'+esc(title(id))+'"></button>').join('');
- measure();
+ measure();setMarks();
  pair.scrollLeft=hrAt*step();
  hrMark();
 }
 function hrMark(){
  hrShown.forEach((id,i)=>{const e=$(id);e.classList.toggle('m-far',Math.abs(i-hrAt)>1);e.inert=i!==hrAt});
  [...dotsEl.children].forEach((d,i)=>d.setAttribute('aria-current',i===hrAt?'true':'false'));
- setH(hrAt);nudge();
+ setH(hrAt);tilt();nudge();
 }
 const ro=new ResizeObserver(l=>{if(root.dataset.mv!=='home'||!hrShown.length)return;const was=stepW;
  l.forEach(x=>{if(hrShown.includes(x.target.id))tall.set(x.target.id,x.target.offsetHeight)});
  const e=$(hrShown[0]);if(e.offsetWidth)stepW=e.offsetWidth+gap;
- if(was!==stepW)pair.scrollLeft=hrAt*step();
+ if(was!==stepW){setMarks();pair.scrollLeft=hrAt*step()}
  setH(hrSeen)});
 let hrT=0,hrSeen=0;
-pair.addEventListener('scroll',()=>{if(root.dataset.mv!=='home')return;clearTimeout(hrT);
+pair.addEventListener('scroll',()=>{if(root.dataset.mv!=='home')return;clearTimeout(hrT);tilt();
+ /* while two cards are in view the row is as tall as the taller one, so neither is cut off */
+ {const f=Math.max(0,pair.scrollLeft/step()),h=Math.max(tall.get(hrShown[Math.floor(f+.02)])||0,tall.get(hrShown[Math.ceil(f-.02)])||0);if(h>9&&pair.style.height!==h+PAD+'px')pair.style.height=h+PAD+'px'}
  const i=Math.max(0,Math.min(hrShown.length-1,Math.round(pair.scrollLeft/step())));
  if(i!==hrSeen){hrSeen=i;[...dotsEl.children].forEach((d,n)=>d.setAttribute('aria-current',n===i?'true':'false'));
-  hrShown.forEach((id,n)=>{if(Math.abs(n-i)<=1)$(id).classList.remove('m-far')});setH(i)}
+  hrShown.forEach((id,n)=>{if(Math.abs(n-i)<=1)$(id).classList.remove('m-far')})}
  hrT=setTimeout(()=>{hrAt=i;hrMark()},140)},{passive:true});
 bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=hrShown.length;if(!n)return;
  const i=b.dataset.hr!=null?+b.dataset.hr:(hrAt+(+b.dataset.step)+n)%n;
  $(hrShown[i]).classList.remove('m-far');pair.scrollTo({left:i*(step()),behavior:calm()})});
-function hrOff(){hrKeep=hrShown[hrAt]||hrKeep;pair.querySelectorAll('.m-on').forEach(e=>{e.classList.remove('m-on','m-far');e.style.order='';e.inert=false;ro.unobserve(e)});pair.scrollLeft=0;pair.style.height='';hrSeen=0;hrShown=[];bar.classList.remove('on');ph.hidden=true}
+function hrOff(){hrKeep=hrShown[hrAt]||hrKeep;pair.querySelectorAll('.m-on').forEach(e=>{e.classList.remove('m-on','m-far');e.style.order='';e.inert=false;untilt(e);ro.unobserve(e)});marks.forEach(m=>m.remove());marks=[];pair.scrollLeft=0;pair.style.height='';hrSeen=0;hrShown=[];bar.classList.remove('on');ph.hidden=true}
 
 /* ---------- the four category cards ---------- */
 const at={},swiped={};  /* which preview each card is showing, and whether the visitor chose it */
