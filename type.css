@@ -1,0 +1,11 @@
+/* Type for the calendar and clock pages, which sit inside cards. The site has three rules:
+   card titles are small Lato capitals, big names and numbers are Source Serif, everything small is Lato. */
+
+/* the name of the calendar or clock */
+html body h1.ck-title,html body h1,html body h1.sf-name,html body h2.sf-name{font:600 28px/34px "Source Serif 4",Charter,Georgia,serif!important;letter-spacing:-.01em!important;color:#171717!important}
+
+/* the line under the dial */
+html body.embed .primary,html body p#say,html body .card p#say,html body .say b{font-size:19px!important;font-weight:700!important;line-height:1.35!important;color:#171717!important}
+
+/* the smaller line under that */
+html body.embed .translation,html body p#rom,html body p#sub,html body p#gloss,html body p#span,html body p.sub,html body .say span{font-size:14px!important;font-weight:400!important;line-height:1.4!important;color:#57554D!important}

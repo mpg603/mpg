@@ -8,7 +8,10 @@
 <meta name="robots" content="noindex">
 <title>Miguel PG</title>
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#fff;font-family:"Inter Tight",-apple-system,Helvetica,Arial,sans-serif}
+@font-face{font-family:Lato;font-weight:400;font-display:swap;src:url(fonts/lato-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Lato;font-weight:700;font-display:swap;src:url(fonts/lato-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Source Serif 4";font-weight:200 900;font-display:swap;src:url(fonts/source-serif-4-latin-wght-normal.woff2) format("woff2")}
+html,body{margin:0;height:100%;overflow:hidden;background:#fff;font-family:Lato,system-ui,-apple-system,sans-serif}
 #app{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;background:#fff}
 #app.open{z-index:3;box-shadow:-6px 0 24px rgba(0,0,0,.25)}
 #bar{flex:none;display:flex;align-items:center;min-height:48px;padding:env(safe-area-inset-top) 6px 0;border-bottom:1px solid rgba(0,0,0,.1);touch-action:pan-y}
@@ -26,6 +29,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fff;font-family:"Inte
 .cell:active .ic{transform:scale(.92)}
 .ic>svg,.ic>canvas{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .ic text{text-anchor:middle;font-weight:700}
+.cell[data-id=ipa] text,.cell[data-id=wk] text{font-family:'Source Serif 4',Georgia,serif;font-weight:600}
 .lb{margin-top:6px;min-height:15px;max-width:100%;text-align:center;font-size:12px;font-weight:700;line-height:1.25;color:#171717;overflow-wrap:anywhere}
 .walled .lb{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.85)}
 .lb small{display:block;font-size:11px;font-weight:500}
@@ -90,7 +94,7 @@ const ICONS=[
   return [S(T(46,78,size,'#3c2a78',s)+T(43,75,size,'#a797ff',s)+C(80,78,17,'#3c2a78','stroke="#fff" stroke-width="2"')+P('M71 74 h5 l6-5 v18 l-6-5 h-5z','#fff')+P('M85 73 q4 5 0 10 M89 70 q6 8 0 16','none','stroke="#fff" stroke-width="1.8" stroke-linecap="round"'))]}},
 {id:'sm',name:'Local news, somewhere',draw(){
   const p=t('#sm-place');if(!p)return null;const town=p.split(',')[0];
-  return [S(P('M9 5 L91 1 L94 95 L13 99Z','#e8dcb8')+T(51,22,town.length>9?12:17,'#3a2f1c',town.toUpperCase(),`style="font-family:Georgia,serif"${town.length>13?' textLength="72" lengthAdjust="spacingAndGlyphs"':''}`)+P('M17 29 L85 27','none','stroke="#3a2f1c" stroke-width="2"')+R(19,35,64,40,'#8a764e')+im(pic('#sm-img'),19,35,64,40,'style="filter:sepia(.85)"')+P('M20 81 L82 79 M20 87 L82 85 M20 92 L60 91','none','stroke="#8a764e" stroke-width="2"'))]}},
+  return [S(P('M9 5 L91 1 L94 95 L13 99Z','#e8dcb8')+T(51,22,town.length>9?12:17,'#3a2f1c',town.toUpperCase(),`style="font-family:'Source Serif 4',Georgia,serif"${town.length>13?' textLength="72" lengthAdjust="spacingAndGlyphs"':''}`)+P('M17 29 L85 27','none','stroke="#3a2f1c" stroke-width="2"')+R(19,35,64,40,'#8a764e')+im(pic('#sm-img'),19,35,64,40,'style="filter:sepia(.85)"')+P('M20 81 L82 79 M20 87 L82 85 M20 92 L60 91','none','stroke="#8a764e" stroke-width="2"'))]}},
 {id:'an',name:'Newest animals',draw(){
   const u=pic('#an-img');
   return [S(P('M66 66 L91 91','none','stroke="#7a4a25" stroke-width="12" stroke-linecap="round"')+clip('ca','<circle cx="43" cy="43" r="36"/>')+C(43,43,36,'#cfe8d0')+im(u,7,7,72,72,'clip-path="url(#ca)"')+C(43,43,37,'none','stroke="#aab0b8" stroke-width="7"'))]}},
