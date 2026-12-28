@@ -5,11 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Miguel PG">
-<meta name="robots" content="noindex">
+<link rel="canonical" href="https://miguelpg.org/">
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="/favicon-180.png">
 <title>Miguel PG</title>
 <style>
 @font-face{font-family:Lato;font-weight:400;font-display:swap;src:url(fonts/lato-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Lato;font-weight:700;font-display:swap;src:url(fonts/lato-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter Tight";font-weight:100 900;font-display:swap;src:url(fonts/inter-tight-latin-wght-normal.woff2) format("woff2")}
 @font-face{font-family:"Source Serif 4";font-weight:200 900;font-display:swap;src:url(fonts/source-serif-4-latin-wght-normal.woff2) format("woff2")}
 html,body{margin:0;height:100%;overflow:hidden;background:#fff;font-family:Lato,system-ui,-apple-system,sans-serif}
 #app{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;background:#fff}
@@ -22,14 +26,24 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fff;font-family:Lato,
 #home{position:fixed;inset:0;z-index:2;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fff}
 #wall{position:fixed;left:0;top:0;width:100%;height:100%;object-fit:cover;display:none;pointer-events:none}
 .walled #wall{display:block}
-#grid{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 8px;max-width:520px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 12px calc(30px + env(safe-area-inset-bottom))}
+#grid{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 8px;max-width:520px;margin:0 auto;padding:20px 12px 8px}
+#top,#quote{position:relative;box-sizing:border-box;width:calc(100% - 24px);max-width:496px;margin:0 auto;border-radius:18px;background:rgba(255,255,255,.9);color:#171717}
+#top{display:flex;align-items:center;gap:16px;margin-top:calc(10px + env(safe-area-inset-top));padding:9px 10px 9px 16px}
+#mark{margin-right:auto;font:800 22px/1 "Inter Tight",Lato,sans-serif;letter-spacing:-.02em;color:#000;text-decoration:none;white-space:nowrap}
+#fun{font:700 14px/1 Lato,sans-serif;color:#171717;text-decoration:none;white-space:nowrap}
+#lang{display:inline-flex;gap:2px;padding:3px;border-radius:999px;border:1px solid #d9d5c6;background:#f9f7ee;font:700 12px/1 Lato,sans-serif;letter-spacing:.06em;cursor:pointer}
+#lang span{padding:6px 8px;border-radius:999px;color:#6b6b63}#lang span.on{background:#111;color:#fff}
+#quote{margin-top:14px;margin-bottom:calc(24px + env(safe-area-inset-bottom));padding:14px 18px;text-align:center}
+#quote[hidden]{display:none}
+#qh{margin:0 0 8px;font:700 14px/1.1 Lato,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+#qx{font:400 16px/1.45 "Source Serif 4",Georgia,serif}#qx p{margin:0 0 4px}
+#qn{margin:6px 0 0;font:400 13px/1.3 Lato,sans-serif;color:#6f6e68}
 .cell{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;cursor:pointer;min-width:0;-webkit-tap-highlight-color:transparent}
 .cell:focus-visible{outline:3px solid #18558c;border-radius:14px}
 .ic{width:100px;height:100px;position:relative;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35));transition:transform .12s}
 .cell:active .ic{transform:scale(.92)}
 .ic>svg,.ic>canvas{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .ic text{text-anchor:middle;font-weight:700}
-.cell[data-id=ipa] text,.cell[data-id=wk] text{font-family:'Source Serif 4',Georgia,serif;font-weight:600}
 .lb{margin-top:6px;min-height:15px;max-width:100%;text-align:center;font-size:12px;font-weight:700;line-height:1.25;color:#171717;overflow-wrap:anywhere}
 .walled .lb{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.85)}
 .lb small{display:block;font-size:11px;font-weight:500}
@@ -46,11 +60,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fff;font-family:Lato,
 </head>
 <body>
 <div id="app" inert><div id="bar"><button id="back" type="button">‹ Home</button><span id="name"></span></div><div id="wrap"><iframe id="src" src="index.html?apps=1" title="Widget"></iframe></div></div>
-<main id="home"><canvas id="wall" aria-hidden="true"></canvas><div id="grid"></div></main>
+<main id="home"><canvas id="wall" aria-hidden="true"></canvas><header id="top"><a id="mark" href="./">Miguel PG</a><a id="fun" href="funstuff.html">Fun Stuff</a><button id="lang" type="button" translate="no"><span data-l="en">EN</span><span data-l="es">ES</span></button></header><div id="grid"></div><section id="quote" hidden><p id="qh"></p><div id="qx"></div><p id="qn"></p></section></main>
 <script>
 (()=>{
 const $=i=>document.getElementById(i),app=$('app'),home=$('home'),grid=$('grid'),src=$('src');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* sent here from the home page: keep the plain address in the bar */
+if(matchMedia('(max-width:759px)').matches||matchMedia('(pointer:coarse) and (max-height:500px)').matches)history.replaceState(history.state,'',location.pathname.replace(/ios\.html$/,'')+location.hash);
 const clean=s=>(s||'').replace(/\s+/g,' ').trim();
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let D=null;
@@ -106,7 +122,7 @@ const ICONS=[
 {id:'wk',name:'Wikipedia',draw(){
   const n=t('#wk-n');if(!/\d/.test(n))return null;
   const parts=n.split(/[,.\s]/),half=Math.ceil(parts.length/2),a=parts.slice(0,half).join(',')+',',b=parts.slice(half).join(',');
-  const on=q('#wk-b-pages'),word=on&&on.getAttribute('aria-pressed')==='true'?'pages':'edits';
+  const on=q('#wk-b-pages'),word=on&&on.getAttribute('aria-pressed')==='true'?(es()?'páginas':'pages'):(es()?'ediciones':'edits');
   return [S(C(50,50,46,'#f4f4f4','stroke="#555" stroke-width="2"')+`<g data-k="${word}">`+T(50,42,15,'#111',a)+T(50,60,15,'#111',b)+T(50,79,11,'#444',word)+'</g>'),'',word]}},
 {id:'emp',name:'The British Empire',draw(){
   /* the Union Jack (2:1, the same shape as a world map) under the card's own day and night line */
@@ -223,6 +239,27 @@ function wall(){
   w.getContext('2d').drawImage(cv,0,0);home.classList.add('walled');
 }
 
+/* the header and the quote of the hour, in whatever language the site is in */
+const es=()=>!!D&&D.documentElement.lang==='es';
+$('lang').onclick=()=>{try{localStorage.setItem('mpg-lang',es()?'en':'es')}catch(e){}location.reload()};
+const put=(el,v)=>{if(v&&el.textContent!==v)el.textContent=v};
+function extras(){
+  $('lang').querySelectorAll('span').forEach(x=>x.classList.toggle('on',(x.dataset.l==='es')===es()));
+  put($('fun'),t('header.top nav a[href="funstuff.html"]'));
+  $('back').textContent=es()?'\u2039 Inicio':'\u2039 Home';
+  const src_=q('#qtext');if(!src_)return;
+  const parts=src_.children.length?[...src_.children].filter(c=>c.className!=='qd').map(c=>clean(c.textContent)):[clean(src_.textContent)];
+  const html=parts.filter(Boolean).map(x=>'<p>'+esc(x)+'</p>').join('');if(!html)return;
+  if($('qx').innerHTML!==html)$('qx').innerHTML=html;
+  put($('qn'),t('#qname'));const h=q('.qt .cl');put($('qh'),h&&h.firstChild?clean(h.firstChild.textContent):'');
+  $('quote').hidden=false;
+}
+function title(id){
+  if(!es())return names[id];
+  const h=q(['.nc-h','.chead','.sw-t','.fs-h','h2'].map(s=>'#'+id+' '+s).join(','));if(!h)return names[id];
+  const c=h.cloneNode(true);c.querySelectorAll('button').forEach(b=>b.remove());return clean(c.textContent)||names[id];
+}
+
 /* ---------- keep the icons up to date ---------- */
 function paint(){
   if(!D||home.dataset.covered)return;
@@ -237,7 +274,7 @@ function paint(){
       if(c.lb.innerHTML!==words)c.lb.innerHTML=words;
     }catch(e){console.warn(o.id,e)}
   });
-  wall();quake();
+  wall();quake();extras();
 }
 /* Wikipedia swishes between edits and pages by pressing the card's own switch */
 setInterval(()=>{if(!D||home.dataset.covered)return;wkPages=!wkPages;const b=q(wkPages?'#wk-b-pages':'#wk-b-edits');if(b){b.click();setTimeout(paint,200)}},7000);
@@ -275,7 +312,7 @@ function openApp(id,push){
   if(!D||current===id)return;current=id;home.dataset.covered='1';
   if(id==='wk'){const b=q('#wk-b-edits');if(b)b.click();wkPages=false}
   if(id==='wr'){try{localStorage.setItem('ios-writing',t('#wr-title'))}catch(e){}}
-  $('name').textContent=names[id];show(id);app.inert=false;app.classList.add('open');home.inert=true;
+  $('name').textContent=title(id);show(id);app.inert=false;app.classList.add('open');home.inert=true;
   slide('100%','0px');if(push)history.pushState({app:id},'','#'+id);
 }
 function closeApp(from){

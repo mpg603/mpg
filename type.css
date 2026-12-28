@@ -1,8 +1,7 @@
-/* Type for the calendar and clock pages, which sit inside cards. The site has three rules:
-   card titles are small Lato capitals, big names and numbers are Source Serif, everything small is Lato. */
+/* Type shared by the calendar and clock pages, so their cards match: names in Inter Tight, lines under the dial in Lato. */
 
 /* the name of the calendar or clock */
-html body h1.ck-title,html body h1,html body h1.sf-name,html body h2.sf-name{font:600 28px/34px "Source Serif 4",Charter,Georgia,serif!important;letter-spacing:-.01em!important;color:#171717!important}
+html body h1.ck-title,html body h1,html body h1.sf-name,html body h2.sf-name{font:650 28px/34px "Inter Tight",system-ui,sans-serif!important;letter-spacing:-.015em!important;color:#171717!important}
 
 /* the line under the dial */
 html body.embed .primary,html body p#say,html body .card p#say,html body .say b{font-size:19px!important;font-weight:700!important;line-height:1.35!important;color:#171717!important}
