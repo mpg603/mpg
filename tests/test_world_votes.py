@@ -156,7 +156,7 @@ class RealMarkup(unittest.TestCase):
     def test_january(self):
         raw = W.parse_calendar(REAL_JAN, 2027, "n")
         self.assertEqual([(r["article"], str(r["start"]), r["country_text"], r["type"]) for r in raw],
-                         [("2027 Nigerian general election", "2027-01-16", "Nigeria", "parliamentary"), ("2027 Kyrgyz presidential election", "2027-01-27", "Kyrgyzstan", "presidential")])
+                         [("2027 Nigerian general election", "2027-01-16", "Nigeria", "presidential"), ("2027 Kyrgyz presidential election", "2027-01-27", "Kyrgyzstan", "presidential")])
 
     def test_references_are_not_elections(self):
         self.assertEqual(len(W.parse_calendar(REAL_JAN, 2027, "n")), 2)
@@ -373,6 +373,37 @@ class Sanity(unittest.TestCase):
     def test_every_page_down_publishes_nothing(self):
         doc = W.finish(W.build(Fake({}), dt.datetime(2027, 1, 2, tzinfo=dt.timezone.utc), None, log=lambda *a: None))
         self.assertTrue(W.sane(doc, None))
+
+
+class NestedInfobox(unittest.TestCase):
+    """Laid out like the 2027 Nigerian general election page: each race's box sits inside the one before."""
+    BOX = """{{Infobox election
+| country = Nigeria
+| module = {{Infobox election
+| embed = yes
+| image1 = Bola Tinubu portrait.jpg
+| nominee1 = {{nowrap|[[Bola Tinubu]]}}
+| party1 = All Progressives Congress
+| image2 =
+| nominee2 = {{nowrap|[[Sandy Onor]]}}
+| party2 = People's Democratic Party (Nigeria)
+| nominee4 = {{nowrap|[[Peter Obi]]}}
+| party4 = [[Nigeria Democratic Congress|NDC]]
+| module = {{Infobox legislative election
+| party1 = All Progressives Congress | leader1 = [[Godswill Akpabio]]
+}}
+}}
+}}"""
+
+    def test_presidential_nominees_found_inside_module(self):
+        r = W.infobox_participants(self.BOX)
+        self.assertEqual(r["kind"], "candidates")
+        self.assertEqual([i["name"]["en"] for i in r["items"]], ["Bola Tinubu", "Sandy Onor", "Peter Obi"])
+        self.assertEqual(r["items"][2]["party"]["name"]["en"], "Nigeria Democratic Congress")
+
+    def test_general_election_with_a_president_is_presidential(self):
+        self.assertEqual(W.classify("2027 Nigerian general election", "President, Senate and House of Representatives"), "presidential")
+        self.assertEqual(W.classify("2027 Cascadia general election", "General election"), "parliamentary")
 
 
 if __name__ == "__main__":

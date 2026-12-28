@@ -69,6 +69,9 @@ TYPES = [k for k, _ in TYPE_RULES] + ["other"]
 
 def classify(*texts):
     """Type key from an article title first, then from the calendar's own words."""
+    # a "general election" that the calendar says picks a president is shown as presidential
+    if texts and re.search(r"general election", texts[0] or "", re.I) and any(re.search(r"\bpresident\b", t or "", re.I) for t in texts[1:]):
+        return "presidential"
     for t in texts:
         if not t:
             continue
@@ -800,6 +803,11 @@ def infobox_participants(wikitext):
             people.append(row)
         elif party and party not in [p["name"]["en"] for p in parties]:
             parties.append({"name": {"en": party, "es": None}, "kind": "party", "logo": None})
+    # a "general election" box holds the presidential nominees in a box of its own, under |module=
+    if not people and f.get("module"):
+        inner = infobox_participants(f["module"])
+        if inner and inner["kind"] == "candidates":
+            return inner
     use = people or parties
     if not use:
         return None
