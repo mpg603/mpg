@@ -3,7 +3,7 @@
 // and builds the live panels, the list and the transitions between them.
 (()=>{
 const mq=matchMedia('(max-width:759px)');
-if(!mq.matches)return;
+if(!mq.matches||/[?&]apps\b/.test(location.search))return;   /* ios.html shows the cards one at a time itself */
 const root=document.documentElement,$=i=>document.getElementById(i),home=document.querySelector('.home'),pair=document.querySelector('.pair');
 if(!home||!pair)return;
 /* hold the home view until fonts and pictures are in (2s at most), then fade it in as one piece */
