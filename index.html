@@ -1708,7 +1708,7 @@ html.mob .sm-title a::after{display:none}
 #sm-toggle span.on{background:#111;color:#fff}
 .sm-none{margin-left:auto;font-size:11px}
 </style>
-<h2 class="nc-h" id="sm-h">Local News, Somewhere</h2>
+<h2 class="nc-h" id="sm-h">Local News Somewhere</h2>
 <button class="hint" id="sm-q" type="button" aria-expanded="false" aria-label="About this" data-tip="A recent story from a local newspaper somewhere in the world, picked from a map grid that covers the whole planet. Switch between the original language and English.">?</button>
 <p class="sm-place" id="sm-place"></p>
 <img class="sm-img" id="sm-img" alt="" referrerpolicy="no-referrer" hidden>
@@ -2846,6 +2846,7 @@ function render(){
   $('eq-count').textContent=Q.length+(es()?' sismos en 24 h':' quakes in 24 hours');
   $('eq-big').replaceChildren(row(big,true));
   $('eq-list').replaceChildren(...Q.slice(0,3).map(q=>row(q)));
+  sec.dataset.newest=Q[0].lat+','+Q[0].lon;
 }
 let W=0,H=0,dpr=1;
 function size(){const r=cv.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=Math.round(r.width*dpr);H=Math.round(r.height*dpr);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}}
