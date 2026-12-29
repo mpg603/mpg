@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-cave-skip="svg">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -34,8 +34,8 @@ html.app-on #home{visibility:hidden}
 #top{display:flex;align-items:center;gap:16px;margin-top:calc(10px + env(safe-area-inset-top));padding:9px 10px 9px 16px}
 #mark{margin-right:auto;font:800 22px/1 "Inter Tight",Lato,sans-serif;letter-spacing:-.02em;color:#000;text-decoration:none;white-space:nowrap}
 #fun{font:700 14px/1 Lato,sans-serif;color:#171717;text-decoration:none;white-space:nowrap}
-#lang{display:inline-flex;gap:2px;padding:3px;border-radius:999px;border:1px solid #d9d5c6;background:#f9f7ee;font:700 12px/1 Lato,sans-serif;letter-spacing:.06em;cursor:pointer}
-#lang span{padding:6px 8px;border-radius:999px;color:#6b6b63}#lang span.on{background:#111;color:#fff}
+#lang{display:inline-flex;gap:2px;padding:3px;border-radius:999px;border:1px solid #d9d5c6;background:#f9f7ee}
+#lang button{all:unset;padding:6px 8px;border-radius:999px;color:#6b6b63;font:700 12px/1 Lato,sans-serif;letter-spacing:.06em;cursor:pointer}#lang button.on{background:#111;color:#fff}
 #quote{margin-top:14px;margin-bottom:calc(24px + env(safe-area-inset-bottom));padding:14px 18px;text-align:center}
 #quote[hidden]{display:none}
 #qh{margin:0 0 8px;font:700 14px/1.1 Lato,sans-serif;letter-spacing:.14em;text-transform:uppercase}
@@ -76,11 +76,15 @@ html.app-on #home{visibility:hidden}
 .wig{transform-origin:66px 40px;animation:wig .5s ease-in-out infinite alternate}
 @keyframes wig{from{transform:rotate(-4deg)}to{transform:rotate(6deg)}}
 @media(prefers-reduced-motion:reduce){.spin,.wig,.flap,.ping,.ic,#grid,.in #grid,.walled #wall{animation:none;transition:none;transform:none}}
+/* grunts are long: smaller names, and labels stop at two lines */
+html[data-cv] .nm{font-size:11px}
+html[data-cv] .pl{max-height:28px;overflow:hidden}
 </style>
+<script src="cave.js?v=1"></script>
 </head>
 <body>
 <div id="app" inert><div id="bar"><button id="back" type="button">‹ Home</button></div><div id="wrap"><iframe id="src" src="index.html?apps=1" title="Widget"></iframe></div></div>
-<main id="home"><canvas id="wall" aria-hidden="true"></canvas><header id="top"><a id="mark" href="./">Miguel PG</a><a id="fun" href="funstuff.html">Fun Stuff</a><button id="lang" type="button" translate="no"><span data-l="en">EN</span><span data-l="es">ES</span></button></header><div id="grid"></div><section id="quote" hidden><p id="qh"></p><div id="qx"></div><p id="qn"></p></section></main>
+<main id="home"><canvas id="wall" aria-hidden="true"></canvas><header id="top"><a id="mark" href="./">Miguel PG</a><div id="lang" role="group" aria-label="Language" translate="no"><button type="button" data-l="en" aria-label="English">ENG</button><button type="button" data-l="es" aria-label="Español">ESP</button><button type="button" data-l="cv" aria-label="Caveman">CVMN</button></div></header><div id="grid"></div><section id="quote" hidden><p id="qh"></p><div id="qx"></div><p id="qn"></p></section></main>
 <script>
 (()=>{
 const $=i=>document.getElementById(i),app=$('app'),home=$('home'),grid=$('grid'),src=$('src');
@@ -91,7 +95,9 @@ const clean=s=>(s||'').replace(/\s+/g,' ').trim();
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let D=null;
 const q=s=>D&&D.querySelector(s);
-const t=s=>{const e=q(s);return e?clean(e.textContent):''};
+const read=e=>e?clean(mpgRaw(e)):'';
+const grunt=s=>mpgCaveOn?mpgCave(s):s;   /* for words drawn inside the pictures */
+const t=s=>read(q(s));
 const pic=s=>{const e=q(s);if(!e||e.hidden)return '';const u=e.getAttribute('src')||e.dataset.src||'';return u?e.src||u:''};
 
 /* ---------- drawing helpers, all in a 100 x 100 box ---------- */
@@ -137,10 +143,10 @@ const ICONS=[
 {id:'cell',name:'Calendar of the Day',es:'Calendario del día',mini:true},
 {id:'sw',name:'NYC Subwaits',es:'NYC Subwaits',draw(){
   const li=q('#sw-list')&&q('#sw-list').lastElementChild;if(!li)return null;
-  const b=li.querySelector('.sw-bul'),a=b?(b.getAttribute('aria-label')||b.textContent):'',m=clean(a).match(/\b([1-7A-Z])\b(?!.*\b[1-7A-Z]\b)/),r=clean(b&&b.textContent)||(m?m[1]:'?');
-  const min=(clean(li.querySelector('.sw-n')&&li.querySelector('.sw-n').textContent).match(/\d+/)||['?'])[0];
-  const st=clean(li.querySelector('.sw-st')&&li.querySelector('.sw-st').textContent);
-  return [S(C(50,50,40,SWCOL[r]||'#808183')+T(50,66,46,/^[NQRW]$/.test(r)?'#111':'#fff',r)+badge(min==='?'?min:min+' min')),esc(st)]}},
+  const b=li.querySelector('.sw-bul'),a=b?(b.getAttribute('aria-label')||mpgRaw(b)):'',m=clean(a).match(/\b([1-7A-Z])\b(?!.*\b[1-7A-Z]\b)/),r=read(b)||(m?m[1]:'?');
+  const min=(read(li.querySelector('.sw-n')).match(/\d+/)||['?'])[0];
+  const st=read(li.querySelector('.sw-st'));
+  return [S(C(50,50,40,SWCOL[r]||'#808183')+T(50,66,46,/^[NQRW]$/.test(r)?'#111':'#fff',r)+badge(min==='?'?min:grunt(min+' min'))),esc(st)]}},
 {id:'yt',name:'¡Que Viva YouTube!',es:'¡Que viva YouTube!',draw(){
   const a=q('#yt-go'),m=a&&/[?&]v=([\w-]{11})/.exec(a.href);if(!m)return null;
   return [S(clip('cy','<rect x="4" y="19" width="92" height="64" rx="19"/>')+R(4,19,92,64,'#333',19)+im(`https://i.ytimg.com/vi/${m[1]}/mqdefault.jpg`,4,19,92,64,'clip-path="url(#cy)"')+`<rect x="4" y="19" width="92" height="64" rx="19" fill="none" stroke="#E8291F" stroke-width="4"/>`+C(50,51,15,'rgba(0,0,0,.6)')+P('M45 43 L59 51 L45 59Z','#fff'))]}},
@@ -169,7 +175,7 @@ const ICONS=[
   return [S(clip('cq','<rect x="4" y="4" width="92" height="92" rx="22"/>')+`<g clip-path="url(#cq)"><rect width="100" height="100" fill="#4d2a24"/><svg x="0" y="0" width="100" height="100" viewBox="${x} ${y} ${span} ${span}">${copies}</svg></g><rect x="4" y="4" width="92" height="92" rx="22" fill="none" stroke="#6e4339" stroke-width="3"/>`+`<g class="ping">${C(50,50,14,'none','stroke="#ff7a59" stroke-width="3"')}</g>`+C(50,50,7,'#ff5a36','stroke="#fff" stroke-width="2"')+(mag?badge(mag):'')),esc(where)]}},
 {id:'sr',name:'Somewhere, Right Now',es:'En algún lugar, ahora mismo',draw(){
   const p=t('#sr-place');if(!p)return null;const u=pic('#sr-img'),live=t('#sr-pilltxt')||'Live',short=live.split(',')[0];
-  return [S('<g transform="translate(0 8)">'+clip('cs','<rect x="3" y="16" width="94" height="66" rx="10"/>')+R(3,16,94,66,'#1d242c',10)+im(u,3,16,94,66,'clip-path="url(#cs)"')+R(8,21,48,17,'rgba(0,0,0,.65)',8)+C(16,29.5,3,'#ff4d3d')+T(36,34,11,'#fff',short.slice(0,6))+'</g>'),esc(p.split(',')[0])]}},
+  return [S('<g transform="translate(0 8)">'+clip('cs','<rect x="3" y="16" width="94" height="66" rx="10"/>')+R(3,16,94,66,'#1d242c',10)+im(u,3,16,94,66,'clip-path="url(#cs)"')+R(8,21,48,17,'rgba(0,0,0,.65)',8)+C(16,29.5,3,'#ff4d3d')+T(36,34,mpgCaveOn?8:11,'#fff',grunt(short).slice(0,mpgCaveOn?8:6))+'</g>'),esc(p.split(',')[0])]}},
 {id:'wk',name:'Wikipedia',es:'Wikipedia',wk:true},
 {id:'emp',name:'Sun Never Sets',es:'El sol no se pone',draw(){
   /* the Union Jack (2:1, the same shape as a world map) under the card's own day and night shape */
@@ -184,7 +190,7 @@ const ICONS=[
   const face=(d,f)=>P(d,f,'stroke="#8d8672" stroke-width="1.2" stroke-linejoin="round"');
   return [S(face('M8 50L32 38L94 46L70 58Z','#f8f5ea')+P('M31 45.3L71 50.5','none','stroke="#3b372c" stroke-width="4.5" stroke-linecap="round"')+
     `<g transform="translate(33 5) skewY(7.4)">${R(0,0,36,40,'#fff',1.5)}${P('M0 0H36V40H0Z','none','stroke="#b9b3a2" stroke-width="1"')}${p?`<image href="${esc(u)}" x="3" y="4" width="30" height="32" preserveAspectRatio="xMidYMid meet"/>`:R(3,10,30,20,'#d8d3c4')}</g>`+
-    face('M8 50L70 58V94L8 84Z','#e6e0ce')+face('M70 58L94 46V80L70 94Z','#c3bca6')+sideName(t('.wv-c'))+'<g transform="translate(4 -18)">'+badge(when)+'</g>')]}},
+    face('M8 50L70 58V94L8 84Z','#e6e0ce')+face('M70 58L94 46V80L70 94Z','#c3bca6')+sideName(grunt(t('.wv-c')))+'<g transform="translate(4 -18)">'+badge(grunt(when))+'</g>')]}},
 {id:'wr',name:'Latest Writing',es:'Lo último que he escrito',draw(){
   const title=t('#wr-title');if(!title)return null;
   let seen='';try{seen=localStorage.getItem('ios-writing')||''}catch(e){}
@@ -238,6 +244,16 @@ ICONS.forEach(o=>{
   if(o.canvas)cells[o.id].cv=Object.assign(document.createElement('canvas'),{width:200,height:200});
   b.onclick=()=>openApp(o.id,true);
 });
+/* the icons change places every hour, on the hour (so at midnight too); the order is the same for everyone in that local hour.
+   CSS order moves them without reloading the pictures that are pages of their own. */
+let placed=null;
+function shuffle(){
+  const h=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/36e5);if(h===placed)return;placed=h;
+  let a=h*7919+101;const r=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const o=[...grid.children];for(let i=o.length-1;i>0;i--){const k=Math.floor(r()*(i+1));[o[i],o[k]]=[o[k],o[i]]}
+  o.forEach((b,i)=>b.style.order=i);
+}
+shuffle();setInterval(shuffle,1000);document.addEventListener('visibilitychange',shuffle);
 
 /* ---------- today's clock and calendar: the real designs, shrunk to their dials ---------- */
 function mini(id){
@@ -249,7 +265,7 @@ function mini(id){
   if(!best){let a=0;d.querySelectorAll('svg,canvas,[class*="dial"],[class*="face"],[class*="clock"]').forEach(e=>{const r=e.getBoundingClientRect(),s=r.width*r.height;if(s>a&&r.width<=360&&r.height<=420){a=s;best=e}})}
   best=best||d.body.firstElementChild;if(!best)return;
   const r=best.getBoundingClientRect();if(r.width<20||r.height<20)return;
-  const h=d.querySelector('h1,h2');put(c.pl,h?clean(h.textContent):'');c.ready=true;
+  const h=d.querySelector('h1,h2');put(c.pl,read(h));c.ready=true;
   const k=100/Math.max(r.width,r.height);
   fr.style.transform=`translate(${(100-r.width*k)/2-r.left*k}px,${(100-r.height*k)/2-r.top*k}px) scale(${k})`;
   c.ic.firstChild.style.clipPath=`inset(${(100-r.height*k)/2}px ${(100-r.width*k)/2}px round ${Math.abs(r.width-r.height)<8?'50%':'10px'})`;
@@ -269,7 +285,7 @@ function wkPaint(c){
   const ring=[...D.querySelectorAll('#wk-slices path.s')].map(p=>`<path d="${p.getAttribute('d')}" fill="${p.getAttribute('fill')}"/>`).join('');
   if(!c.w){c.ic.innerHTML=S(C(50,50,47,'#f4f4f4')+'<g class="r"></g><g class="r" style="opacity:0"></g>'+C(50,50,39,'#f4f4f4')+'<g class="x"></g><g class="x" style="opacity:0"></g>');c.w={at:0,word,ring:['',''],txt:['','']}}
   const w=c.w,flip=w.word!==word,i=flip?1-w.at:w.at,rs=c.ic.querySelectorAll('.r'),xs=c.ic.querySelectorAll('.x');
-  const art=`<g transform="translate(1 1) scale(.49)">${ring}</g>`,txt=T(50,43,14,'#111',a)+T(50,59,14,'#111',b)+T(50,74,11,'#444',word);
+  const art=`<g transform="translate(1 1) scale(.49)">${ring}</g>`,txt=T(50,43,14,'#111',a)+T(50,59,14,'#111',b)+T(50,74,mpgCaveOn?8:11,'#444',grunt(word));
   if(w.ring[i]!==art)rs[i].innerHTML=w.ring[i]=art;
   if(w.txt[i]!==txt)xs[i].innerHTML=w.txt[i]=txt;
   if(flip){drift(rs[w.at],rs[i],false);drift(xs[w.at],xs[i],true);w.at=i;w.word=word}
@@ -300,13 +316,13 @@ function shape(r){
 }
 function records(){
   return [...(D?D.querySelectorAll('#wx .wx-label'):[])].map(l=>{
-    const row=l.closest('.wx-row')||l.parentElement.parentElement,g=c=>{const e=row.querySelector(c);return e?clean(e.textContent):''};
+    const row=l.closest('.wx-row')||l.parentElement.parentElement,g=c=>{const e=row.querySelector(c);return read(e)};
     const cellOf=l.parentElement,v=cellOf.querySelector('.wx-value'),pl=cellOf.querySelector('.wx-place');
-    const full=pl?clean(pl.textContent):g('.wx-place'),i=full.lastIndexOf(', ');
-    let val=v?clean(v.textContent).split(' / ')[0]:'';val=val.replace(/^(Feels|Sensación)\s*/i,'');
+    const full=pl?read(pl):g('.wx-place'),i=full.lastIndexOf(', ');
+    let val=v?read(v).split(' / ')[0]:'';val=val.replace(/^(Feels|Sensación)\s*/i,'');
     const rw=l.closest('.wx-row'),page=rw?[...rw.parentElement.children].indexOf(rw):-1;
-    const note=cellOf.querySelector('.wx-note'),num=note&&clean(note.textContent).match(/-?\d+/);
-    return {act:num?+num[0]:null,page,k:clean(l.textContent),v:val,place:(i<0?full:full.slice(0,i)).replace(/^.*\b(of|de) (?=\p{Lu})/u,''),country:i<0?'':full.slice(i+2)};
+    const note=cellOf.querySelector('.wx-note'),num=note&&read(note).match(/-?\d+/);
+    return {act:num?+num[0]:null,page,k:read(l),v:val,place:(i<0?full:full.slice(0,i)).replace(/^.*\b(of|de) (?=\p{Lu})/u,''),country:i<0?'':full.slice(i+2)};
   }).filter(x=>x.v);
 }
 function wxStep(){
@@ -338,17 +354,17 @@ function wall(){
 
 /* the header and the quote of the hour, in whatever language the site is in */
 const es=()=>!!D&&D.documentElement.lang==='es';
-$('lang').onclick=()=>{try{localStorage.setItem('mpg-lang',es()?'en':'es')}catch(e){}location.reload()};
-const put=(el,v)=>{if(v&&el.textContent!==v)el.textContent=v};
+const picked=()=>mpgCaveOn?'cv':es()?'es':'en';
+$('lang').onclick=e=>{const l=e.target.dataset.l;if(!l||l===picked())return;try{localStorage.setItem('mpg-lang',l)}catch(x){}location.reload()};
+const put=(el,v)=>{if(v&&mpgRaw(el)!==v)el.textContent=v};
 function extras(){
-  $('lang').querySelectorAll('span').forEach(x=>x.classList.toggle('on',(x.dataset.l==='es')===es()));
-  put($('fun'),t('header.top nav a[href="funstuff.html"]'));
+  $('lang').querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x.dataset.l===picked());x.setAttribute('aria-pressed',x.dataset.l===picked())});
   $('back').textContent=es()?'\u2039 Inicio':'\u2039 Home';
   const src_=q('#qtext');if(!src_)return;
-  const parts=src_.children.length?[...src_.children].filter(c=>c.className!=='qd').map(c=>clean(c.textContent)):[clean(src_.textContent)];
+  const parts=src_.children.length?[...src_.children].filter(c=>c.className!=='qd').map(read):[read(src_)];
   const html=parts.filter(Boolean).map(x=>'<p>'+esc(x)+'</p>').join('');if(!html)return;
   if($('qx').innerHTML!==html)$('qx').innerHTML=html;
-  const qa=q('#qname a'),qn=$('qn');if(!qa)put(qn,t('#qname'));else if(!qn.firstElementChild||qn.textContent!==t('#qname')){const l=document.createElement('a');l.href=qa.href;l.target='_blank';l.rel='noopener';l.textContent=t('#qname');qn.replaceChildren(l)}const h=q('.qt .cl');put($('qh'),h&&h.firstChild?clean(h.firstChild.textContent):'');
+  const qa=q('#qname a'),qn=$('qn');if(!qa)put(qn,t('#qname'));else if(!qn.firstElementChild||mpgRaw(qn)!==t('#qname')){const l=document.createElement('a');l.href=qa.href;l.target='_blank';l.rel='noopener';l.textContent=t('#qname');qn.replaceChildren(l)}const h=q('.qt .cl');put($('qh'),h?read(h.firstChild):'');
   $('quote').hidden=false;
 }
 /* ---------- keep the icons up to date ---------- */
