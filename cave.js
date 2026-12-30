@@ -1,6 +1,6 @@
 // Caveman (CVMN): vowels go, and every consonant left becomes its own grunt. Loaded by every page; does nothing unless CVMN is chosen.
 (()=>{
-const S={b:'gack',c:'erk',d:'urng',f:'yerk',g:'booga',h:'hurng',j:'jerga',k:'kaka',l:'lug',m:'mogga',n:'ooga',p:'puk',q:'kwa',r:'grah',s:'bunga',t:'unga',v:'vra',w:'wugga',x:'zug',y:'yub',z:'zash'};
+const S={b:'gack',c:'erk',d:'urng',f:'yerk',g:'booga',h:'hurng',j:'jerga',k:'kaka',l:'lug',m:'mogga',n:'ooga',p:'puk',q:'kwok',r:'grah',s:'bunga',t:'unga',v:'vrum',w:'wugga',x:'zug',y:'yub',z:'zonk'};
 /* common letter pairs get one grunt of their own. n+g is left alone on purpose (ooga booga), and so is t+s (unga bunga) */
 const P={tch:'geeka',th:'ugh',nd:'ogg',st:'ork',nt:'unk',ll:'glug',tr:'druk',ch:'chuk',wh:'hoog',ct:'krog',ns:'nug',pl:'blug',rs:'arg',rd:'dok',rt:'gruk',sh:'shug',rr:'grunga',tt:'googa',ss:'karg',ck:'kack',ff:'grumpf',dd:'gagga'};
 /* a pair gives way when its second letter starts a th, sh or t+s */
