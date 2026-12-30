@@ -80,7 +80,7 @@ html.app-on #home{visibility:hidden}
 html[data-cv] .nm{font-size:11px}
 html[data-cv] .pl{max-height:28px;overflow:hidden}
 </style>
-<script src="cave.js?v=1"></script>
+<script src="cave.js?v=3"></script>
 </head>
 <body>
 <div id="app" inert><div id="bar"><button id="back" type="button">‹ Home</button></div><div id="wrap"><iframe id="src" src="index.html?apps=1" title="Widget"></iframe></div></div>
@@ -108,8 +108,9 @@ const T=(x,y,s,f,v,e)=>`<text x="${x}" y="${y}" font-size="${s}" fill="${f}" ${e
 const S=b=>`<svg viewBox="0 0 100 100" aria-hidden="true">${b}</svg>`;
 const im=(u,x,y,w,h,e)=>u?`<image href="${esc(u)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" ${e||''}/>`:'';
 const clip=(id,shape)=>`<clipPath id="${id}">${shape}</clipPath>`;
-const badge=n=>{const v=String(n);if(!v)return '';const w=Math.max(22,v.length*6.4+10);
-  return `<rect x="${99-w}" y="10" width="${w}" height="20" rx="10" fill="#d93025"/>`+T(99-w/2,24,11.5,'#fff',v)};
+const badge=n=>{const v=String(n);if(!v)return '';const c=mpgCaveOn,w=Math.max(22,[...v].length*(c?5.2:6.4)+10);   /* grunts run long, so the tag is smaller and sits higher */
+  
+  return `<rect x="${99-w}" y="${c?2:10}" width="${w}" height="${c?16:20}" rx="${c?8:10}" fill="#d93025"/>`+T(99-w/2,c?13:24,c?9:11.5,'#fff',v)};
 /* a picture is only drawn once it has arrived, and is asked for again if it fails */
 const pics={};
 function arrived(u){let p=pics[u];if(!p){p=pics[u]=new Image();p.referrerPolicy='no-referrer';p.onerror=()=>setTimeout(()=>delete pics[u],5000);p.src=u}
@@ -156,7 +157,7 @@ const ICONS=[
 {id:'wx',name:'World Extremes',es:'Extremos del mundo',wx:true},
 {id:'hu',name:'Humans',es:'Humanos',draw(){
   const b=s=>{const n=Number(t(s).replace(/[^\d]/g,''));return n?(n/1e9).toFixed(1)+'B':''},now=b('#hu-now'),ever=b('#hu-ever');if(!now)return null;
-  return [S(C(50,15,12,'#e0a96d')+P('M29 58 C29 37 38 29 50 29 S71 37 71 58Z','#3b7dd8')+'<g class="pops"></g>'+R(24,62,52,37,'rgba(0,0,0,.55)',7)+T(50,76,13,'#fff',now)+P('M32 80 H68','none','stroke="#fff" stroke-width="1.5"')+T(50,94,13,'#fff',ever))]}},
+  return [S(C(50,15,12,'#e0a96d')+P('M29 58 C29 37 38 29 50 29 S71 37 71 58Z','#3b7dd8')+'<g class="pops"></g>'+R(24,62,52,37,'rgba(0,0,0,.55)',7)+T(50,76,13,'#fff',grunt(now))+P('M32 80 H68','none','stroke="#fff" stroke-width="1.5"')+T(50,94,13,'#fff',grunt(ever)))]}},
 {id:'ipa',name:'IPA Sound of the Day',es:'Sonido AFI del día',draw(){
   const s=t('#ipa-sym');if(!s)return null;const size=s.length>2?44:s.length>1?62:86;
   return [S(T(46,78,size,'#3c2a78',s)+T(43,75,size,'#a797ff',s)+C(80,78,17,'#3c2a78','stroke="#fff" stroke-width="2"')+P('M71 74 h5 l6-5 v18 l-6-5 h-5z','#fff')+P('M85 73 q4 5 0 10 M89 70 q6 8 0 16','none','stroke="#fff" stroke-width="1.8" stroke-linecap="round"'))]}},
@@ -285,7 +286,7 @@ function wkPaint(c){
   const ring=[...D.querySelectorAll('#wk-slices path.s')].map(p=>`<path d="${p.getAttribute('d')}" fill="${p.getAttribute('fill')}"/>`).join('');
   if(!c.w){c.ic.innerHTML=S(C(50,50,47,'#f4f4f4')+'<g class="r"></g><g class="r" style="opacity:0"></g>'+C(50,50,39,'#f4f4f4')+'<g class="x"></g><g class="x" style="opacity:0"></g>');c.w={at:0,word,ring:['',''],txt:['','']}}
   const w=c.w,flip=w.word!==word,i=flip?1-w.at:w.at,rs=c.ic.querySelectorAll('.r'),xs=c.ic.querySelectorAll('.x');
-  const art=`<g transform="translate(1 1) scale(.49)">${ring}</g>`,txt=T(50,43,14,'#111',a)+T(50,59,14,'#111',b)+T(50,74,mpgCaveOn?8:11,'#444',grunt(word));
+  const art=`<g transform="translate(1 1) scale(.49)">${ring}</g>`,txt=T(50,43,mpgCaveOn?12:14,'#111',grunt(a))+T(50,59,mpgCaveOn?12:14,'#111',grunt(b))+T(50,74,mpgCaveOn?8:11,'#444',grunt(word));
   if(w.ring[i]!==art)rs[i].innerHTML=w.ring[i]=art;
   if(w.txt[i]!==txt)xs[i].innerHTML=w.txt[i]=txt;
   if(flip){drift(rs[w.at],rs[i],false);drift(xs[w.at],xs[i],true);w.at=i;w.word=word}
@@ -328,8 +329,8 @@ function records(){
 function wxStep(){
   if(home.dataset.covered)return;const list=records();if(!list.length)return;const c=cells.wx;
   if(!wxOn){wxOn=true;c.ic.innerHTML=S('<g></g><g style="opacity:0"></g>');c.pl.innerHTML='<span></span><span style="opacity:0"></span>';c.pl.style.cssText='display:grid;grid-template-columns:auto;justify-items:center';[...c.pl.children].forEach(x=>x.style.cssText+=';grid-area:1/1;align-self:center');wxAt=-1}
-  wxAt=(wxAt+1)%list.length;const r=list[wxAt];wxWas=wxNow;wxNow=r;wxSince=performance.now();const n=1-wxFront,layers=c.ic.querySelectorAll('svg>g'),words=c.pl.children,w=Math.max(40,r.v.length*7.4+12);
-  layers[n].innerHTML=`<g transform="translate(10 -2) scale(.8)">${shape(r)}</g>`+R(50-w/2,75,w,23,'rgba(0,0,0,.65)',8)+T(50,91,13,'#fff',r.v);
+  wxAt=(wxAt+1)%list.length;const r=list[wxAt];wxWas=wxNow;wxNow=r;wxSince=performance.now();const n=1-wxFront,layers=c.ic.querySelectorAll('svg>g'),words=c.pl.children,w=Math.max(40,[...grunt(r.v)].length*7.4+12);
+  layers[n].innerHTML=`<g transform="translate(10 -2) scale(.8)">${shape(r)}</g>`+R(50-w/2,75,w,23,'rgba(0,0,0,.65)',8)+T(50,91,13,'#fff',grunt(r.v));
   words[n].innerHTML=esc(r.place)+(r.country?'<br>'+esc(r.country):'');words[n].removeAttribute('aria-hidden');words[wxFront].setAttribute('aria-hidden','true');
   drift(layers[wxFront],layers[n],true);drift(words[wxFront],words[n],true);
   wxFront=n;c.ready=true;
@@ -397,7 +398,7 @@ setInterval(fit,300);
 let was=null;
 function pop(word,x,color){
   const g=cells.hu.ic.querySelector('.pops');if(!g)return;
-  const e=document.createElementNS('http://www.w3.org/2000/svg','text');e.textContent=word;
+  const e=document.createElementNS('http://www.w3.org/2000/svg','text');e.textContent=grunt(word);
   Object.entries({x,y:50,'font-size':13,fill:color,stroke:'#fff','stroke-width':3,'paint-order':'stroke'}).forEach(([k,v])=>e.setAttribute(k,v));
   g.appendChild(e);
   e.animate([{transform:'translateY(8px)',opacity:0},{opacity:1,offset:.2},{transform:'translateY(-34px)',opacity:0}],{duration:750,easing:'linear'}).onfinish=()=>e.remove();
