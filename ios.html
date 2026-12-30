@@ -39,7 +39,7 @@ html.app-on #home{visibility:hidden}
 #quote{margin-top:14px;margin-bottom:calc(24px + env(safe-area-inset-bottom));padding:14px 18px;text-align:center}
 #quote[hidden]{display:none}
 #qh{margin:0 0 8px;font:700 14px/1.1 Lato,sans-serif;letter-spacing:.14em;text-transform:uppercase}
-#qx{font:400 16px/1.45 "Source Serif 4",Georgia,serif}#qx p{margin:0 0 4px}
+#qx{font:400 16px/1.45 "Source Serif 4",Georgia,serif}#qx p{margin:0 0 4px}#qx .qd{margin:7px 0;font-size:11px;line-height:1;opacity:.7}
 #qn a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 #qn{margin:6px 0 0;font:400 13px/1.3 Lato,sans-serif;color:#6f6e68}
 .cell{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:100px 28px auto;justify-items:center;align-content:start;cursor:pointer;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -80,7 +80,7 @@ html.app-on #home{visibility:hidden}
 html[data-cv] .nm{font-size:11px}
 html[data-cv] .pl{max-height:28px;overflow:hidden}
 </style>
-<script src="cave.js?v=4"></script>
+<script src="cave.js?v=5"></script>
 </head>
 <body>
 <div id="app" inert><div id="bar"><button id="back" type="button">‹ Home</button></div><div id="wrap"><iframe id="src" src="index.html?apps=1" title="Widget"></iframe></div></div>
@@ -163,10 +163,10 @@ const ICONS=[
   return [S(T(46,78,size,'#3c2a78',s)+T(43,75,size,'#a797ff',s)+C(80,78,17,'#3c2a78','stroke="#fff" stroke-width="2"')+P('M71 74 h5 l6-5 v18 l-6-5 h-5z','#fff')+P('M85 73 q4 5 0 10 M89 70 q6 8 0 16','none','stroke="#fff" stroke-width="1.8" stroke-linecap="round"'))]}},
 {id:'sm',name:'Local News Somewhere',es:'Noticias locales en algún lugar',draw(){
   const p=t('#sm-place');if(!p)return null;const town=p.split(',')[0];
-  return [S(P('M9 5 L91 1 L94 95 L13 99Z','#e8dcb8')+masthead(town)+P('M17 32 L85 30','none','stroke="#3a2f1c" stroke-width="2"')+R(19,37,64,39,'#8a764e')+im(pic('#sm-img'),19,37,64,39,'style="filter:sepia(.85)"')+P('M20 81 L82 79 M20 87 L82 85 M20 92 L60 91','none','stroke="#8a764e" stroke-width="2"'))]}},
+  return [S('<g transform="rotate(-2.8 51 50)">'+R(10,3,82,94,'#e8dcb8')+masthead(town)+P('M18 31 H84','none','stroke="#3a2f1c" stroke-width="2"')+R(19,37,64,39,'#8a764e')+im(pic('#sm-img'),19,37,64,39,'style="filter:sepia(.85)"')+P('M20 81 H82 M20 87 H82 M20 92.5 H60','none','stroke="#8a764e" stroke-width="2"')+'</g>')]}},
 {id:'an',name:'Newest Animals',es:'Últimos animales',draw(){
   const u=pic('#an-img'),n=t('#an-n'),sci=/^[A-Z][a-z]+(?: [a-z-]+){1,2}$/.test(n);
-  return [S(P('M85 66 L104 75','none','stroke="#7a4a25" stroke-width="11" stroke-linecap="round"')+clip('ca','<circle cx="47" cy="49" r="43"/>')+C(47,49,43,'#cfe8d0')+im(u,4,6,86,86,'clip-path="url(#ca)"')+C(47,49,44,'none','stroke="#aab0b8" stroke-width="7"')),sci?'<i>'+esc(n)+'</i>':esc(n)]}},
+  return [S(P('M70 66 L95 84','none','stroke="#7a4a25" stroke-width="15" stroke-linecap="round"')+P('M66 63 L74 69','none','stroke="#8a9099" stroke-width="11"')+clip('ca','<circle cx="40" cy="44" r="36"/>')+C(40,44,36,'#cfe8d0')+im(u,4,8,72,72,'clip-path="url(#ca)"')+C(40,44,37,'none','stroke="#aab0b8" stroke-width="7"')),sci?'<i>'+esc(n)+'</i>':esc(n)]}},
 {id:'iss',name:'Space Station',es:'Estación Espacial',canvas:drawISS,label:()=>esc(t('#iss-over'))},
 {id:'eq',name:'Earthquakes',es:'Terremotos',draw(){
   const at=q('#eq')&&q('#eq').dataset.newest,land=q('#emp-land');if(!at||!land)return null;
@@ -261,11 +261,19 @@ function mini(id){
   const f=q('#'+id+' iframe'),u=f&&f.getAttribute('src');if(!u)return;const c=cells[id];
   if(c.last!==u){c.last=u;c.ic.innerHTML='<span class="mini"><iframe tabindex="-1" aria-hidden="true" scrolling="no"></iframe></span>';c.ic.querySelector('iframe').src=u}
   const fr=c.ic.querySelector('iframe');let d;try{d=fr.contentDocument}catch(e){return}if(!d||!d.body||!d.head)return;
-  if(!d.getElementById('ios-mini')){const s=d.createElement('style');s.id='ios-mini';s.textContent='html,body,.card{background:transparent!important;border-color:transparent!important;box-shadow:none!important}';d.head.appendChild(s)}
+  if(!d.getElementById('ios-mini')){const s=d.createElement('style');s.id='ios-mini';s.textContent='html,body,.card{background:transparent!important;border-color:transparent!important;box-shadow:none!important}html[data-dial] body{visibility:hidden}html[data-dial] svg.dial{visibility:visible}';d.head.appendChild(s)}
   let best=null,big=0;d.querySelectorAll('svg.dial').forEach(e=>{const w=e.getBoundingClientRect().width;if(w>big){big=w;best=e}});   /* some pages keep a hidden second dial */
-  if(!best){let a=0;d.querySelectorAll('svg,canvas,[class*="dial"],[class*="face"],[class*="clock"]').forEach(e=>{const r=e.getBoundingClientRect(),s=r.width*r.height;if(s>a&&r.width<=360&&r.height<=420){a=s;best=e}})}
+  if(!best){let a=0;d.querySelectorAll('svg,canvas,.term,[class*="dial"],[class*="face"],[class*="clock"]').forEach(e=>{const r=e.getBoundingClientRect(),s=r.width*r.height;if(s>a&&r.width<=360&&r.height<=420){a=s;best=e}})}
   best=best||d.body.firstElementChild;if(!best)return;
-  const r=best.getBoundingClientRect();if(r.width<20||r.height<20)return;
+  let r=best.getBoundingClientRect();if(r.width<20||r.height<20)return;
+  /* a dial's own page puts words above and below it that would poke into the icon: show the dial alone, sized by what is drawn in it */
+  const dial=best.matches('svg.dial');d.documentElement.toggleAttribute('data-dial',dial);   /* by style rule, so a redrawn dial shows too */
+  if(dial){const v=best.viewBox.baseVal,bb=best.getBBox();
+    let x0=bb.x,y0=bb.y,x1=bb.x+bb.width,y1=bb.y+bb.height;   /* that box leaves out line thickness, and the outer ring is a thick line */
+    best.querySelectorAll('circle,path').forEach(e=>{const st=d.defaultView.getComputedStyle(e);if(st.stroke==='none'||e.closest('[transform]'))return;
+      const w=parseFloat(st.strokeWidth)/2||0,m=e.getBBox();x0=Math.min(x0,m.x-w);y0=Math.min(y0,m.y-w);x1=Math.max(x1,m.x+m.width+w);y1=Math.max(y1,m.y+m.height+w)});
+    if(v&&v.width&&bb.width>20){const z=Math.min(r.width/v.width,r.height/v.height),q=(x1-x0)*.006;   /* a hair of room */
+      r={left:r.left+(r.width-v.width*z)/2+(x0-q-v.x)*z,top:r.top+(r.height-v.height*z)/2+(y0-q-v.y)*z,width:(x1-x0+2*q)*z,height:(y1-y0+2*q)*z}}}
   const h=d.querySelector('h1,h2');put(c.pl,read(h));c.ready=true;
   const k=100/Math.max(r.width,r.height);
   fr.style.transform=`translate(${(100-r.width*k)/2-r.left*k}px,${(100-r.height*k)/2-r.top*k}px) scale(${k})`;
@@ -362,8 +370,8 @@ function extras(){
   $('lang').querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x.dataset.l===picked());x.setAttribute('aria-pressed',x.dataset.l===picked())});
   $('back').textContent=es()?'\u2039 Inicio':'\u2039 Home';
   const src_=q('#qtext');if(!src_)return;
-  const parts=src_.children.length?[...src_.children].filter(c=>c.className!=='qd').map(read):[read(src_)];
-  const html=parts.filter(Boolean).map(x=>'<p>'+esc(x)+'</p>').join('');if(!html)return;
+  const parts=src_.children.length?[...src_.children]:[src_];
+  const html=parts.map(c=>c.className==='qd'?'<p class="qd" aria-hidden="true">\u25C6</p>':read(c)?'<p>'+esc(read(c))+'</p>':'').join('');if(!html)return;
   if($('qx').innerHTML!==html)$('qx').innerHTML=html;
   const qa=q('#qname a'),qn=$('qn');if(!qa)put(qn,t('#qname'));else if(!qn.firstElementChild||mpgRaw(qn)!==t('#qname')){const l=document.createElement('a');l.href=qa.href;l.target='_blank';l.rel='noopener';l.textContent=t('#qname');qn.replaceChildren(l)}const h=q('.qt .cl');put($('qh'),h?read(h.firstChild):'');
   $('quote').hidden=false;

@@ -1,7 +1,11 @@
 // Caveman (CVMN): vowels go, and every consonant left becomes its own grunt. Loaded by every page; does nothing unless CVMN is chosen.
 (()=>{
-const S={b:'gack',c:'erk',d:'urng',f:'yerk',g:'booga',h:'hurng',j:'jerga',k:'kaka',l:'lug',m:'mogga',n:'ooga',p:'puk',q:'kwok',r:'grah',s:'bunga',t:'unga',v:'vrum',w:'wugga',x:'zug',y:'yub',z:'zonk'};
-const GRUNTS=new Set(Object.values(S)),ODD={'ß':'ss','ł':'l','đ':'d','ð':'d','þ':'t','ø':'o','æ':'ae','œ':'oe','ı':'i'};
+const S={b:'gack',c:'erk',d:'urng',f:'yerk',g:'booga',h:'hurng',j:'jerga',k:'kaka',l:'lug',m:'mogga',n:'ooga',p:'puk',q:'kwa',r:'grah',s:'bunga',t:'unga',v:'vra',w:'wugga',x:'zug',y:'yub',z:'zash'};
+/* common letter pairs get one grunt of their own. n+g is left alone on purpose (ooga booga), and so is t+s (unga bunga) */
+const P={tch:'geeka',th:'ugh',nd:'ogg',st:'ork',nt:'unk',ll:'glug',tr:'druk',ch:'chuk',wh:'hoog',ct:'krog',ns:'nug',pl:'blug',rs:'arg',rd:'dok',rt:'gruk',sh:'shug',rr:'grunga',tt:'googa',ss:'karg',ck:'kack',ff:'grumpf',dd:'gagga'};
+/* a pair gives way when its second letter starts a th, sh or t+s */
+const BITS=/tch|th|ts|(?:st|nt|ct|rt|tt)(?![hs])|(?:ns|rs|ss)(?!h)|nd|ll|tr|ch|wh|pl|rd|sh|rr|ck|ff|dd|[a-z]/g;
+const GRUNTS=new Set([...Object.values(S),...Object.values(P)]),ODD={'ß':'ss','ł':'l','đ':'d','ð':'d','þ':'t','ø':'o','æ':'ae','œ':'oe','ı':'i'};
 const UNITS=/^(km|mm|cm|m|h|mph|kph|kg|ft)$/;
 const grunts=(word,i,all)=>{
   if(GRUNTS.has(word.toLowerCase()))return word;                      // already caveman: doing it twice changes nothing
@@ -11,7 +15,7 @@ const grunts=(word,i,all)=>{
   if(all[i-1]==='°'||(UNITS.test(word)&&/(\d\s*|\/)$/.test(all.slice(Math.max(0,i-3),i))))return word;  // °C, 78 km/h
   const plain=word.normalize('NFD').replace(/[\p{M}'’]/gu,'').toLowerCase().replace(/[ßłđðþøæœı]/g,c=>ODD[c]);
   if(!/^[a-z]+$/.test(plain))return word;                             // other alphabets stay as they are
-  const out=[...plain].map(c=>S[c]).filter(Boolean).join(' ');        // vowels have no grunt, so they drop out
+  const out=(plain.match(BITS)||[]).map(c=>P[c]||(c==='ts'?S.t+' '+S.s:S[c])).filter(Boolean).join(' ');  // vowels have no grunt, so they drop out
   return out&&/^\p{Lu}/u.test(word)?out[0].toUpperCase()+out.slice(1):out;
 };
 /* a word that was all vowels vanishes, and takes the space after it along */
