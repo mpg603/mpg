@@ -1,5 +1,6 @@
 // Saves the newest Substack post as writing.json, in the same shape the Worker's /writing answers with.
-// Tries the feed first, then Substack's post list. Fails (and publishes nothing) if neither can be read.
+// Tries the feed first, then Substack's post list, then the feed through a free public relay
+// (Substack refuses GitHub's servers with a 403). Fails (and publishes nothing) if neither can be read.
 import { readFileSync, writeFileSync } from "node:fs";
 
 const HOME = "https://mpg603.substack.com";
@@ -21,6 +22,14 @@ async function fromFeed() {
   return { site: p.site, item: p.item };
 }
 
+async function fromRelay() {
+  const res = await get("https://proxy.cors.dev/" + HOME + "/feed", "application/rss+xml, application/xml;q=0.9, */*;q=0.5");
+  const p = parseFeed(await res.text());
+  // only ever publish links that lead to this publication
+  if (!p.item.link.startsWith(HOME + "/")) throw new Error("the relay sent an unexpected link");
+  return { site: p.site, item: p.item };
+}
+
 async function fromArchive() {
   const res = await get(HOME + "/api/v1/archive?sort=new&limit=1", "application/json");
   const post = (await res.json())[0];
@@ -39,7 +48,7 @@ async function fromArchive() {
 }
 
 let found;
-for (const way of [fromFeed, fromArchive]) {
+for (const way of [fromFeed, fromArchive, fromRelay]) {
   try { found = await way(); break; } catch (e) { console.log(way.name, "failed:", e.message); }
 }
 if (!found) { console.error("Substack could not be read; nothing was published."); process.exit(1); }
