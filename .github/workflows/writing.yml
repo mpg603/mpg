@@ -1,0 +1,37 @@
+name: Update latest writing
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "7,37 * * * *"
+  push:
+    branches: [main]
+    paths: ["scripts/writing.mjs", "worker/src/feed.js", ".github/workflows/writing.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: latest-writing
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            worker/src
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node scripts/writing.mjs "$RUNNER_TEMP/writing.json"
+      - name: Publish to the writing-data branch
+        run: |
+          mkdir "$RUNNER_TEMP/out" && cp "$RUNNER_TEMP/writing.json" "$RUNNER_TEMP/out/"
+          cd "$RUNNER_TEMP/out"
+          git init -q -b writing-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add writing.json && git commit -qm "latest writing"
+          git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" writing-data
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

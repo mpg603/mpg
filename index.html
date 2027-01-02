@@ -3169,6 +3169,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();
 const root=document.getElementById('wr');if(!root)return;
 const $=id=>document.getElementById(id);
 const REFRESH_MS=15*60*1000,TIMEOUT_MS=9000,KEEP_MS=30*24*3600*1000;
+const SAVED='https://raw.githubusercontent.com/mpg603/mpg/writing-data/writing.json';
 let cfg={api:'',source:'substack',home:root.getAttribute('href')},KEY='mpg-writing-v1',lastTry=0,busy=false;
 // the last article that loaded is remembered in this browser, so a return visit shows it at once and a feed outage never leaves a hole
 const load=()=>{try{const o=JSON.parse(localStorage.getItem(KEY)||'null');return o&&o.item&&Date.now()-o.saved<KEEP_MS?o:null}catch(e){return null}};
@@ -3206,9 +3207,12 @@ async function refresh(){
   if(busy)return;busy=true;lastTry=Date.now();
   try{
     if(!cfg.api)await readConfig();
-    if(!cfg.api)throw new Error('no api');
-    const d=await getJson(cfg.api+(cfg.api.includes('?')?'&':'?')+'source='+encodeURIComponent(cfg.source));
-    if(!d||d.ok!==true||!paint(d))throw new Error('bad data');
+    // two places to ask: the file a GitHub job saves, and the Worker. The newer post wins, and either one alone is enough
+    const asks=[getJson(SAVED+'?v='+Math.floor(Date.now()/REFRESH_MS))];
+    if(cfg.api)asks.push(getJson(cfg.api+(cfg.api.includes('?')?'&':'?')+'source='+encodeURIComponent(cfg.source)));
+    const when=x=>Date.parse(x.item.date)||0;
+    const d=(await Promise.allSettled(asks)).map(r=>r.value).filter(x=>x&&x.ok===true&&x.item).sort((a,b)=>when(b)-when(a))[0];
+    if(!d||!paint(d))throw new Error('bad data');
     if(d.site&&d.site.title)cfg.siteTitle=d.site.title;
     save(d);
   }catch(e){fallback()}finally{busy=false}
